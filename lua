@@ -1,7164 +1,5456 @@
--- Script Path: game:GetService("Players").ConnectEyes.PlayerScripts.Client.Frozen
--- Took 0.59s to decompile.
+-- Script Path: game:GetService("Players").ConnectEyes.PlayerScripts.Client.Extras
+-- Took 0.53s to decompile.
 
-local v1 = game:GetService("Players")
+local v_u_1 = game:GetService("Players")
 local v_u_2 = game:GetService("ReplicatedStorage")
-local v_u_3 = game:GetService("RunService")
-local v_u_4 = game:GetService("TweenService")
-local v_u_5 = game:GetService("Lighting")
-local v_u_6 = game:GetService("ContextActionService")
-local v_u_7 = game:GetService("ProximityPromptService")
-local v_u_8 = game:GetService("UserInputService")
-local v_u_9 = require(v_u_2.Shared.Config)
-local v_u_10 = require(v_u_2.Shared.Format)
-local v_u_11 = require(v_u_2:WaitForChild("Sfx"))
-local v_u_12 = require(v_u_2:WaitForChild("UIMotion"))
+local v_u_3 = game:GetService("GroupService")
+local v_u_4 = game:GetService("MarketplaceService")
+local v_u_5 = game:GetService("UserInputService")
+local v_u_6 = game:GetService("GuiService")
+local v_u_7 = game:GetService("TweenService")
+local v_u_8 = game:GetService("RunService")
+local v_u_9 = game:GetService("TextChatService")
+local v_u_10 = require(v_u_2.Shared.Config)
+local v_u_11 = require(v_u_2.Shared.Format)
+local v_u_12 = require(v_u_2:WaitForChild("Sfx"))
 local v_u_13 = require(script.Parent.Net)
 local v_u_14 = require(script.Parent.Style)
-local v_u_15 = require(script.Parent.UI)
-local v_u_16 = require(script.Parent.Widgets)
-local v_u_17 = require(script.Parent.Pens)
-local v_u_18 = require(script.Parent.Ride)
-local v_u_19 = require(script.Parent.DayNight)
-local v_u_20 = require(script.Parent.Events)
-require(script.Parent.Cast)
-local v_u_21 = require(script.Parent.Input)
-local v_u_22 = v1.LocalPlayer
-local v23 = {}
-local v_u_24 = v_u_9.Frozen
-local v_u_25 = Color3.new(1, 1, 1)
-local function v_u_29(p26, p27, p28) -- name: rgb
-    return Color3.fromRGB(p26, p27, p28)
-end
-local v_u_30 = { Color3.fromRGB(240, 252, 255), v_u_29(130, 205, 255) }
-local v_u_31 = { Color3.fromRGB(255, 238, 140), v_u_29(255, 170, 30) }
-local v_u_32 = Color3.fromRGB(10, 26, 54)
-local v_u_33 = Color3.fromRGB(22, 52, 98)
-local v_u_34 = Color3.fromRGB(150, 222, 255)
-local v_u_35 = Color3.fromRGB(218, 64, 52)
-local v_u_36 = {
-    ["Coins"] = 0,
-    ["Drill"] = 1,
-    ["Bag"] = nil,
-    ["Got"] = nil,
-    ["Relics"] = nil,
-    ["Placed"] = nil,
-    ["Open"] = false,
-    ["Nets"] = 0,
-    ["Bag"] = {
-        ["Value"] = 0
-    },
-    ["Got"] = {},
-    ["Relics"] = {},
-    ["Placed"] = {}
+local v_u_15 = require(script.Parent.Input)
+local v_u_16 = require(script.Parent.UI)
+local v_u_17 = require(script.Parent.Widgets)
+local v_u_18 = require(script.Parent.Pens)
+local v_u_19 = v_u_1.LocalPlayer
+local v20 = {}
+local v_u_21 = nil
+local v_u_22 = v_u_14.Green
+local v_u_23 = v_u_14.Gray
+local v_u_24 = {
+    ["Worm"] = "\240\159\144\155",
+    ["Cricket"] = "\240\159\166\151",
+    ["Shrimp"] = "\240\159\166\144",
+    ["Squid"] = "\240\159\166\145",
+    ["GoldenLure"] = "\226\156\168",
+    ["RainbowLure"] = "\240\159\140\136"
 }
-local v_u_37 = false
-local v_u_38 = nil
-local v_u_39 = false
-local v_u_40 = false
-local v_u_41 = 0
-local v_u_42 = {}
-local v_u_43 = {}
-local function v_u_47() -- name: body
-    -- upvalues: (copy) v_u_22
-    local v44 = v_u_22.Character
-    local v45
+local function v_u_29(p25, p26, p27) -- name: emoji
+    local v28 = Instance.new("TextLabel")
+    v28.Name = "Emoji"
+    v28.BackgroundTransparency = 1
+    v28.AnchorPoint = Vector2.new(0.5, 0.5)
+    v28.Position = UDim2.fromScale(0.5, 0.5)
+    v28.Size = UDim2.fromScale(0.9, 0.9)
+    v28.Text = p26
+    v28.TextScaled = true
+    v28.Font = Enum.Font.SourceSans
+    v28.ZIndex = p27 or 5
+    v28.Parent = p25
+    return v28
+end
+local v_u_30 = {}
+local function v_u_38(p31) -- name: giftText
+    -- upvalues: (copy) v_u_11, (copy) v_u_19, (copy) v_u_10
+    if p31.Cash then
+        local v32 = v_u_11.cash
+        local v33 = p31.Min or 0
+        local v34 = (v_u_19:GetAttribute("Income") or 0) * p31.Cash * 60
+        return v32((math.max(v33, v34)))
+    end
+    local v35 = v_u_10.BaitById[p31.Bait]
+    if v35 then
+        return string.format("%dx <font color=\"#%s\">%s</font>", p31.Count, v35.Color:ToHex(), v35.Name)
+    end
+    local v36 = p31.Count
+    local v37 = p31.Bait
+    return v36 .. "x " .. tostring(v37)
+end
+local function v_u_48() -- name: refreshGifts
+    -- upvalues: (copy) v_u_30, (ref) v_u_21, (copy) v_u_38, (copy) v_u_11, (copy) v_u_16, (copy) v_u_10
+    for v39, v40 in pairs(v_u_30) do
+        local v41 = v_u_21 and v_u_21.Gifts
+        if v41 then
+            v41 = v_u_21.Gifts[v39]
+        end
+        local v42 = v40.gift
+        local v43 = not (v_u_21 and v_u_21.SessionStart) and (1 / 0) or v42.Minutes * 60 - (workspace:GetServerTimeNow() - v_u_21.SessionStart)
+        v40.reward.Text = v_u_38(v40.gift)
+        if v41 then
+            v40.time.Text = "CLAIMED"
+            v40.time.TextColor3 = Color3.fromRGB(170, 170, 180)
+        elseif v43 <= 0 then
+            v40.time.Text = "READY!"
+            v40.time.TextColor3 = Color3.fromRGB(120, 255, 90)
+        else
+            v40.time.Text = v_u_11.time(v43)
+            v40.time.TextColor3 = Color3.new(1, 1, 1)
+        end
+    end
+    local v44 = v_u_16.Panels.Gifts
     if v44 then
-        v45 = v44:FindFirstChildOfClass("Humanoid")
-    else
-        v45 = v44
+        v44 = v_u_16.Panels.Gifts:FindFirstChild("Panel")
     end
-    local v46
     if v44 then
-        v46 = v44:FindFirstChild("HumanoidRootPart")
-    else
-        v46 = v44
+        v44 = v44:FindFirstChild("ChanceLabel")
     end
-    if v45 and (v46 and v45.Health > 0) then
-        return v44, v45, v46
-    else
-        return nil
-    end
-end
-local function v_u_50() -- name: bagCount
-    -- upvalues: (copy) v_u_24, (ref) v_u_36
-    local v48 = 0
-    for _, v49 in ipairs(v_u_24.Fish) do
-        v48 = v48 + (v_u_36.Bag and v_u_36.Bag[v49.Id] or 0)
-    end
-    return v48
-end
-local v_u_51 = {
-    ["Intensity"] = 0.12,
-    ["Threshold"] = 2.2
-}
-local v_u_52 = {
-    ["Brightness"] = 1.2,
-    ["ExposureCompensation"] = -0.6,
-    ["Ambient"] = nil,
-    ["OutdoorAmbient"] = nil,
-    ["ColorShift_Top"] = nil,
-    ["Ambient"] = Color3.fromRGB(80, 100, 145),
-    ["OutdoorAmbient"] = Color3.fromRGB(100, 125, 175),
-    ["ColorShift_Top"] = Color3.fromRGB(175, 215, 255)
-}
-local v_u_53 = {
-    ["Density"] = 0.1,
-    ["Offset"] = 0.1,
-    ["Color"] = nil,
-    ["Decay"] = nil,
-    ["Glare"] = 0,
-    ["Haze"] = 0.05,
-    ["Color"] = Color3.fromRGB(160, 200, 255),
-    ["Decay"] = Color3.fromRGB(95, 135, 205)
-}
-local v_u_54 = {
-    ["TintColor"] = nil,
-    ["Saturation"] = 0.28,
-    ["Contrast"] = 0.22,
-    ["Brightness"] = -0.02,
-    ["TintColor"] = Color3.fromRGB(228, 242, 255)
-}
-local v_u_55 = {}
-local function v_u_70() -- name: lookOn
-    -- upvalues: (copy) v_u_55, (copy) v_u_19, (copy) v_u_20, (copy) v_u_52, (copy) v_u_5, (copy) v_u_53, (copy) v_u_54, (copy) v_u_51
-    if not v_u_55.on then
-        v_u_55.on = true
-        v_u_19.paused = true
-        v_u_20.hushed = true
-        local v56 = v_u_55
-        local v57 = v_u_55
-        v_u_55.light = {}
-        v56.air = {}
-        v57.grade = {}
-        for v58, v59 in pairs(v_u_52) do
-            v_u_55.light[v58] = v_u_5[v58]
-            v_u_5[v58] = v59
-        end
-        local v60 = v_u_5:FindFirstChildOfClass("Atmosphere")
-        if v60 then
-            v_u_55.atm = v60
-            for v61, v62 in pairs(v_u_53) do
-                v_u_55.air[v61] = v60[v61]
-                v60[v61] = v62
-            end
-        end
-        local v63 = v_u_5:FindFirstChild("ColorGrade")
-        if v63 and v63:IsA("ColorCorrectionEffect") then
-            v_u_55.gradeFx = v63
-            for v64, v65 in pairs(v_u_54) do
-                v_u_55.grade[v64] = v63[v64]
-                v63[v64] = v65
-            end
-        end
-        local v66 = v_u_5:FindFirstChildOfClass("BloomEffect")
-        if v66 then
-            local v67 = v_u_55
-            v_u_55.bloomFx = v66
-            v67.bloom = {}
-            for v68, v69 in pairs(v_u_51) do
-                v_u_55.bloom[v68] = v66[v68]
-                v66[v68] = v69
-            end
-        end
-    end
-end
-local function v_u_85() -- name: lookOff
-    -- upvalues: (copy) v_u_55, (copy) v_u_5, (copy) v_u_19, (copy) v_u_20
-    if v_u_55.on then
-        v_u_55.on = false
-        for v71, v72 in pairs(v_u_55.light or {}) do
-            v_u_5[v71] = v72
-        end
-        if v_u_55.atm then
-            for v73, v74 in pairs(v_u_55.air or {}) do
-                v_u_55.atm[v73] = v74
-            end
-        end
-        if v_u_55.gradeFx then
-            for v75, v76 in pairs(v_u_55.grade or {}) do
-                v_u_55.gradeFx[v75] = v76
-            end
-        end
-        if v_u_55.bloomFx then
-            for v77, v78 in pairs(v_u_55.bloom or {}) do
-                v_u_55.bloomFx[v77] = v78
-            end
-        end
-        local v79 = v_u_55
-        local v80 = v_u_55
-        local v81 = v_u_55
-        local v82 = v_u_55
-        local v83 = v_u_55
-        local v84 = v_u_55
-        v_u_55.light = nil
-        v79.air = nil
-        v80.grade = nil
-        v81.atm = nil
-        v82.gradeFx = nil
-        v83.bloomFx = nil
-        v84.bloom = nil
-        v_u_19.paused = false
-        v_u_20.hushed = false
-        v_u_19.refresh()
-    end
-end
-local v_u_86 = {
-    ["rows"] = {},
-    ["signs"] = {}
-}
-local function v_u_98(p87) -- name: hushHud
-    -- upvalues: (copy) v_u_86, (copy) v_u_22
-    if p87 then
-        local v88 = v_u_22:FindFirstChild("PlayerGui")
-        if v88 then
-            v88 = v88:FindFirstChild("HUD")
-        end
-        if v88 then
-            v88 = v88:FindFirstChild("Hud")
-        end
-        if v88 then
-            local v89 = v88:FindFirstChild("Left")
-            if v89 then
-                v89 = v89:FindFirstChild("Misc")
-            end
-            if v89 then
-                v89 = v89:FindFirstChild("DisplaysBottom")
-            end
-            local v90 = v88:FindFirstChild("Top")
-            local v91 = ipairs
-            local v92 = {}
-            local v93
-            if v89 then
-                v93 = v89:FindFirstChild("Power") or false
-            else
-                v93 = false
-            end
-            local v94
-            if v89 then
-                v94 = v89:FindFirstChild("Cash") or false
-            else
-                v94 = false
-            end
-            __set_list(v92, 1, {v93, v94, v89 and v89:FindFirstChild("LegendCoins") or false, v90 and v90:FindFirstChild("Boosts") or false})
-            for _, v95 in v91(v92) do
-                if not (v95 and v95:IsA("GuiObject")) then
-                    continue
-                end
-                if v_u_86.rows[v95] == nil then
-                    v_u_86.rows[v95] = v95.Visible
-                end
-                if not v95.Visible then
-                    continue
-                end
-                v95.Visible = false
-            end
-        end
-    else
-        for v96, v97 in pairs(v_u_86.rows) do
-            if not v96.Parent then
+    if v44 then
+        local v45 = true
+        for v46 in ipairs(v_u_10.Gifts) do
+            if v_u_21 and (v_u_21.Gifts and v_u_21.Gifts[v46]) then
                 continue
             end
-            v96.Visible = v97
+            v45 = false
         end
-        v_u_86.rows = {}
-        return
-    end
-end
-local function v_u_103(p99) -- name: hushSign
-    -- upvalues: (copy) v_u_86, (ref) v_u_38, (copy) v_u_24
-    if p99:IsA("BillboardGui") and (p99.AlwaysOnTop and (v_u_86.signs[p99] == nil and not (v_u_38 and p99:IsDescendantOf(v_u_38)))) then
-        local v100 = p99.Adornee or p99.Parent
-        local v101 = nil
-        if v100 and v100:IsA("BasePart") then
-            v101 = v100.Position
-        elseif v100 and v100:IsA("Attachment") then
-            v101 = v100.WorldPosition
-        elseif v100 and v100:IsA("PVInstance") then
-            v101 = v100:GetPivot().Position
-        end
-        local v102 = v101 and (v101 - v_u_24.Center).Magnitude or 0
-        if v102 > 600 and p99.MaxDistance > v102 - 120 then
-            v_u_86.signs[p99] = p99.MaxDistance
-            p99.MaxDistance = 1
-        end
-    end
-end
-local function v_u_112(p104) -- name: hushSigns
-    -- upvalues: (copy) v_u_86, (copy) v_u_22, (ref) v_u_37, (copy) v_u_103
-    if p104 then
-        local v105 = workspace:GetDescendants()
-        local v106 = v_u_22:FindFirstChild("PlayerGui")
-        if v106 then
-            for _, v107 in ipairs(v106:GetDescendants()) do
-                table.insert(v105, v107)
-            end
-        end
-        for v108, v109 in ipairs(v105) do
-            if not v_u_37 then
+        v44.Visible = true
+        if v45 and v_u_21 then
+            local v47 = v_u_21.GiftsResetAt
+            if tonumber(v47) then
+                v44.Text = "All claimed today! New gifts in " .. v_u_11.time(v_u_21.GiftsResetAt - workspace:GetServerTimeNow())
+                v44.TextColor3 = Color3.fromRGB(120, 255, 90)
                 return
             end
-            v_u_103(v109)
-            if v108 % 4000 ~= 0 then
+        end
+        v44.Text = "Your playtime today counts even if you leave. New gifts every day!"
+        v44.TextColor3 = Color3.fromRGB(255, 233, 74)
+    end
+end
+local function v_u_55(p49, p50) -- name: claimGift
+    -- upvalues: (copy) v_u_30, (ref) v_u_21, (copy) v_u_16, (copy) v_u_13, (copy) v_u_12
+    local v51 = v_u_30[p49]
+    if not v51 or v_u_21 and (v_u_21.Gifts and v_u_21.Gifts[p49]) then
+        return false
+    end
+    local v52 = v51.gift
+    if (not (v_u_21 and v_u_21.SessionStart) and (1 / 0) or v52.Minutes * 60 - (workspace:GetServerTimeNow() - v_u_21.SessionStart)) > 0 then
+        if not p50 then
+            v_u_16.toast("Not ready yet!", "error")
+        end
+        return false
+    end
+    local v53, v54 = v_u_13.invoke("Claim", "Gift", p49)
+    if v53 then
+        v_u_12.Play("Coin")
+        v_u_16.toast("+" .. tostring(v54), "gold")
+    end
+    return v53
+end
+local function v_u_66() -- name: setupGifts
+    -- upvalues: (copy) v_u_16, (copy) v_u_10, (copy) v_u_14, (copy) v_u_17, (copy) v_u_2, (copy) v_u_30, (copy) v_u_55, (copy) v_u_48
+    local v56 = v_u_16.Panels.Gifts
+    if v56 then
+        v56 = v_u_16.Panels.Gifts:FindFirstChild("Panel")
+    end
+    if v56 then
+        if v56:FindFirstChild("ChanceLabel") then
+            v56.ChanceLabel.Visible = false
+        end
+        for v_u_57 = 1, 12 do
+            local v58 = v56.GiftGrid:FindFirstChild("Gift" .. v_u_57)
+            if not v58 then
                 continue
             end
-            task.wait()
-        end
-    else
-        for v110, v111 in pairs(v_u_86.signs) do
-            if not v110.Parent or v110.MaxDistance ~= 1 then
-                continue
-            end
-            v110.MaxDistance = v111
-        end
-        v_u_86.signs = {}
-    end
-end
-local v_u_113 = nil
-local v_u_114 = 0
-local function v_u_123(p115, p116, p117, p118) -- name: snowflake
-    -- upvalues: (copy) v_u_14, (copy) v_u_32, (copy) v_u_25
-    local v119 = Instance.new("Frame")
-    v119.Name = "Snowflake"
-    v119.BackgroundTransparency = 1
-    v119.AnchorPoint = Vector2.new(0.5, 0.5)
-    v119.Position = UDim2.fromScale(0.5, 0.5)
-    v119.Size = UDim2.fromScale(p116, p116)
-    v119.ZIndex = p118 or 3
-    Instance.new("UIAspectRatioConstraint").Parent = v119
-    v119.Parent = p115
-    for v120 = 0, 2 do
-        local v121 = Instance.new("Frame")
-        v121.BorderSizePixel = 0
-        v121.AnchorPoint = Vector2.new(0.5, 0.5)
-        v121.Position = UDim2.fromScale(0.5, 0.5)
-        v121.Size = UDim2.fromScale(1, 0.16)
-        v121.Rotation = v120 * 60 + 90
-        v121.BackgroundColor3 = p117
-        v121.ZIndex = v119.ZIndex
-        v_u_14.stroke(v121, 1.5, v_u_32, true).LineJoinMode = Enum.LineJoinMode.Miter
-        v121.Parent = v119
-    end
-    local v122 = Instance.new("Frame")
-    v122.BorderSizePixel = 0
-    v122.AnchorPoint = Vector2.new(0.5, 0.5)
-    v122.Position = UDim2.fromScale(0.5, 0.5)
-    v122.Size = UDim2.fromScale(0.34, 0.34)
-    v122.Rotation = 45
-    v122.BackgroundColor3 = v_u_25
-    v122.ZIndex = v119.ZIndex + 1
-    v122.Parent = v119
-    return v119
-end
-local function v_u_129() -- name: buildRow
-    -- upvalues: (copy) v_u_22, (ref) v_u_113, (copy) v_u_123, (copy) v_u_34, (copy) v_u_30
-    local v124 = v_u_22:WaitForChild("PlayerGui"):WaitForChild("HUD", 20)
-    if v124 then
-        v124 = v124:WaitForChild("Hud", 10)
-    end
-    if v124 then
-        v124 = v124:FindFirstChild("Left")
-    end
-    if v124 then
-        v124 = v124:FindFirstChild("Misc")
-    end
-    if v124 then
-        v124 = v124:FindFirstChild("DisplaysBottom")
-    end
-    local v125
-    if v124 then
-        v125 = v124:FindFirstChild("Cash")
-    else
-        v125 = v124
-    end
-    if v125 then
-        v_u_113 = v125:Clone()
-        v_u_113.Name = "FrostCoins"
-        v_u_113.LayoutOrder = 1
-        v_u_113.Visible = false
-        local v126 = v_u_113:FindFirstChild("Plus")
-        if v126 then
-            v126.Visible = false
-        end
-        local v127 = v_u_113:FindFirstChild("Icon")
-        if v127 and v127:IsA("ImageLabel") then
-            v127.ImageTransparency = 1
-            v_u_123(v127, 0.9, v_u_34, v127.ZIndex + 1)
-        end
-        local v128 = v_u_113:FindFirstChild("Header")
-        if v128 then
-            v128 = v128:FindFirstChildOfClass("UIGradient")
-        end
-        if v128 then
-            v128.Color = ColorSequence.new(v_u_30[1], v_u_30[2])
-        end
-        v_u_113.Parent = v124
-    end
-end
-local v_u_130 = 0
-local function v_u_137(p131) -- name: paintRow
-    -- upvalues: (ref) v_u_113, (ref) v_u_36, (ref) v_u_130, (ref) v_u_114, (copy) v_u_12, (copy) v_u_10
-    local v_u_132 = v_u_113
-    if v_u_132 then
-        v_u_132 = v_u_113:FindFirstChild("Header")
-    end
-    local v133 = v_u_36.Coins or 0
-    local v134 = math.floor(v133)
-    if v_u_132 then
-        v_u_130 = v_u_130 + 1
-        local v_u_135 = v_u_130
-        if p131 and v_u_114 < v134 then
-            v_u_12.CountTo(v_u_132, v_u_114, v134, function(p136)
-                -- upvalues: (ref) v_u_130, (copy) v_u_135, (copy) v_u_132, (ref) v_u_10
-                if v_u_130 == v_u_135 then
-                    return v_u_10.commas((math.floor(p136)))
-                else
-                    return v_u_132.Text
+            local v59 = v_u_10.Gifts[v_u_57]
+            if v59 then
+                local v60 = v_u_14.text(v58, "", {
+                    ["Name"] = "Reward",
+                    ["Size"] = nil,
+                    ["Position"] = nil,
+                    ["ZIndex"] = 7,
+                    ["Stroke"] = 2.5,
+                    ["Size"] = UDim2.fromScale(1, 0.24),
+                    ["Position"] = UDim2.fromScale(0, 0.44)
+                })
+                local v61 = v59.Bait
+                if v61 then
+                    v61 = v58:FindFirstChild("Icon")
                 end
-            end, 0.5)
-        elseif v_u_132.Text ~= v_u_10.commas(v134) then
-            v_u_132.Text = v_u_10.commas(v134)
-        end
-    end
-    v_u_114 = v134
-end
-local function v_u_143(p138, p139) -- name: frame
-    local v140 = Instance.new("Frame")
-    v140.BorderSizePixel = 0
-    for v141, v142 in pairs(p139) do
-        v140[v141] = v142
-    end
-    v140.Parent = p138
-    return v140
-end
-local function v_u_158(p144) -- name: fitPanel
-    -- upvalues: (copy) v_u_42
-    local v145 = workspace.CurrentCamera.ViewportSize.Y
-    local v146 = game:GetService("GuiService"):GetGuiInset().Y
-    local v147 = v_u_42.scale and v_u_42.scale.Scale or 1
-    local v148 = math.max(0.01, v147)
-    if v_u_42.dock and (v_u_42.dock.Visible and (v_u_42.bag and v_u_42.gui)) then
-        local v149 = v146 + 120
-        local v150 = v_u_42.bag.AbsolutePosition.Y - v_u_42.gui.AbsolutePosition.Y - 6
-        local v151 = math.min(v145, v150)
-        v145 = math.max(v149, v151)
-    end
-    local v152 = p144:FindFirstChild("Fit") or Instance.new("UIScale")
-    v152.Name = "Fit"
-    local v153 = v145 - v146 - 12
-    local v154 = p144.Size.Y.Offset * v148
-    local v155 = v153 / math.max(1, v154)
-    v152.Scale = math.clamp(v155, 0.5, 1)
-    v152.Parent = p144
-    local v156 = UDim2.new
-    local v157 = (v146 + v145) / 2 / v148
-    p144.Position = v156(0.5, 0, 0, (math.floor(v157)))
-end
-local function v_u_163(p159, p160, p161) -- name: edge
-    -- upvalues: (copy) v_u_14
-    local v162 = v_u_14.stroke(p159, p160, p161 or v_u_14.Edge, true)
-    v162.LineJoinMode = Enum.LineJoinMode.Miter
-    return v162
-end
-local function v_u_217() -- name: buildGui
-    -- upvalues: (copy) v_u_22, (copy) v_u_42, (copy) v_u_14, (copy) v_u_30, (copy) v_u_21, (copy) v_u_8, (copy) v_u_25, (copy) v_u_24, (copy) v_u_32, (copy) v_u_2, (copy) v_u_16, (copy) v_u_34
-    local v164 = Instance.new("ScreenGui")
-    v164.Name = "FrozenGui"
-    v164.ResetOnSpawn = false
-    v164.IgnoreGuiInset = true
-    v164.DisplayOrder = 14
-    v164.Enabled = false
-    v164.Parent = v_u_22:WaitForChild("PlayerGui")
-    local v_u_165 = Instance.new("UIScale")
-    v_u_165.Parent = v164
-    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() -- name: fit
-        -- upvalues: (copy) v_u_165
-        local v166 = workspace.CurrentCamera.ViewportSize
-        local v167 = v_u_165
-        local v168 = v166.X / 1280
-        local v169 = v166.Y / 720
-        local v170 = math.min(v168, v169)
-        v167.Scale = math.clamp(v170, 0.6, 1.25)
-    end)
-    local v171 = workspace.CurrentCamera.ViewportSize
-    local v172 = v171.X / 1280
-    local v173 = v171.Y / 720
-    local v174 = math.min(v172, v173)
-    v_u_165.Scale = math.clamp(v174, 0.6, 1.25)
-    v_u_42.gui = v164
-    v_u_42.scale = v_u_165
-    local v175 = {
-        ["Name"] = "Dock",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["AnchorPoint"] = Vector2.new(0.5, 1),
-        ["Position"] = UDim2.new(0.5, 0, 1, -26),
-        ["Size"] = UDim2.fromOffset(470, 132)
-    }
-    local v176 = Instance.new("Frame")
-    v176.BorderSizePixel = 0
-    for v177, v178 in pairs(v175) do
-        v176[v177] = v178
-    end
-    v176.Parent = v164
-    v_u_42.dock = v176
-    v_u_42.bag = v_u_14.text(v176, "", {
-        ["Name"] = "Bag",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 3,
-        ["ZIndex"] = 4,
-        ["Size"] = UDim2.fromOffset(470, 30),
-        ["Position"] = UDim2.fromOffset(0, 0)
-    })
-    v_u_14.gradient(v_u_42.bag, v_u_30, 90)
-    local v179, v180 = v_u_14.button(v176, "NET", v_u_14.Blue, {
-        ["Name"] = "Net",
-        ["Square"] = true,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["EdgeSize"] = 4,
-        ["Size"] = UDim2.fromOffset(230, 80),
-        ["Position"] = UDim2.fromOffset(120, 40)
-    })
-    v180.Size = UDim2.fromScale(0.74, 0.5)
-    v180.Position = UDim2.fromScale(0.13, 0.08)
-    local v181 = v_u_42
-    v_u_42.net = v179
-    v181.netLabel = v180
-    v_u_42.netSub = v_u_14.text(v179, "", {
-        ["Name"] = "Sub",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 2,
-        ["ZIndex"] = 5,
-        ["Font"] = nil,
-        ["Size"] = UDim2.fromScale(0.9, 0.28),
-        ["Position"] = UDim2.fromScale(0.05, 0.62),
-        ["Font"] = v_u_14.FontBold
-    })
-    v_u_42.netKey = v_u_14.text(v179, "F", {
-        ["Name"] = "Key",
-        ["AnchorPoint"] = nil,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 2,
-        ["ZIndex"] = 5,
-        ["Color"] = nil,
-        ["AnchorPoint"] = Vector2.new(1, 0),
-        ["Size"] = UDim2.fromOffset(26, 24),
-        ["Position"] = UDim2.new(1, -6, 0, 4),
-        ["Color"] = Color3.fromRGB(200, 236, 255)
-    })
-    v_u_21.glyph(v179, Enum.KeyCode.ButtonR2)
-    v_u_21.onChanged(function(p182)
-        -- upvalues: (ref) v_u_42, (ref) v_u_8
-        local v183 = v_u_42.netKey
-        local v184 = v_u_8.KeyboardEnabled
-        if v184 then
-            v184 = p182 == "Mouse"
-        end
-        v183.Visible = v184
-    end)
-    local v185 = v_u_42
-    local v186 = {
-        ["Name"] = "Fill",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["BackgroundTransparency"] = 0.15,
-        ["ZIndex"] = 6,
-        ["Visible"] = false,
-        ["AnchorPoint"] = Vector2.new(0, 1),
-        ["Position"] = UDim2.fromScale(0, 1),
-        ["Size"] = UDim2.fromScale(0, 0.1),
-        ["BackgroundColor3"] = v_u_25
-    }
-    local v187 = Instance.new("Frame")
-    v187.BorderSizePixel = 0
-    for v188, v189 in pairs(v186) do
-        v187[v188] = v189
-    end
-    v187.Parent = v179
-    v185.netFill = v187
-    local v190, v191 = v_u_14.button(v176, "FISHER", v_u_14.Gold, {
-        ["Name"] = "Auto",
-        ["Square"] = true,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["EdgeSize"] = 3.5,
-        ["Size"] = UDim2.fromOffset(118, 56),
-        ["Position"] = UDim2.fromOffset(360, 52)
-    })
-    v190.Visible = false
-    local v192 = v_u_42
-    v_u_42.auto = v190
-    v192.autoLabel = v191
-    v_u_21.glyph(v190, Enum.KeyCode.ButtonY)
-    v_u_42.float = v_u_14.text(v164, "", {
-        ["Name"] = "Haul",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Stroke"] = 3,
-        ["ZIndex"] = 6,
-        ["AnchorPoint"] = Vector2.new(0.5, 1),
-        ["Position"] = UDim2.new(0.5, 0, 1, -170),
-        ["Size"] = UDim2.fromOffset(520, 36)
-    })
-    v_u_42.float.Visible = false
-    v_u_42.hint = v_u_14.text(v164, "", {
-        ["Name"] = "Hint",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Stroke"] = 3,
-        ["ZIndex"] = 4,
-        ["AnchorPoint"] = Vector2.new(0.5, 0),
-        ["Position"] = UDim2.new(0.5, 0, 0, 84),
-        ["Size"] = UDim2.fromOffset(760, 34)
-    })
-    v_u_14.gradient(v_u_42.hint, v_u_30, 90)
-    local v193 = {
-        ["Name"] = "Relics",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["AnchorPoint"] = Vector2.new(1, 0),
-        ["Position"] = UDim2.new(1, -16, 0, 96),
-        ["Size"] = UDim2.fromOffset(222, 64)
-    }
-    local v194 = Instance.new("Frame")
-    v194.BorderSizePixel = 0
-    for v195, v196 in pairs(v193) do
-        v194[v195] = v196
-    end
-    v194.Parent = v164
-    v_u_42.relics = v194
-    v_u_42.relicTitle = v_u_14.text(v194, "RELICS 0/6", {
-        ["Name"] = "Title",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 2.5,
-        ["ZIndex"] = 4,
-        ["XAlign"] = nil,
-        ["Size"] = UDim2.fromOffset(222, 22),
-        ["Position"] = UDim2.fromOffset(0, 0),
-        ["XAlign"] = Enum.TextXAlignment.Right
-    })
-    v_u_42.relicSlots = {}
-    for v197, v198 in ipairs(v_u_24.Relics) do
-        local v199 = {
-            ["Name"] = nil,
-            ["Position"] = nil,
-            ["Size"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["BackgroundTransparency"] = 0.15,
-            ["ZIndex"] = 3,
-            ["Name"] = v198.Id,
-            ["Position"] = UDim2.fromOffset((v197 - 1) * 37, 24),
-            ["Size"] = UDim2.fromOffset(34, 38),
-            ["BackgroundColor3"] = v_u_32
-        }
-        local v200 = Instance.new("Frame")
-        v200.BorderSizePixel = 0
-        for v201, v202 in pairs(v199) do
-            v200[v201] = v202
-        end
-        v200.Parent = v194
-        local v203 = v_u_14.stroke(v200, 2.5, v_u_14.Edge, true)
-        v203.LineJoinMode = Enum.LineJoinMode.Miter
-        local v204 = v_u_2:FindFirstChild("FrozenAssets")
-        if v204 then
-            v204 = v_u_2.FrozenAssets.Relics:FindFirstChild(v198.Id)
-        end
-        local v205 = {
-            ["cell"] = v200,
-            ["stroke"] = v203,
-            ["vp"] = v_u_16.viewport(v200, v204 and v204:Clone() or nil, {
-                ["Size"] = nil,
-                ["Zoom"] = 0.72,
-                ["Dir"] = Vector3.new(-0.2, 0.25, -1),
-                ["ZIndex"] = 4,
-                ["Size"] = UDim2.fromScale(1, 1)
-            })
-        }
-        v_u_42.relicSlots[v198.Id] = v205
-    end
-    local v206 = {
-        ["Name"] = "Banner",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["Visible"] = false,
-        ["ZIndex"] = 20,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.27),
-        ["Size"] = UDim2.fromOffset(940, 150)
-    }
-    local v207 = Instance.new("Frame")
-    v207.BorderSizePixel = 0
-    for v208, v209 in pairs(v206) do
-        v207[v208] = v209
-    end
-    v207.Parent = v164
-    v_u_42.banner = v207
-    v_u_42.bannerScale = Instance.new("UIScale")
-    v_u_42.bannerScale.Parent = v207
-    v_u_42.top = v_u_14.text(v207, "", {
-        ["Name"] = "Top",
-        ["Size"] = nil,
-        ["Stroke"] = 4.5,
-        ["ZIndex"] = 21,
-        ["Size"] = UDim2.fromOffset(940, 82)
-    })
-    v_u_42.topGrad = v_u_14.gradient(v_u_42.top, v_u_30, 90)
-    v_u_42.sub = v_u_14.text(v207, "", {
-        ["Name"] = "Sub",
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Stroke"] = 3,
-        ["ZIndex"] = 21,
-        ["Position"] = UDim2.fromOffset(110, 86),
-        ["Size"] = UDim2.fromOffset(720, 44)
-    })
-    local v210 = Instance.new("BillboardGui")
-    v210.Name = "FrozenYourHole"
-    v210.Size = UDim2.fromOffset(170, 84)
-    v210.StudsOffset = Vector3.new(0, 12.5, 0)
-    v210.AlwaysOnTop = true
-    v210.MaxDistance = 400
-    v210.Enabled = false
-    v210.ResetOnSpawn = false
-    v210.Parent = v_u_22:WaitForChild("PlayerGui")
-    local v211 = v_u_14.text(v210, "YOUR HOLE", {
-        ["Size"] = nil,
-        ["Stroke"] = 3,
-        ["Size"] = UDim2.fromOffset(170, 34)
-    })
-    v_u_14.gradient(v211, v_u_30, 90)
-    local v212 = {
-        ["Name"] = "Arrow",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Rotation"] = 45,
-        ["BackgroundColor3"] = nil,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromOffset(85, 56),
-        ["Size"] = UDim2.fromOffset(26, 26),
-        ["BackgroundColor3"] = v_u_34
-    }
-    local v213 = Instance.new("Frame")
-    v213.BorderSizePixel = 0
-    for v214, v215 in pairs(v212) do
-        v213[v214] = v215
-    end
-    v213.Parent = v210
-    local v216 = v_u_32
-    v_u_14.stroke(v213, 3, v216 or v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    v_u_42.mark = v210
-end
-local function v_u_227(p218, p219) -- name: showFloat
-    -- upvalues: (copy) v_u_42, (copy) v_u_25, (copy) v_u_3
-    local v_u_220 = v_u_42.float
-    v_u_220.Text = p218
-    v_u_220.TextColor3 = p219 or v_u_25
-    v_u_220.Position = UDim2.new(0.5, 0, 1, -170)
-    v_u_220.TextTransparency = 0
-    v_u_220.Visible = true
-    local v_u_221 = v_u_220:FindFirstChildOfClass("UIStroke")
-    if v_u_221 then
-        v_u_221.Transparency = 0
-    end
-    local v_u_222 = os.clock()
-    local v_u_223 = {}
-    v_u_42.floatToken = v_u_223
-    task.spawn(function()
-        -- upvalues: (ref) v_u_42, (copy) v_u_223, (copy) v_u_222, (copy) v_u_220, (copy) v_u_221, (ref) v_u_3
-        while v_u_42.floatToken == v_u_223 do
-            local v224 = (os.clock() - v_u_222) / 1.8
-            if v224 >= 1 then
-                v_u_220.Visible = false
-                return
-            end
-            v_u_220.Position = UDim2.new(0.5, 0, 1, -170 - 40 * v224)
-            local v225 = (v224 - 0.6) / 0.4
-            local v226 = math.clamp(v225, 0, 1)
-            v_u_220.TextTransparency = v226
-            if v_u_221 then
-                v_u_221.Transparency = v226
-            end
-            v_u_3.RenderStepped:Wait()
-        end
-    end)
-end
-local function v_u_234(p228, p229, p230, p231, p232) -- name: banner
-    -- upvalues: (copy) v_u_42, (copy) v_u_25, (copy) v_u_12, (ref) v_u_36
-    v_u_42.top.Text = p228
-    v_u_42.topGrad.Color = ColorSequence.new(p230[1], p230[2])
-    v_u_42.sub.Text = p229 or ""
-    v_u_42.sub.TextColor3 = p231 or v_u_25
-    v_u_42.banner.Visible = true
-    v_u_42.bannerUp = true
-    v_u_42.relics.Visible = false
-    v_u_42.hint.Visible = false
-    v_u_42.bannerScale.Scale = 0.6
-    v_u_12.Pop(v_u_42.bannerScale, 0.6, 0.3)
-    local v_u_233 = {}
-    v_u_42.bannerToken = v_u_233
-    task.delay(p232 or 3, function()
-        -- upvalues: (ref) v_u_42, (copy) v_u_233, (ref) v_u_36
-        if v_u_42.bannerToken == v_u_233 then
-            v_u_42.banner.Visible = false
-            v_u_42.bannerUp = false
-            v_u_42.relics.Visible = v_u_36.Open ~= true
-            v_u_42.hint.Visible = v_u_42.hint.Text ~= ""
-        end
-    end)
-end
-local v_u_235 = nil
-local v_u_236 = nil
-local function v_u_241() -- name: toastsBottom
-    -- upvalues: (ref) v_u_236, (ref) v_u_235, (copy) v_u_22
-    if not (v_u_236 and (v_u_236.Parent and (v_u_235 and v_u_235.Parent))) then
-        v_u_235 = nil
-        v_u_236 = nil
-        local v237 = v_u_22.PlayerGui:FindFirstChild("Toasts")
-        for _, v238 in ipairs(v237 and v237:GetChildren() or {}) do
-            local v239 = v238:IsA("Frame")
-            if v239 then
-                v239 = v238:FindFirstChildOfClass("UIListLayout")
-            end
-            if not v239 then
-                continue
-            end
-            v_u_235 = v238
-            v_u_236 = v239
-        end
-    end
-    local v240 = v_u_236 and v_u_236.AbsoluteContentSize.Y or 0
-    if v240 < 2 then
-        return nil
-    else
-        return v_u_235.AbsolutePosition.Y + v240
-    end
-end
-local function v_u_268(p242) -- name: keepClear
-    -- upvalues: (copy) v_u_42, (copy) v_u_241
-    if v_u_42.gui and v_u_42.scale then
-        local v243 = v_u_42.scale.Scale
-        local v244 = math.max(v243, 0.01)
-        local v245 = v_u_241()
-        local v246 = v245 and ((v245 + 8 - v_u_42.gui.AbsolutePosition.Y) / v244 or 0) or 0
-        local v247 = math.max(84, v246)
-        local v248 = v_u_42.hint.Visible and (v247 + 40 or 0) or 0
-        math.max(124, v246, v248)
-        local v249 = v_u_42.gui.AbsoluteSize.Y / v244 * 0.27
-        local v250 = v246 + 75
-        local v251 = math.max(v249, v250)
-        local v252
-        if p242 then
-            local v253 = p242 * 12
-            v252 = math.min(1, v253) or 1
-        else
-            v252 = 1
-        end
-        local v254 = v_u_42.hint
-        local v255 = UDim2.new
-        local v256 = 0.5
-        local v257 = 0
-        local v258 = 0
-        local v259 = v_u_42.hintAt
-        local v260 = v_u_42
-        if v259 then
-            v247 = v259 + (v247 - v259) * v252 or v247
-        end
-        v260.hintAt = v247
-        v254.Position = v255(v256, v257, v258, v_u_42.hintAt)
-        local v261 = v_u_42.banner
-        local v262 = UDim2.new
-        local v263 = 0.5
-        local v264 = 0
-        local v265 = 0
-        local v266 = v_u_42.bannerAt
-        local v267 = v_u_42
-        if v266 then
-            v251 = v266 + (v251 - v266) * v252 or v251
-        end
-        v267.bannerAt = v251
-        v261.Position = v262(v263, v264, v265, v_u_42.bannerAt)
-    end
-end
-local function v_u_286(p269) -- name: paint
-    -- upvalues: (copy) v_u_42, (copy) v_u_50, (copy) v_u_10, (ref) v_u_36, (copy) v_u_24, (copy) v_u_16, (copy) v_u_34, (copy) v_u_14, (copy) v_u_33, (copy) v_u_32, (copy) v_u_137
-    if v_u_42.gui then
-        local v270 = v_u_50()
-        local v271 = v_u_42.bag
-        local v272
-        if v270 > 0 then
-            local v273 = string.format
-            local v274 = v_u_10.commas
-            local v275 = (v_u_36.Bag and v_u_36.Bag.Value or 0) + 0.5
-            v272 = v273("FISH BAG: %d FISH, WORTH %s FROST COINS", v270, v274((math.floor(v275)))) or "FISH BAG: EMPTY"
-        else
-            v272 = "FISH BAG: EMPTY"
-        end
-        v271.Text = v272
-        local v276 = 0
-        for _, v277 in ipairs(v_u_24.Relics) do
-            local v278 = v_u_42.relicSlots[v277.Id]
-            local v279 = v_u_36.Relics
-            if v279 then
-                v279 = v_u_36.Relics[v277.Id]
-            end
-            local v280 = v_u_36.Placed
-            if v280 then
-                v280 = v_u_36.Placed[v277.Id]
-            end
-            if v279 then
-                v276 = v276 + 1
-            end
-            if not v278 then
-                continue
-            end
-            v_u_16.silhouette(v278.vp, not v279)
-            v278.stroke.Color = v280 and v_u_34 or (v279 and Color3.fromRGB(255, 206, 60) or v_u_14.Edge)
-            v278.cell.BackgroundColor3 = v280 and v_u_33 or v_u_32
-        end
-        v_u_42.relicTitle.Text = v_u_36.Open and "CHAMBER OPEN" or "RELICS " .. v276 .. "/" .. #v_u_24.Relics
-        local v281 = v_u_42.relics
-        local v282
-        if v_u_36.Open == true then
-            v282 = false
-        else
-            v282 = not v_u_42.bannerUp
-        end
-        v281.Visible = v282
-        local v283 = v_u_36.Hole and "" or "All five ice holes are taken: one frees up when someone paddles home."
-        v_u_42.hint.Text = v283
-        local v284 = v_u_42.hint
-        local v285
-        if v283 == "" then
-            v285 = false
-        else
-            v285 = not v_u_42.bannerUp
-        end
-        v284.Visible = v285
-        v_u_137(p269)
-    end
-end
-local function v_u_295(p287) -- name: swayAurora
-    -- upvalues: (copy) v_u_42
-    for _, v288 in ipairs(v_u_42.beams or {}) do
-        if not v288.beam.Parent then
-            continue
-        end
-        local v289 = v288.beam
-        local v290 = v288.base
-        local v291 = p287 * 0.33 + v288.phase
-        v289.CurveSize0 = v290 * (math.sin(v291) * 0.3 + 1)
-        local v292 = v288.beam
-        local v293 = -v288.base
-        local v294 = p287 * 0.27 + v288.phase * 1.7
-        v292.CurveSize1 = v293 * (math.sin(v294) * 0.3 + 1)
-    end
-end
-local function v_u_300() -- name: findBeams
-    -- upvalues: (copy) v_u_42, (ref) v_u_38
-    v_u_42.beams = {}
-    if v_u_38 then
-        for _, v296 in ipairs(v_u_38:GetDescendants()) do
-            if not v296:IsA("Beam") or v296.Name ~= "Aurora" then
-                continue
-            end
-            local v297 = v296.Parent
-            local v298 = v_u_42.beams
-            local v299 = {
-                ["beam"] = v296,
-                ["base"] = v297 and v297:GetAttribute("Curve") or v296.CurveSize0,
-                ["phase"] = #v_u_42.beams * 1.3
-            }
-            table.insert(v298, v299)
-        end
-    end
-end
-local function v_u_303() -- name: yourWater
-    -- upvalues: (ref) v_u_38, (ref) v_u_36
-    local v301 = v_u_38
-    if v301 then
-        v301 = v_u_38:FindFirstChild("Holes")
-    end
-    local v302 = v_u_36.Hole
-    if v302 then
-        if v301 then
-            v301 = v301:FindFirstChild("Hole" .. v_u_36.Hole)
-        end
-    else
-        v301 = v302
-    end
-    if v301 then
-        v301 = v301:FindFirstChild("Water", true)
-    end
-    return v301
-end
-local function v_u_307(p304) -- name: rigBody
-    local v305 = nil
-    for _, v306 in ipairs(p304 and p304:GetChildren() or {}) do
-        if not v306:IsA("BasePart") or (v306.Name ~= "Body" or v305 and v306.Size.Y <= v305.Size.Y) then
-            continue
-        end
-        v305 = v306
-    end
-    return v305
-end
-local v_u_308 = nil
-local function v_u_320() -- name: paintRigPrompt
-    -- upvalues: (ref) v_u_37, (copy) v_u_307, (ref) v_u_38, (ref) v_u_36, (ref) v_u_308, (copy) v_u_24
-    local v309
-    if v_u_37 then
-        local v310 = v_u_307
-        local v311 = v_u_38
-        if v311 then
-            v311 = v_u_38:FindFirstChild("Holes")
-        end
-        local v312 = v_u_36.Hole
-        if v312 then
-            if v311 then
-                v311 = v311:FindFirstChild("Hole" .. v_u_36.Hole)
-            end
-        else
-            v311 = v312
-        end
-        if v311 then
-            v311 = v311:FindFirstChild("Drill")
-        end
-        v309 = v310(v311) or nil
-    else
-        v309 = nil
-    end
-    if v_u_308 and (not v309 or v_u_308.Parent ~= v309) then
-        v_u_308:Destroy()
-        v_u_308 = nil
-    end
-    if v309 and not v_u_308 then
-        local v313 = v_u_38
-        if v313 then
-            v313 = v_u_38:FindFirstChild("Prompts")
-        end
-        if v313 then
-            v313 = v313:FindFirstChildWhichIsA("ProximityPrompt", true)
-        end
-        local v314 = v313 and v313:Clone() or Instance.new("ProximityPrompt")
-        v314.Name = "DrillPrompt"
-        v314.HoldDuration = 0
-        v314.MaxActivationDistance = 10
-        v314.RequiresLineOfSight = false
-        v314.ObjectText = "Your Drill"
-        v314:SetAttribute("FrozenAction", "Drills")
-        local v315 = Instance.new("Attachment")
-        v315.Name = "FrozenDrillAt"
-        v315.Parent = v309
-        local v316 = v309.Position.X
-        local v317 = v309.Position.Z
-        v315.WorldPosition = Vector3.new(v316, 64.2, v317)
-        v314.Parent = v315
-        v_u_308 = v315
-    end
-    local v318 = v_u_308
-    if v318 then
-        v318 = v_u_308:FindFirstChild("DrillPrompt")
-    end
-    if v318 then
-        local v319 = v_u_24.Drills[(v_u_36.Drill or 1) + 1] and "Upgrade Drill" or "Best Drill"
-        if v318.ActionText ~= v319 then
-            v318.ActionText = v319
-        end
-    end
-end
-local v_u_321 = {
-    ["Body"] = true,
-    ["Badge"] = true,
-    ["Vent"] = true,
-    ["Handle"] = true,
-    ["Grip"] = true,
-    ["Chuck"] = true,
-    ["Shaft"] = true,
-    ["Tip"] = true,
-    ["Hook"] = true
-}
-local v_u_322 = {
-    ["Chuck"] = true,
-    ["Shaft"] = true,
-    ["Tip"] = true
-}
-local function v_u_422(p323) -- name: drillDig
-    -- upvalues: (copy) v_u_42, (ref) v_u_38, (ref) v_u_36, (copy) v_u_322, (copy) v_u_321, (copy) v_u_24, (copy) v_u_34, (copy) v_u_3, (copy) v_u_11, (copy) v_u_4, (copy) v_u_422
-    if v_u_42.drillBusy and os.clock() - v_u_42.drillBusy < 9 then
-        v_u_42.drillAgain = p323
-        return
-    end
-    if v_u_42.drillHome then
-        local v324 = v_u_42.drillHome
-        pcall(v324)
-        v_u_42.drillHome = nil
-    end
-    v_u_42.drillBusy = nil
-    local v325 = v_u_38
-    if v325 then
-        v325 = v_u_38:FindFirstChild("Holes")
-    end
-    local v326 = v_u_36.Hole
-    if v326 then
-        if v325 then
-            v325 = v325:FindFirstChild("Hole" .. v_u_36.Hole)
-        end
-    else
-        v325 = v326
-    end
-    if v325 then
-        v325 = v325:FindFirstChild("Drill")
-    end
-    local v_u_327
-    if v325 then
-        v_u_327 = v325:FindFirstChild("Hook")
-    else
-        v_u_327 = v325
-    end
-    local v_u_328
-    if v325 then
-        v_u_328 = v325:FindFirstChild("Trolley")
-    else
-        v_u_328 = v325
-    end
-    local v_u_329
-    if v325 then
-        v_u_329 = v325:FindFirstChild("Cable")
-    else
-        v_u_329 = v325
-    end
-    if not (v325 and (v_u_327 and (v_u_328 and v_u_329))) then
-        return
-    end
-    local v330 = v_u_38
-    if v330 then
-        v330 = v_u_38:FindFirstChild("Holes")
-    end
-    local v331 = v_u_36.Hole
-    if v331 then
-        if v330 then
-            v330 = v330:FindFirstChild("Hole" .. v_u_36.Hole)
-        end
-    else
-        v330 = v331
-    end
-    if v330 then
-        v330 = v330:FindFirstChild("Water", true)
-    end
-    local v_u_332 = v325:GetPivot()
-    local v_u_333 = v_u_327.CFrame
-    local v_u_334 = v_u_328.CFrame
-    local v_u_335 = v_u_329.CFrame
-    local v_u_336 = v_u_329.Size
-    local v_u_337 = {}
-    local v_u_338 = (1 / 0)
-    local v_u_339 = nil
-    local function v353(p340) -- name: add
-        -- upvalues: (copy) v_u_337, (copy) v_u_333, (ref) v_u_322, (ref) v_u_338, (ref) v_u_339
-        if p340:IsA("BasePart") then
-            local v341 = v_u_337
-            local v342 = {
-                ["part"] = p340,
-                ["cf"] = p340.CFrame,
-                ["rel"] = v_u_333:Inverse() * p340.CFrame,
-                ["spin"] = v_u_322[p340.Name] or false
-            }
-            table.insert(v341, v342)
-            if p340.Name == "Tip" or p340.Name == "Shaft" then
-                local v343 = p340.CFrame
-                local v344 = p340.Size
-                local v345 = v343.RightVector.Y
-                local v346 = math.abs(v345) * v344.X / 2
-                local v347 = v343.UpVector.Y
-                local v348 = v346 + math.abs(v347) * v344.Y / 2
-                local v349 = v343.LookVector.Y
-                local v350 = v348 + math.abs(v349) * v344.Z / 2
-                local v351 = v_u_338
-                local v352 = v343.Position.Y - v350
-                v_u_338 = math.min(v351, v352)
-            end
-            if p340.Name == "Shaft" then
-                v_u_339 = v_u_333:PointToObjectSpace(p340.Position)
-            end
-        end
-    end
-    local v354 = v_u_339
-    local v355 = v_u_338
-    for _, v356 in ipairs(v325:GetChildren()) do
-        if not v_u_321[v356.Name] then
-            continue
-        end
-        v353(v356)
-    end
-    local v357 = v325:FindFirstChild("TierBits")
-    for _, v358 in ipairs(v357 and v357:GetDescendants() or {}) do
-        v353(v358)
-    end
-    if #v_u_337 == 0 or v355 == (1 / 0) then
-        return
-    end
-    local function v_u_364() -- name: home
-        -- upvalues: (copy) v_u_337, (copy) v_u_328, (copy) v_u_329, (copy) v_u_334, (copy) v_u_335, (copy) v_u_336
-        for _, v359 in ipairs(v_u_337) do
-            if not v359.part.Parent then
-                continue
-            end
-            v359.part.CFrame = v359.cf
-        end
-        local v360 = v_u_329
-        local v361 = v_u_329
-        local v362 = v_u_335
-        local v363 = v_u_336
-        v_u_328.CFrame = v_u_334
-        v360.CFrame = v362
-        v361.Size = v363
-    end
-    v_u_42.drillHome = v_u_364
-    v_u_42.drillBusy = os.clock()
-    task.delay(9, function()
-        -- upvalues: (ref) v_u_42, (copy) v_u_364
-        if v_u_42.drillHome == v_u_364 then
-            v_u_42.drillHome = nil
-            v_u_42.drillBusy = nil
-            local v365 = v_u_364
-            pcall(v365)
-        end
-    end)
-    local v366
-    if v354 then
-        local v367 = v354.X
-        local v368 = v354.Z
-        v366 = Vector3.new(v367, 0, v368) or Vector3.new(0, 0, 0)
-    else
-        v366 = Vector3.new(0, 0, 0)
-    end
-    v_u_339 = v366
-    local v369 = v_u_332:PointToObjectSpace(v_u_333.Position)
-    local v370 = (v330 and v_u_332:PointToObjectSpace(v330.Position) or v369 + Vector3.new(0, 0, -7.2)).Z - v369.Z
-    local v371
-    if v330 then
-        local v372 = v330.Position
-        local v373 = v330.Size.X / 2
-        v371 = v372 + Vector3.new(0, v373, 0)
-        if not v371 then
-            v371 = v_u_333.Position - Vector3.new(0, 6, 0)
-        end
-    else
-        v371 = v_u_333.Position - Vector3.new(0, 6, 0)
-    end
-    local v374 = v371.Y + 0.25 - v355
-    local v375 = v374 - 4.2
-    local v376
-    if p323 then
-        v376 = v_u_24.Depths[p323]
-    else
-        v376 = p323
-    end
-    if p323 then
-        p323 = v_u_24.Depths[p323 - 1]
-    end
-    if v376 then
-        v376 = v376.Water
-    end
-    if v330 and (v376 and (p323 and p323.Water)) then
-        v330.Color = p323.Water
-    end
-    local v377 = Instance.new("Part")
-    v377.Anchored = true
-    v377.CanCollide = false
-    v377.CanQuery = false
-    v377.CanTouch = false
-    v377.Transparency = 1
-    v377.Size = Vector3.new(2.5, 0.2, 2.5)
-    v377.CFrame = CFrame.new(v371 + Vector3.new(0, 0.15, 0))
-    local v378 = Instance.new("ParticleEmitter")
-    v378.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-    v378.Color = ColorSequence.new(Color3.fromRGB(236, 248, 255), v_u_34)
-    v378.LightEmission = 0.15
-    v378.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 0.2) })
-    v378.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
-    v378.Lifetime = NumberRange.new(0.5, 0.9)
-    v378.Speed = NumberRange.new(9, 15)
-    v378.SpreadAngle = Vector2.new(50, 50)
-    v378.Acceleration = Vector3.new(0, -40, 0)
-    v378.EmissionDirection = Enum.NormalId.Top
-    v378.Rate = 0
-    v378.Parent = v377
-    v377.Parent = workspace
-    local v_u_379 = 0
-    local function v_u_398(p380, p381, p382, p383, p384) -- name: put
-        -- upvalues: (ref) v_u_379, (copy) v_u_333, (copy) v_u_332, (ref) v_u_339, (copy) v_u_337, (copy) v_u_334, (copy) v_u_328, (copy) v_u_327, (copy) v_u_329, (copy) v_u_336
-        v_u_379 = v_u_379 + p383 * p384
-        local v385 = (v_u_333 + v_u_332:VectorToWorldSpace((Vector3.new(0, p381, p380)))) * CFrame.Angles(p382, 0, 0)
-        local v386 = v385 * CFrame.new(v_u_339) * CFrame.Angles(0, v_u_379, 0) * CFrame.new(-v_u_339)
-        for _, v387 in ipairs(v_u_337) do
-            if not v387.part.Parent then
-                continue
-            end
-            v387.part.CFrame = (v387.spin and v386 and v386 or v385) * v387.rel
-        end
-        local v388 = v_u_334 + v_u_332:VectorToWorldSpace((Vector3.new(0, 0, p380)))
-        v_u_328.CFrame = v388
-        local v389 = v388.Position
-        local v390 = v_u_328.Size.Y / 2
-        local v391 = v389 - Vector3.new(0, v390, 0)
-        local v392 = v385.Position + v385.UpVector * (v_u_327.Size.Y / 2)
-        local v393 = (v391 - v392).Magnitude
-        local v394 = math.max(0.05, v393)
-        local v395 = v_u_329
-        local v396 = v_u_336.X
-        local v397 = v_u_336.Z
-        v395.Size = Vector3.new(v396, v394, v397)
-        v_u_329.CFrame = CFrame.lookAt((v391 + v392) / 2, (v391 + v392) / 2 + v_u_332.LookVector, (v391 - v392).Unit)
-    end
-    local function v414(p399, p400, p401, p402, p403, p404, p405) -- name: go
-        -- upvalues: (copy) v_u_398, (ref) v_u_3
-        local v406 = os.clock()
-        local v407 = v406
-        while true do
-            local v408 = os.clock()
-            local v409 = (v408 - v406) / p403
-            local v410 = math.min(1, v409)
-            local v411 = v410 < 0.5 and v410 * 2 * v410 or 1 - (v410 * -2 + 2) ^ 2 / 2
-            local v412
-            if p405 then
-                local v413 = v410 * 3.141592653589793 * 2
-                v412 = math.sin(v413) * 0.06 * p405 or 0
-            else
-                v412 = 0
-            end
-            v_u_398(p399 + (p400 - p399) * v411, p401 + (p402 - p401) * v411, v412, p404, v408 - v407)
-            if v410 >= 1 then
-                return
-            end
-            v_u_3.RenderStepped:Wait()
-            v407 = v408
-        end
-    end
-    v_u_11.Play("Swing", {
-        ["volume"] = 0.4
-    })
-    v414(0, 0, 0, 0.45, 0.3, 1)
-    v414(0, v370, 0.45, 0.45, 0.8, 3, 1)
-    v_u_11.Play("Rumble", {
-        ["volume"] = 0.6
-    })
-    v414(v370, v370, 0.45, v374, 0.35, 12)
-    v_u_11.Play("BigSplash", {
-        ["volume"] = 0.6
-    })
-    v378:Emit(20)
-    v_u_11.Play("GroundCrack", {
-        ["volume"] = 0.5
-    })
-    if v330 and v376 then
-        v_u_4:Create(v330, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-            ["Color"] = v376
-        }):Play()
-    end
-    local v415 = os.clock()
-    local v416 = v415
-    local v417 = 0
-    while os.clock() - v415 < 1.6 do
-        local v418 = os.clock()
-        local v419 = (v418 - v415) / 1.6
-        local v420 = v418 * 40
-        v_u_398(v370 + math.sin(v420) * 0.04, v374 + (v375 - v374) * v419, 0, 18, v418 - v416)
-        if v418 - v417 > 0.08 then
-            v378:Emit(5)
-            v417 = v418
-        end
-        v_u_3.RenderStepped:Wait()
-        v416 = v418
-    end
-    v378:Emit(14)
-    v_u_11.Play("GroundBreak", {
-        ["volume"] = 0.5
-    })
-    v414(v370, v370, v375, 0.45, 0.55, 8)
-    v414(v370, 0, 0.45, 0.45, 0.7, 3, -1)
-    v414(0, 0, 0.45, 0, 0.3, 1)
-    v_u_364()
-    if v_u_42.drillHome == v_u_364 then
-        v_u_42.drillHome = nil
-        v_u_42.drillBusy = nil
-    end
-    if v330 and v376 then
-        v330.Color = v376
-    end
-    game:GetService("Debris"):AddItem(v377, 1.5)
-    local v421 = v_u_42.drillAgain
-    v_u_42.drillAgain = nil
-    if v421 then
-        task.defer(v_u_422, v421)
-    end
-end
-local v_u_423 = {}
-local v_u_424 = false
-local v_u_425 = false
-local v_u_426 = {}
-local function v_u_434() -- name: paintSlots
-    -- upvalues: (ref) v_u_38, (copy) v_u_2, (ref) v_u_36, (copy) v_u_423
-    local v427 = v_u_38
-    if v427 then
-        v427 = v_u_38:FindFirstChild("RelicGate")
-    end
-    if v427 then
-        v427 = v427:FindFirstChild("Slots")
-    end
-    local v428 = v_u_2:FindFirstChild("FrozenAssets")
-    if v427 and v428 then
-        for _, v429 in ipairs(v427:GetChildren()) do
-            local v430 = v429:GetAttribute("Relic")
-            if not v430 or (not v_u_36.Placed or (not v_u_36.Placed[v430] or v_u_423[v430] and v_u_423[v430].Parent)) then
-                continue
-            end
-            local v431 = v428.Relics:FindFirstChild(v430)
-            if not v431 then
-                continue
-            end
-            local v432 = v431:Clone()
-            for _, v433 in ipairs(v432:GetDescendants()) do
-                if not v433:IsA("BasePart") then
-                    continue
-                end
-                v433.Anchored = true
-                v433.CanCollide = false
-                v433.CanQuery = false
-                v433.CanTouch = false
-            end
-            v432:PivotTo(CFrame.new(v429.Position))
-            v432.Parent = v429
-            v_u_423[v430] = v432
-        end
-    end
-end
-local function v_u_448(p435) -- name: paintDoor
-    -- upvalues: (ref) v_u_38, (copy) v_u_434, (ref) v_u_36, (ref) v_u_424, (copy) v_u_426, (copy) v_u_4
-    if v_u_38 then
-        v_u_434()
-        local v436 = v_u_38:FindFirstChild("RelicGate")
-        if v436 then
-            v436 = v436:FindFirstChild("Door")
-        end
-        if v436 and (v_u_36.Open and not v_u_424) then
-            v_u_424 = true
-            local v437 = v436:GetBoundingBox().Position
-            for _, v438 in ipairs({ "Left", "Right" }) do
-                local v439 = v436:FindFirstChild(v438)
-                if not v439 then
-                    continue
-                end
-                local v440 = v439:GetBoundingBox().Position - v437
-                local v441 = v440.X
-                local v442 = v440.Z
-                local v443 = Vector3.new(v441, 0, v442)
-                local v444 = (v443.Magnitude > 0.01 and v443.Unit or Vector3.new(1, 0, 0) * (v438 == "Left" and -1 or 1)) * 6.7
-                for _, v445 in ipairs(v439:GetDescendants()) do
-                    if not v445:IsA("BasePart") then
-                        continue
-                    end
-                    if not v_u_426[v445] then
-                        v_u_426[v445] = {
-                            v445.CFrame,
-                            v445.Transparency,
-                            v445.CanCollide,
-                            v445.CanQuery
-                        }
-                    end
-                    v445.CanCollide = false
-                    v445.CanQuery = false
-                    if p435 then
-                        v_u_4:Create(v445, TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
-                            ["CFrame"] = v445.CFrame + v444
-                        }):Play()
-                    else
-                        v445.CFrame = v445.CFrame + v444
-                    end
-                end
-            end
-            local v446 = v436:FindFirstChild("Seal")
-            if v446 then
-                for _, v447 in ipairs(v446:GetDescendants()) do
-                    if not v447:IsA("BasePart") then
-                        continue
-                    end
-                    if not v_u_426[v447] then
-                        v_u_426[v447] = {
-                            v447.CFrame,
-                            v447.Transparency,
-                            v447.CanCollide,
-                            v447.CanQuery
-                        }
-                    end
-                    v447.CanCollide = false
-                    v447.CanQuery = false
-                    if p435 then
-                        v_u_4:Create(v447, TweenInfo.new(1.2), {
-                            ["Transparency"] = 1
-                        }):Play()
-                    else
-                        v447.Transparency = 1
-                    end
-                end
-            end
-        end
-    end
-end
-local function v_u_458() -- name: clearDoor
-    -- upvalues: (copy) v_u_423, (copy) v_u_426, (ref) v_u_424
-    for v449, v450 in pairs(v_u_423) do
-        if v450 then
-            v450:Destroy()
-        end
-        v_u_423[v449] = nil
-    end
-    for v451, v452 in pairs(v_u_426) do
-        if not v451.Parent then
-            continue
-        end
-        local v453 = v452[1]
-        local v454 = v452[2]
-        local v455 = v452[3]
-        local v456 = v452[4]
-        v451.CFrame = v453
-        v451.Transparency = v454
-        v451.CanCollide = v455
-        v451.CanQuery = v456
-    end
-    local v457 = v_u_426
-    table.clear(v457)
-    v_u_424 = false
-end
-local v_u_459 = nil
-local v_u_460 = nil
-local function v_u_462() -- name: catchUp
-    -- upvalues: (ref) v_u_459, (ref) v_u_460
-    if v_u_459 then
-        local v461 = v_u_459
-        v_u_459 = nil
-        v_u_460(v461)
-    end
-end
-local function v_u_474() -- name: netSpot
-    -- upvalues: (copy) v_u_22, (ref) v_u_36, (ref) v_u_38, (copy) v_u_24
-    local v463 = v_u_22.Character
-    local v464
-    if v463 then
-        v464 = v463:FindFirstChildOfClass("Humanoid")
-    else
-        v464 = v463
-    end
-    if v463 then
-        v463 = v463:FindFirstChild("HumanoidRootPart")
-    end
-    if not v464 or (not v463 or v464.Health <= 0) then
-        v463 = nil
-    end
-    if not v463 then
-        return nil
-    end
-    local v465 = v_u_36.Open
-    if v465 then
-        v465 = v_u_38
-        if v465 then
-            v465 = v_u_38:FindFirstChild("Sanctuary")
-        end
-        if v465 then
-            v465 = v465:FindFirstChild("Pool", true)
-        end
-    end
-    if v465 then
-        local v466 = v463.Position - v465.Position
-        local v467 = v466.X
-        local v468 = v466.Z
-        if Vector3.new(v467, 0, v468).Magnitude <= (v_u_24.SanctuaryReach or v_u_24.Reach + 4) then
-            return v465, true
-        end
-    end
-    local v469 = v_u_38
-    if v469 then
-        v469 = v_u_38:FindFirstChild("Holes")
-    end
-    local v470 = v_u_36.Hole
-    if v470 then
-        if v469 then
-            v469 = v469:FindFirstChild("Hole" .. v_u_36.Hole)
-        end
-    else
-        v469 = v470
-    end
-    if v469 then
-        v469 = v469:FindFirstChild("Water", true)
-    end
-    if v469 then
-        local v471 = v463.Position - v469.Position
-        local v472 = v471.X
-        local v473 = v471.Z
-        if Vector3.new(v472, 0, v473).Magnitude <= v_u_24.Reach then
-            return v469, false
-        end
-    end
-    return nil
-end
-local function v_u_487() -- name: paintNet
-    -- upvalues: (copy) v_u_42, (copy) v_u_474, (copy) v_u_14, (ref) v_u_39, (ref) v_u_36, (copy) v_u_24, (ref) v_u_38
-    if not v_u_42.net then
-        return
-    end
-    local v475, v476 = v_u_474()
-    local v477 = v_u_42.net:FindFirstChildOfClass("UIGradient")
-    if v477 then
-        local v478 = v475 and (v476 and v_u_14.Purple or v_u_14.Blue) or v_u_14.Gray
-        v477.Color = ColorSequence.new(v478[1], v478[2])
-    end
-    v_u_42.netLabel.Text = v_u_39 and "NETTING..." or "NET"
-    local v479 = v_u_42.netSub
-    local v480, v481, v482, v483, v484
-    if v476 then
-        v480 = "THE SANCTUARY"
-        v479.Text = v480
-        if v_u_42.mark then
-            v481 = v_u_38
-            if v481 then
-                v481 = v_u_38:FindFirstChild("Holes")
-            end
-            v482 = v_u_36.Hole
-            if v482 then
-                if v481 then
-                    v481 = v481:FindFirstChild("Hole" .. v_u_36.Hole)
-                end
-            else
-                v481 = v482
-            end
-            if v481 then
-                v481 = v481:FindFirstChild("Water", true)
-            end
-            v_u_42.mark.Adornee = v481
-            v483 = v_u_42.mark
-            if v481 == nil then
-                v484 = false
-            else
-                v484 = v475 == nil
-            end
-            v483.Enabled = v484
-        end
-        if v_u_42.netFill then
-            v_u_42.netFill.Visible = v_u_39
-        end
-    else
-        if v475 then
-            local v485 = v_u_36.Drill or 1
-            local v486 = v_u_24.Depths[v485]
-            v480 = v486 and string.upper(v486.Name) or ""
-            if v480 then
-                v479.Text = v480
-                if v_u_42.mark then
-                    v481 = v_u_38
-                    if v481 then
-                        v481 = v_u_38:FindFirstChild("Holes")
-                    end
-                    v482 = v_u_36.Hole
-                    if v482 then
-                        if v481 then
-                            v481 = v481:FindFirstChild("Hole" .. v_u_36.Hole)
+                if v61 then
+                    v61.ImageTransparency = 1
+                    local v_u_62 = v59.Bait
+                    v_u_17.lazyViewport(v61, function()
+                        -- upvalues: (ref) v_u_2, (copy) v_u_62
+                        local v63 = v_u_2:FindFirstChild("Baits")
+                        if v63 then
+                            v63 = v63:FindFirstChild(v_u_62)
                         end
-                    else
-                        v481 = v482
-                    end
-                    if v481 then
-                        v481 = v481:FindFirstChild("Water", true)
-                    end
-                    v_u_42.mark.Adornee = v481
-                    v483 = v_u_42.mark
-                    if v481 == nil then
-                        v484 = false
-                    else
-                        v484 = v475 == nil
-                    end
-                    v483.Enabled = v484
+                        if v63 then
+                            v63 = v63:Clone()
+                        end
+                        return v63
+                    end, {
+                        ["Zoom"] = 0.8,
+                        ["Dir"] = Vector3.new(-1, 0.35, -0.65),
+                        ["Size"] = nil,
+                        ["ZIndex"] = nil,
+                        ["Size"] = UDim2.fromScale(1, 1),
+                        ["ZIndex"] = v61.ZIndex
+                    })
                 end
-                if v_u_42.netFill then
-                    v_u_42.netFill.Visible = v_u_39
-                end
-                return
-            end
-            v480 = v_u_36.Hole and "GO TO YOUR HOLE" or "NO HOLE FREE"
-        else
-            v480 = v_u_36.Hole and "GO TO YOUR HOLE" or "NO HOLE FREE"
-        end
-        v479.Text = v480
-        if v_u_42.mark then
-            v481 = v_u_38
-            if v481 then
-                v481 = v_u_38:FindFirstChild("Holes")
-            end
-            v482 = v_u_36.Hole
-            if v482 then
-                if v481 then
-                    v481 = v481:FindFirstChild("Hole" .. v_u_36.Hole)
-                end
+                v_u_30[v_u_57] = {
+                    ["button"] = v58,
+                    ["time"] = v58.TimeLabel,
+                    ["reward"] = v60,
+                    ["gift"] = v59
+                }
+                v_u_16.onClick(v58, function()
+                    -- upvalues: (ref) v_u_55, (copy) v_u_57
+                    v_u_55(v_u_57)
+                end)
             else
-                v481 = v482
+                v58:Destroy()
             end
-            if v481 then
-                v481 = v481:FindFirstChild("Water", true)
-            end
-            v_u_42.mark.Adornee = v481
-            v483 = v_u_42.mark
-            if v481 == nil then
-                v484 = false
-            else
-                v484 = v475 == nil
-            end
-            v483.Enabled = v484
         end
-        if v_u_42.netFill then
-            v_u_42.netFill.Visible = v_u_39
-        end
+        v_u_16.onClick(v56.ClaimAllButton, function()
+            -- upvalues: (ref) v_u_30, (ref) v_u_55, (ref) v_u_16
+            local v64 = false
+            for v65 in pairs(v_u_30) do
+                if not v_u_55(v65, true) then
+                    continue
+                end
+                v64 = true
+            end
+            if not v64 then
+                v_u_16.toast("No gifts ready yet!", "error")
+            end
+        end)
+        v_u_16.onOpen("Gifts", v_u_48)
+        task.spawn(function()
+            -- upvalues: (ref) v_u_16, (ref) v_u_48
+            while true do
+                repeat
+                    task.wait(0.5)
+                until v_u_16.isOpen("Gifts")
+                v_u_48()
+            end
+        end)
     end
 end
-local function v_u_511(p_u_488, p_u_489, p_u_490, p_u_491) -- name: flyToYou
-    -- upvalues: (copy) v_u_22, (copy) v_u_3
-    local v_u_492 = os.clock()
-    local v_u_493 = math.random() * 6
-    local v_u_494 = 1
-    task.spawn(function()
-        -- upvalues: (copy) p_u_488, (copy) v_u_492, (copy) p_u_490, (ref) v_u_22, (copy) p_u_489, (ref) v_u_494, (copy) p_u_491, (copy) v_u_493, (ref) v_u_3
-        while p_u_488.Parent do
-            local v495 = (os.clock() - v_u_492) / p_u_490
-            local v496 = math.min(1, v495)
-            local v497 = v_u_22.Character
-            local v498
-            if v497 then
-                v498 = v497:FindFirstChildOfClass("Humanoid")
-            else
-                v498 = v497
-            end
-            if v497 then
-                v497 = v497:FindFirstChild("HumanoidRootPart")
-            end
-            if not v498 or (not v497 or v498.Health <= 0) then
-                v497 = nil
-            end
-            local v499 = v497 and v497.Position + Vector3.new(0, 1.2, 0) or p_u_489
-            local v500 = (p_u_489 + v499) / 2 + Vector3.new(0, 6, 0)
-            local v501 = p_u_489:Lerp(v500, v496):Lerp(v500:Lerp(v499, v496), v496)
-            local v502 = 1 - v496 * 0.7 * v496
-            local v503 = v502 - v_u_494
-            if math.abs(v503) > 0.02 then
-                local v504 = p_u_488
-                local v505 = (p_u_491 or 1) * v502
-                v504:ScaleTo((math.max(0.05, v505)))
-                v_u_494 = v502
-            end
-            local v506 = p_u_488
-            local v507 = CFrame.new(v501)
-            local v508 = CFrame.Angles
-            local v509 = v_u_493 + v496 * 5
-            local v510 = v496 * 6
-            v506:PivotTo(v507 * v508(0, v509, math.sin(v510) * 0.4))
-            if v496 >= 1 then
-                p_u_488:Destroy()
-                return
-            end
-            v_u_3.RenderStepped:Wait()
+local v_u_67 = nil
+local function v_u_68() -- name: refreshGroup
+    -- upvalues: (ref) v_u_67, (ref) v_u_21, (copy) v_u_17, (copy) v_u_23, (copy) v_u_22
+    if v_u_67 and v_u_21 then
+        if v_u_21.GroupClaimed then
+            v_u_17.set(v_u_67, "Claimed", v_u_23)
+        else
+            v_u_17.set(v_u_67, "Claim", v_u_22)
         end
-    end)
+    else
+        return
+    end
 end
-local function v_u_514(p512) -- name: anchorAll
-    for _, v513 in ipairs(p512:GetDescendants()) do
-        if not v513:IsA("BasePart") then
+local function v_u_94() -- name: setupGroup
+    -- upvalues: (copy) v_u_16, (copy) v_u_10, (copy) v_u_24, (copy) v_u_29, (copy) v_u_3, (ref) v_u_67, (ref) v_u_21, (copy) v_u_13, (copy) v_u_12, (copy) v_u_68
+    local v69 = v_u_16.Panels.Group
+    if v69 then
+        v69 = v_u_16.Panels.Group:FindFirstChild("Panel")
+    end
+    if v69 then
+        local v70 = v69.RewardsRow.RewardList
+        local v71 = v70.RewardTemplate
+        v71.Parent = nil
+        local v72 = v_u_10.GroupReward
+        local v73 = v_u_10.BaitById[v72.Bait]
+        local v74 = ipairs
+        local v75 = {}
+        local v76 = {
+            ["text"] = nil,
+            ["emoji"] = "\240\159\141\128"
+        }
+        local v77 = v72.Luck
+        v76.text = "x" .. tostring(v77) .. " Luck " .. v72.LuckMinutes .. " Min"
+        local v78 = {
+            ["text"] = v72.BaitCount .. "x " .. (v73 and v73.Name or v72.Bait),
+            ["emoji"] = v_u_24[v72.Bait]
+        }
+        local v79 = {
+            ["text"] = nil,
+            ["emoji"] = "\240\159\146\176"
+        }
+        local v80 = v_u_10.GroupBoost * 100 + 0.5
+        v79.text = "+" .. math.floor(v80) .. "% Cash"
+        __set_list(v75, 1, {v76, v78, v79})
+        for v81, v82 in v74(v75) do
+            local v83 = v71:Clone()
+            v83.Name = "Reward" .. v81
+            v83.LayoutOrder = v81
+            v83.ValueLabel.Text = v82.text
+            if v82.emoji then
+                v83.Icon.ImageTransparency = 1
+                v_u_29(v83.Icon, v82.emoji, v83.Icon.ZIndex + 1)
+            end
+            v83.Parent = v70
+        end
+        v71:Destroy()
+        v_u_16.onClick(v69.JoinButton, function()
+            -- upvalues: (ref) v_u_10, (ref) v_u_16, (ref) v_u_3
+            if v_u_10.GroupId == 0 then
+                v_u_16.toast("The group is coming soon!", "info")
+            else
+                local v84 = v_u_3.PromptJoinAsync
+                local v85 = v_u_3
+                local v86 = v_u_10.GroupId
+                pcall(v84, v85, v86)
+            end
+        end)
+        v_u_67 = v69.ClaimButton
+        v_u_16.onClick(v_u_67, function()
+            -- upvalues: (ref) v_u_21, (ref) v_u_13, (ref) v_u_12, (ref) v_u_16, (ref) v_u_10
+            if v_u_21 and v_u_21.GroupClaimed then
+                return
+            else
+                local v87, v88 = v_u_13.invoke("Claim", "Group")
+                if v87 then
+                    v_u_12.Play("Coin")
+                    local v89 = v_u_16.toast
+                    local v90 = v_u_10.GroupReward.Luck
+                    local v91 = tostring(v90)
+                    local v92 = v_u_10.GroupReward.LuckMinutes
+                    local v93 = v_u_10.GroupBoost * 100 + 0.5
+                    v89("Group rewards claimed! x" .. v91 .. " Luck for " .. v92 .. " min, +" .. math.floor(v93) .. "% Cash forever", "gold")
+                else
+                    v_u_16.toast(v88 or "Join the group first!", "error")
+                end
+            end
+        end)
+        v_u_16.onOpen("Group", v_u_68)
+    end
+end
+local function v_u_101() -- name: setupFavorite
+    -- upvalues: (copy) v_u_16, (copy) v_u_10, (copy) v_u_29, (copy) v_u_14, (copy) v_u_17, (copy) v_u_22, (ref) v_u_21, (copy) v_u_13
+    local v95 = v_u_16.Panels.Favorite
+    if v95 then
+        v95 = v_u_16.Panels.Favorite:FindFirstChild("Panel")
+    end
+    if v95 and v_u_10.FavoritePopup then
+        local v96 = v95:FindFirstChild("Header")
+        if v96 then
+            v96 = v95.Header:FindFirstChild("Title")
+        end
+        if v96 then
+            v96.Text = "Enjoying Catch Rare Fish?"
+        end
+        local v97 = v95:FindFirstChild("HeaderIcon")
+        if v97 then
+            v97.ImageTransparency = 1
+            v_u_29(v97, "\226\157\164\239\184\143", v97.ZIndex + 1)
+        end
+        v95.InfoLabel.Text = "Show your support with a <font color=\"#7CFF3C\">\240\159\145\141 thumbs up</font> on the game page!"
+        local v98 = v95.RewardsRow
+        v98.RewardList.Visible = false
+        local v99 = (v98.ZIndex or 1) + 3
+        v_u_14.text(v98, "1. Open this game\'s page on Roblox", {
+            ["Name"] = "Step1",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["XAlign"] = nil,
+            ["Stroke"] = 2.5,
+            ["ZIndex"] = nil,
+            ["MaxSize"] = 30,
+            ["Size"] = UDim2.fromScale(0.9, 0.27),
+            ["Position"] = UDim2.fromScale(0.05, 0.07),
+            ["XAlign"] = Enum.TextXAlignment.Left,
+            ["ZIndex"] = v99
+        })
+        v_u_14.text(v98, "2. Tap \240\159\145\141 under the Play button", {
+            ["Name"] = "Step2",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["XAlign"] = nil,
+            ["Stroke"] = 2.5,
+            ["ZIndex"] = nil,
+            ["MaxSize"] = 30,
+            ["Size"] = UDim2.fromScale(0.9, 0.27),
+            ["Position"] = UDim2.fromScale(0.05, 0.38),
+            ["XAlign"] = Enum.TextXAlignment.Left,
+            ["ZIndex"] = v99
+        })
+        v_u_14.text(v98, "It really helps us out! \240\159\146\151", {
+            ["Name"] = "Note",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["Stroke"] = 2,
+            ["ZIndex"] = nil,
+            ["MaxSize"] = 24,
+            ["Color"] = nil,
+            ["Size"] = UDim2.fromScale(0.9, 0.2),
+            ["Position"] = UDim2.fromScale(0.05, 0.73),
+            ["ZIndex"] = v99,
+            ["Color"] = Color3.fromRGB(255, 225, 120)
+        })
+        local v100 = v95.FavoriteButton
+        v_u_17.set(v100, "\240\159\145\141 Will do!", v_u_22)
+        v_u_16.onClick(v100, function()
+            -- upvalues: (ref) v_u_16, (ref) v_u_21, (ref) v_u_13
+            v_u_16.close("Favorite")
+            if not (v_u_21 and v_u_21.FavoriteClaimed) then
+                if v_u_13.invoke("Claim", "Favorite") then
+                    v_u_16.toast("Thanks for the support! \240\159\146\151", "gold")
+                end
+            end
+        end)
+    end
+end
+local function v_u_103() -- name: isAdmin
+    -- upvalues: (copy) v_u_10, (copy) v_u_19
+    for _, v102 in ipairs(v_u_10.Admins or {}) do
+        if v_u_19.UserId ~= v102 then
             continue
         end
-        v513.Anchored = true
-        v513.CanCollide = false
-        v513.CanQuery = false
-        v513.CanTouch = false
+        return true
     end
+    return false
 end
-local function v_u_520(p515, p516, p517) -- name: splash
-    -- upvalues: (copy) v_u_11, (copy) v_u_29
-    if not p517 then
-        v_u_11.Play(p516 and "BigSplash" or "Splash", {
-            ["volume"] = p516 and 0.6 or 0.15
-        })
+local function v_u_107(p104) -- name: rainbowSeq
+    local v105 = {}
+    for v106 = 0, 6 do
+        v105[v106 + 1] = ColorSequenceKeypoint.new(v106 / 6, Color3.fromHSV((p104 + v106 / 6) % 1, 0.75, 1))
     end
-    local v518 = Instance.new("Part")
-    v518.Anchored = true
-    v518.CanCollide = false
-    v518.CanQuery = false
-    v518.CanTouch = false
-    v518.Transparency = 1
-    v518.Size = Vector3.new(3, 0.2, 3)
-    v518.CFrame = CFrame.new(p515)
-    local v519 = Instance.new("ParticleEmitter")
-    v519.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-    v519.Color = ColorSequence.new(v_u_29(220, 244, 255))
-    v519.LightEmission = 0.2
-    v519.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 0.15) })
-    v519.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
-    v519.Lifetime = NumberRange.new(0.6, 1)
-    v519.Speed = NumberRange.new(8, 14)
-    v519.SpreadAngle = Vector2.new(35, 35)
-    v519.Acceleration = Vector3.new(0, -30, 0)
-    v519.EmissionDirection = Enum.NormalId.Top
-    v519.Rate = 0
-    v519.Parent = v518
-    v518.Parent = workspace
-    v519:Emit(p516 and 40 or 22)
-    game:GetService("Debris"):AddItem(v518, 2)
+    return ColorSequence.new(v105)
 end
-local function v_u_530(p_u_521, p522, p_u_523) -- name: ripples
-    -- upvalues: (copy) v_u_4
-    for v_u_524 = 1, p522 or 3 do
-        task.delay((v_u_524 - 1) * 0.16, function()
-            -- upvalues: (copy) p_u_521, (copy) v_u_524, (copy) p_u_523, (ref) v_u_4
-            local v525 = Instance.new("Part")
-            v525.Name = "FrozenRipple"
-            v525.Anchored = true
-            v525.CanCollide = false
-            v525.CanQuery = false
-            v525.CanTouch = false
-            v525.CastShadow = false
-            v525.Shape = Enum.PartType.Cylinder
-            v525.Material = Enum.Material.SmoothPlastic
-            v525.Color = Color3.fromRGB(225, 245, 255)
-            v525.Transparency = 0.45
-            v525.Size = Vector3.new(0.06, 0.8, 0.8)
-            local v526 = CFrame.new
-            local v527 = p_u_521
-            local v528 = v_u_524 * 0.01 + 0.05
-            v525.CFrame = v526(v527 + Vector3.new(0, v528, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
-            v525.Parent = workspace
-            local v529 = p_u_523 or 5
-            v_u_4:Create(v525, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                ["Size"] = nil,
-                ["Transparency"] = 1,
-                ["Size"] = Vector3.new(0.06, v529, v529)
-            }):Play()
-            game:GetService("Debris"):AddItem(v525, 1)
-        end)
-    end
-end
-local function v_u_535(p531, p532) -- name: emitter
-    -- upvalues: (copy) v_u_29
-    local v533 = Instance.new("Part")
-    v533.Anchored = true
-    v533.CanCollide = false
-    v533.CanQuery = false
-    v533.CanTouch = false
-    v533.Transparency = 1
-    v533.Size = Vector3.new(2.6, 0.2, 2.6)
-    v533.CFrame = CFrame.new(p531)
-    local v534 = Instance.new("ParticleEmitter")
-    v534.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-    v534.Color = ColorSequence.new(Color3.fromRGB(225, 245, 255), v_u_29(150, 215, 255))
-    v534.LightEmission = 0.1
-    v534.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, p532 and 0.3 or 0.22), NumberSequenceKeypoint.new(1, 0.05) })
-    v534.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(1, 1) })
-    v534.Lifetime = NumberRange.new(0.45, 0.85)
-    v534.Speed = p532 and NumberRange.new(1.5, 3.2) or NumberRange.new(0.5, 1.2)
-    v534.SpreadAngle = p532 and Vector2.new(25, 25) or Vector2.new(10, 10)
-    v534.Acceleration = p532 and Vector3.new(0, 1, 0) or Vector3.new(0, -26, 0)
-    v534.EmissionDirection = p532 and Enum.NormalId.Top or Enum.NormalId.Bottom
-    v534.Rate = p532 and 16 or 26
-    v534.Parent = v533
-    v533.Parent = workspace
-    return v533, v534
-end
-local v_u_536 = {}
-local function v_u_565(p537) -- name: speedLines
-    -- upvalues: (copy) v_u_536, (copy) v_u_22, (copy) v_u_25, (copy) v_u_3
-    if not v_u_536.gui then
-        local v538 = Instance.new("ScreenGui")
-        v538.Name = "FrozenSpeedLines"
-        v538.IgnoreGuiInset = true
-        v538.ResetOnSpawn = false
-        v538.DisplayOrder = 13
-        v538.Enabled = false
-        v538.Parent = v_u_22:WaitForChild("PlayerGui")
-        v_u_536.gui = v538
-        v_u_536.list = {}
-        v_u_536.k = 0
-        local v539 = Random.new(7)
-        for v540 = 1, 56 do
-            local v541 = Instance.new("Frame")
-            v541.BorderSizePixel = 0
-            v541.AnchorPoint = Vector2.new(0.5, 0.5)
-            v541.BackgroundColor3 = v_u_25
-            v541.BackgroundTransparency = 1
-            v541.Parent = v538
-            local v542 = v_u_536.list
-            local v543 = {
-                ["f"] = v541,
-                ["a"] = (v540 - 1) / 56 * 3.141592653589793 * 2 + v539:NextNumber(-0.045, 0.045),
-                ["len"] = v539:NextNumber(0, 1),
-                ["w"] = v539:NextInteger(2, 5),
-                ["ph"] = v539:NextNumber(0, 6.28)
-            }
-            table.insert(v542, v543)
-        end
-    end
-    v_u_536.on = p537
-    if p537 and not v_u_536.running then
-        v_u_536.running = true
-        v_u_536.gui.Enabled = true
-        task.spawn(function()
-            -- upvalues: (ref) v_u_536, (ref) v_u_3
-            local v544 = os.clock()
-            while true do
-                local v545 = os.clock()
-                local v546 = v545 - v544
-                local v547 = v_u_536
-                local v548 = v_u_536.k + (v_u_536.on and v546 / 0.18 or -v546 / 0.7)
-                v547.k = math.clamp(v548, 0, 1)
-                if v_u_536.k <= 0 and not v_u_536.on then
-                    break
-                end
-                local v549 = v_u_536.gui.AbsoluteSize
-                local v550 = v549.X * v549.X + v549.Y * v549.Y
-                local v551 = math.sqrt(v550) / 2
-                local v552 = 1 - (1 - v_u_536.k) ^ 2
-                v544 = v545
-                for _, v553 in ipairs(v_u_536.list) do
-                    local v554 = v545 * 2.4 + v553.ph
-                    local v555 = math.sin(v554) * 0.5 + 0.5
-                    local v556 = v551 * (0.3 + 0.22 * v553.len) * (v555 * 0.12 + 0.88) * (0.6 + 0.4 * v552)
-                    local v557 = v551 - v556 / 2 + v551 * 0.1 * (1 - v552)
-                    v553.f.Size = UDim2.fromOffset(v556, v553.w)
-                    local v558 = v553.f
-                    local v559 = UDim2.new
-                    local v560 = v553.a
-                    local v561 = math.cos(v560) * v557
-                    local v562 = v553.a
-                    v558.Position = v559(0.5, v561, 0.5, math.sin(v562) * v557)
-                    local v563 = v553.f
-                    local v564 = v553.a
-                    v563.Rotation = math.deg(v564)
-                    v553.f.BackgroundTransparency = 1 - v552 * (v555 * 0.25 + 0.55)
-                end
-                v_u_3.RenderStepped:Wait()
-            end
-            v_u_536.running = false
-            v_u_536.gui.Enabled = false
-        end)
-    end
-end
-local function v_u_570(p566) -- name: bigBite
-    -- upvalues: (copy) v_u_565, (copy) v_u_11, (copy) v_u_42, (copy) v_u_4, (copy) v_u_530, (copy) v_u_520
-    v_u_565(true)
-    v_u_11.Play("RoarBig", {
-        ["volume"] = 0.8
-    })
-    v_u_11.Play("Rumble", {
-        ["volume"] = 0.8
-    })
-    local v_u_567 = workspace.CurrentCamera
-    local v_u_568 = v_u_567.FieldOfView
-    v_u_42.biteFov = v_u_568
-    v_u_4:Create(v_u_567, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-        ["FieldOfView"] = v_u_568 + 12
-    }):Play()
-    v_u_530(p566, 5, 10)
-    v_u_520(p566, true, true)
-    task.delay(1.6, function()
-        -- upvalues: (ref) v_u_42, (ref) v_u_4, (copy) v_u_567, (copy) v_u_568
-        if not v_u_42.leviFight then
-            local v569 = {
-                ["FieldOfView"] = v_u_568
-            }
-            v_u_4:Create(v_u_567, TweenInfo.new(0.7, Enum.EasingStyle.Quad), v569):Play()
-        end
-    end)
-end
-local function v_u_611(p_u_571, p572, p573, p574) -- name: rise
-    -- upvalues: (copy) v_u_514, (copy) v_u_520, (copy) v_u_3, (copy) v_u_22
-    v_u_514(p_u_571)
-    local _, v575 = p_u_571:GetBoundingBox()
-    local v576 = v575.Y
-    local v577 = v575.Z
-    local v578 = v575.X * 0.6
-    local v579 = p573 / math.max(v576, v577, v578, 0.1)
-    local v580 = math.clamp(v579, 0.05, 8)
-    local v_u_581 = p_u_571:GetScale() * v580
-    p_u_571:ScaleTo(v_u_581)
-    local v582 = p573 * 0.9
-    local v583 = p572 - Vector3.new(0, v582, 0)
-    local v584 = p573 * 0.55 + 1.5
-    local v585 = p572 + Vector3.new(0, v584, 0)
-    p_u_571:PivotTo(CFrame.new(v583))
-    p_u_571.Parent = workspace
-    v_u_520(p572, true)
-    local v586 = os.clock()
-    while os.clock() - v586 < p574 do
-        local v587 = (os.clock() - v586) / 0.9
-        local v588 = 1 - (1 - math.min(1, v587)) ^ 3
-        local v589 = (os.clock() - v586) * 0.9
-        p_u_571:PivotTo(CFrame.new(v583:Lerp(v585, v588)) * CFrame.Angles(0, v589 + 3.141592653589793, 0))
-        v_u_3.RenderStepped:Wait()
-    end
-    local v_u_590 = p_u_571:GetPivot().Position
-    local v_u_591 = os.clock()
-    local v_u_592 = math.random() * 6
-    local v_u_593 = 1
-    local v_u_594 = 0.55
-    task.spawn(function()
-        -- upvalues: (copy) p_u_571, (copy) v_u_591, (copy) v_u_594, (ref) v_u_22, (copy) v_u_590, (ref) v_u_593, (copy) v_u_581, (copy) v_u_592, (ref) v_u_3
-        while p_u_571.Parent do
-            local v595 = (os.clock() - v_u_591) / v_u_594
-            local v596 = math.min(1, v595)
-            local v597 = v_u_22.Character
-            local v598
-            if v597 then
-                v598 = v597:FindFirstChildOfClass("Humanoid")
-            else
-                v598 = v597
-            end
-            if v597 then
-                v597 = v597:FindFirstChild("HumanoidRootPart")
-            end
-            if not v598 or (not v597 or v598.Health <= 0) then
-                v597 = nil
-            end
-            local v599 = v597 and v597.Position + Vector3.new(0, 1.2, 0) or v_u_590
-            local v600 = (v_u_590 + v599) / 2 + Vector3.new(0, 6, 0)
-            local v601 = v_u_590:Lerp(v600, v596):Lerp(v600:Lerp(v599, v596), v596)
-            local v602 = 1 - v596 * 0.7 * v596
-            local v603 = v602 - v_u_593
-            if math.abs(v603) > 0.02 then
-                local v604 = p_u_571
-                local v605 = (v_u_581 or 1) * v602
-                v604:ScaleTo((math.max(0.05, v605)))
-                v_u_593 = v602
-            end
-            local v606 = p_u_571
-            local v607 = CFrame.new(v601)
-            local v608 = CFrame.Angles
-            local v609 = v_u_592 + v596 * 5
-            local v610 = v596 * 6
-            v606:PivotTo(v607 * v608(0, v609, math.sin(v610) * 0.4))
-            if v596 >= 1 then
-                p_u_571:Destroy()
-                return
-            end
-            v_u_3.RenderStepped:Wait()
-        end
-    end)
-end
-local function v_u_681(p_u_612, p613, p614, p615) -- name: riseBig
-    -- upvalues: (copy) v_u_514, (copy) v_u_22, (copy) v_u_520, (copy) v_u_3
-    v_u_514(p_u_612)
-    local _, v616 = p_u_612:GetBoundingBox()
-    local v617 = p_u_612:GetScale()
-    local v618 = v616.Z
-    local v619 = v616.X
-    local v620 = p614 / math.max(v618, v619, 0.1)
-    local v_u_621 = v617 * math.clamp(v620, 0.05, 8)
-    p_u_612:ScaleTo(v_u_621)
-    local v622 = p_u_612:GetPivot()
-    local v623, v624 = p_u_612:GetBoundingBox()
-    local v625 = v622:PointToObjectSpace(v623.Position)
-    local v626 = v623.Position.Y - v624.Y / 2 - v622.Position.Y
-    local v627 = v_u_22.Character
-    local v628
-    if v627 then
-        v628 = v627:FindFirstChildOfClass("Humanoid")
-    else
-        v628 = v627
-    end
-    if v627 then
-        v627 = v627:FindFirstChild("HumanoidRootPart")
-    end
-    if not v628 or (not v627 or v628.Health <= 0) then
-        v627 = nil
-    end
-    local v629
-    if v627 then
-        local v630 = v627.Position.X - p613.X
-        local v631 = v627.Position.Z - p613.Z
-        v629 = Vector3.new(v630, 0, v631) or Vector3.new(0, 0, 0)
-    else
-        v629 = Vector3.new(0, 0, 0)
-    end
-    if v629.Magnitude < 0.5 then
-        local v632 = workspace.CurrentCamera.CFrame.LookVector
-        local v633 = -v632.X
-        local v634 = -v632.Z
-        v629 = Vector3.new(v633, 0, v634)
-    end
-    local v635 = v629.Magnitude > 0.01 and v629.Unit or Vector3.new(0, 0, 1)
-    local v636 = -v635.Z
-    local v637 = v635.X
-    local v638 = (Vector3.new(v636, 0, v637) * 0.8191520442889918 + v635 * 0.573576436351046).Unit
-    local v639 = CFrame.lookAt(Vector3.new(0, 0, 0), v638)
-    local v640 = p613.X
-    local v641 = p613.Y - 0.6 - v626
-    local v642 = p613.Z
-    local v643 = Vector3.new(v640, v641, v642)
-    local v644 = v625.X
-    local v645 = v625.Z
-    local v646 = v643 - v639:VectorToWorldSpace((Vector3.new(v644, 0, v645)))
-    local v647 = v624.Y + 2
-    local v648 = v646 - Vector3.new(0, v647, 0)
-    p_u_612:PivotTo(CFrame.new(v648) * v639)
-    p_u_612.Parent = workspace
-    v_u_520(p613, true)
-    local v649 = os.clock()
-    while os.clock() - v649 < p615 do
-        local v650 = os.clock() - v649
-        local v651 = v650 / 1.1
-        local v652 = 1 - (1 - math.min(1, v651)) ^ 3
-        local v653 = v648:Lerp(v646, v652)
-        local v654 = v650 * 2.2
-        local v655 = math.sin(v654) * 0.25 * v652
-        local v656 = v653 + Vector3.new(0, v655, 0)
-        local v657 = CFrame.new(v656) * v639
-        local v658 = CFrame.Angles
-        local v659 = v650 * 1.5
-        p_u_612:PivotTo(v657 * v658(0, math.sin(v659) * 0.1, 0))
-        v_u_3.RenderStepped:Wait()
-    end
-    local v_u_660 = p_u_612:GetPivot().Position
-    local v_u_661 = os.clock()
-    local v_u_662 = math.random() * 6
-    local v_u_663 = 1
-    local v_u_664 = 0.6
-    task.spawn(function()
-        -- upvalues: (copy) p_u_612, (copy) v_u_661, (copy) v_u_664, (ref) v_u_22, (copy) v_u_660, (ref) v_u_663, (copy) v_u_621, (copy) v_u_662, (ref) v_u_3
-        while p_u_612.Parent do
-            local v665 = (os.clock() - v_u_661) / v_u_664
-            local v666 = math.min(1, v665)
-            local v667 = v_u_22.Character
-            local v668
-            if v667 then
-                v668 = v667:FindFirstChildOfClass("Humanoid")
-            else
-                v668 = v667
-            end
-            if v667 then
-                v667 = v667:FindFirstChild("HumanoidRootPart")
-            end
-            if not v668 or (not v667 or v668.Health <= 0) then
-                v667 = nil
-            end
-            local v669 = v667 and v667.Position + Vector3.new(0, 1.2, 0) or v_u_660
-            local v670 = (v_u_660 + v669) / 2 + Vector3.new(0, 6, 0)
-            local v671 = v_u_660:Lerp(v670, v666):Lerp(v670:Lerp(v669, v666), v666)
-            local v672 = 1 - v666 * 0.7 * v666
-            local v673 = v672 - v_u_663
-            if math.abs(v673) > 0.02 then
-                local v674 = p_u_612
-                local v675 = (v_u_621 or 1) * v672
-                v674:ScaleTo((math.max(0.05, v675)))
-                v_u_663 = v672
-            end
-            local v676 = p_u_612
-            local v677 = CFrame.new(v671)
-            local v678 = CFrame.Angles
-            local v679 = v_u_662 + v666 * 5
-            local v680 = v666 * 6
-            v676:PivotTo(v677 * v678(0, v679, math.sin(v680) * 0.4))
-            if v666 >= 1 then
-                p_u_612:Destroy()
-                return
-            end
-            v_u_3.RenderStepped:Wait()
-        end
-    end)
-end
-local function v_u_686(p682) -- name: rarityColors
-    -- upvalues: (copy) v_u_9, (copy) v_u_34, (copy) v_u_25
-    local v683 = v_u_9.BeastById[p682]
-    local v684 = v683 and v_u_9.RarityById
-    if v684 then
-        v684 = v_u_9.RarityById[v683.Rarity]
-    end
-    local v685 = v684 and v684.Color or v_u_34
-    return { v685:Lerp(v_u_25, 0.45), v685 }
-end
-local function v_u_694(p687) -- name: beastName
-    -- upvalues: (copy) v_u_9
-    local v688 = v_u_9.BeastById[p687]
-    if v688 then
-        p687 = v688.FrozenOf or p687
-    end
-    local v689 = v_u_9.BeastName
-    local v690, v691 = pcall(v689, p687)
-    if v690 and (type(v691) == "string" and v691 ~= "") then
-        return v691
-    end
-    local v692 = v_u_9.BeastById[p687]
-    local v693 = v692 and v692.Name
-    if v693 then
-        p687 = v693
-    elseif v688 then
-        p687 = v688.Name or p687
-    end
-    return p687
-end
-local v_u_695 = 0
-local function v_u_698() -- name: camTake
-    -- upvalues: (ref) v_u_695, (copy) v_u_15, (copy) v_u_42
-    v_u_695 = v_u_695 + 1
-    if v_u_695 == 1 then
-        local v696 = v_u_15.setCinematic
-        pcall(v696, true)
-        if v_u_42.dock then
-            v_u_42.dock.Visible = false
-        end
-    end
-    local v697 = workspace.CurrentCamera
-    v697.CameraType = Enum.CameraType.Scriptable
-    return v697
-end
-local function v_u_705(p699, p700) -- name: camTo
-    -- upvalues: (copy) v_u_3
-    local v701 = workspace.CurrentCamera
-    local v702 = v701.CFrame
-    local v703 = os.clock()
-    while os.clock() - v703 < p700 do
-        local v704 = (os.clock() - v703) / p700
-        v701.CFrame = v702:Lerp(p699, v704 < 0.5 and 2 * v704 * v704 or 1 - (-2 * v704 + 2) ^ 2 / 2)
-        v_u_3.RenderStepped:Wait()
-    end
-    v701.CFrame = p699
-end
-local function v_u_717(p706) -- name: camGive
-    -- upvalues: (copy) v_u_22, (copy) v_u_705, (ref) v_u_695, (copy) v_u_15, (copy) v_u_42, (ref) v_u_37
-    local v707 = workspace.CurrentCamera
-    local v708 = v_u_22.Character
-    local v709
-    if v708 then
-        v709 = v708:FindFirstChildOfClass("Humanoid")
-    else
-        v709 = v708
-    end
-    if v708 then
-        v708 = v708:FindFirstChild("HumanoidRootPart")
-    end
-    if not v709 or (not v708 or v709.Health <= 0) then
-        v708 = nil
-    end
-    if v708 and (p706 and p706 > 0) then
-        local v710 = v708.CFrame.LookVector
-        local v711 = v710.X
-        local v712 = v710.Z
-        local v713 = Vector3.new(v711, 0, v712)
-        local v714 = v713.Magnitude > 0.01 and v713.Unit or Vector3.new(0, 0, 1)
-        v_u_705(CFrame.lookAt(v708.Position - v714 * 14 + Vector3.new(0, 6, 0), v708.Position + v714 * 10 + Vector3.new(0, 2, 0)), p706)
-    end
-    local v715 = v_u_695 - 1
-    v_u_695 = math.max(0, v715)
-    if v_u_695 == 0 then
-        v707.CameraType = Enum.CameraType.Custom
-        local v716 = v_u_15.setCinematic
-        pcall(v716, false)
-        if v_u_42.dock then
-            v_u_42.dock.Visible = v_u_37
-        end
-    end
-end
-local function v_u_725(p718, p719) -- name: camShake
-    -- upvalues: (copy) v_u_3
-    local v720 = workspace.CurrentCamera
-    local v721 = v720.CFrame
-    local v722 = os.clock()
-    while os.clock() - v722 < p718 do
-        local v723 = os.clock() - v722
-        local v724 = (p719 or 0.25) * (1 - v723 / p718)
-        v720.CFrame = v721 * CFrame.new(math.noise(v723 * 6, 1.3) * v724, math.noise(v723 * 6, 7.1) * v724, 0)
-        v_u_3.RenderStepped:Wait()
-    end
-    v720.CFrame = v721
-end
-local function v_u_745(p_u_726, p727, p_u_728, p729) -- name: lightColumn
-    -- upvalues: (copy) v_u_25, (copy) v_u_3
-    local v_u_730 = p729 or 14
-    local v_u_731 = Instance.new("Part")
-    v_u_731.Name = "FrozenGlow"
-    v_u_731.Anchored = true
-    v_u_731.CanCollide = false
-    v_u_731.CanQuery = false
-    v_u_731.CanTouch = false
-    v_u_731.CastShadow = false
-    v_u_731.Shape = Enum.PartType.Cylinder
-    v_u_731.Material = Enum.Material.Neon
-    v_u_731.Color = p727
-    v_u_731.Size = Vector3.new(0.2, 2.6, 2.6)
-    v_u_731.CFrame = CFrame.new(p_u_726) * CFrame.Angles(0, 0, 1.5707963267948966)
-    v_u_731.Transparency = 1
-    local v732 = Instance.new("ParticleEmitter")
-    v732.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-    v732.Color = ColorSequence.new(p727:Lerp(v_u_25, 0.5), p727)
-    v732.LightEmission = 0.5
-    v732.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
-    v732.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
-    v732.Lifetime = NumberRange.new(0.8, 1.4)
-    v732.Speed = NumberRange.new(4, 9)
-    v732.SpreadAngle = Vector2.new(30, 30)
-    v732.EmissionDirection = Enum.NormalId.Right
-    v732.Rate = 0
-    v732.Parent = v_u_731
-    v_u_731.Parent = workspace
-    v732:Emit(40)
-    task.spawn(function()
-        -- upvalues: (copy) p_u_728, (copy) v_u_731, (ref) v_u_730, (copy) p_u_726, (ref) v_u_3
-        local v733 = os.clock()
-        while os.clock() - v733 < p_u_728 and v_u_731.Parent do
-            local v734 = (os.clock() - v733) / p_u_728
-            local v735 = v734 / 0.25
-            local v736 = math.min(1, v735)
-            local v737 = v_u_731
-            local v738 = v_u_730 * v736
-            v737.Size = Vector3.new(v738, 2.6, 2.6)
-            local v739 = v_u_731
-            local v740 = CFrame.new
-            local v741 = p_u_726
-            local v742 = v_u_730 * v736 / 2
-            v739.CFrame = v740(v741 + Vector3.new(0, v742, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
-            local v743 = v_u_731
-            local v744 = (v734 - 0.55) / 0.45
-            v743.Transparency = math.max(0, v744) * 0.45 + 0.55
-            v_u_3.RenderStepped:Wait()
-        end
-        v_u_731:Destroy()
-    end)
-end
-local function v_u_749(p746) -- name: popSlot
-    -- upvalues: (copy) v_u_42, (copy) v_u_12
-    local v747 = v_u_42.relicSlots
-    if v747 then
-        v747 = v_u_42.relicSlots[p746]
-    end
-    if v747 then
-        local v748 = v747.cell:FindFirstChild("Pop") or Instance.new("UIScale")
-        v748.Name = "Pop"
-        v748.Parent = v747.cell
-        v748.Scale = 1.5
-        v_u_12.ScaleTo(v748, 0.45, 1, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-    end
-end
-local function v_u_755() -- name: showChamber
-    -- upvalues: (ref) v_u_38, (ref) v_u_37, (ref) v_u_695, (copy) v_u_15, (copy) v_u_42, (copy) v_u_705, (copy) v_u_11, (copy) v_u_234, (copy) v_u_30, (copy) v_u_25, (copy) v_u_3, (copy) v_u_717
-    local v750 = v_u_38
-    if v750 then
-        v750 = v_u_38:FindFirstChild("RelicGate")
-    end
-    if v750 then
-        v750 = v750:FindFirstChild("Door")
-    end
-    if v750 and v_u_37 then
-        local v751 = v750:GetBoundingBox().Position
-        v_u_695 = v_u_695 + 1
-        if v_u_695 == 1 then
-            local v752 = v_u_15.setCinematic
-            pcall(v752, true)
-            if v_u_42.dock then
-                v_u_42.dock.Visible = false
-            end
-        end
-        workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-        v_u_705(CFrame.lookAt(v751 + Vector3.new(-12, 6, -32), v751 + Vector3.new(-8, 0, 0)), 1.5)
-        v_u_11.Play("Reveal")
-        v_u_234("THE RELIC CHAMBER", "Bring all 6 relics to its door: talk to Ice Gramps!", v_u_30, v_u_25, 3.4)
-        local v753 = os.clock()
-        local v754 = workspace.CurrentCamera.CFrame
-        while os.clock() - v753 < 3 do
-            workspace.CurrentCamera.CFrame = v754 * CFrame.new(0, 0, -1.2 * (os.clock() - v753))
-            v_u_3.RenderStepped:Wait()
-        end
-        v_u_717(1.1)
-    end
-end
-local function v_u_761(p756, p757) -- name: relicReveal
-    -- upvalues: (copy) v_u_24, (copy) v_u_34, (copy) v_u_11, (copy) v_u_234, (copy) v_u_31, (copy) v_u_25, (copy) v_u_745, (copy) v_u_2, (copy) v_u_611, (copy) v_u_749, (copy) v_u_755
-    local v758 = v_u_24.RelicById
-    if v758 then
-        v758 = v_u_24.RelicById[p756.Id]
-    end
-    local v759 = v758 and v758.Color or v_u_34
-    v_u_11.Play("Shing")
-    v_u_11.Play("Sparkle", {
-        ["volume"] = 0.7
-    })
-    v_u_234("RELIC FOUND: " .. string.upper(v758 and v758.Name or p756.Id) .. "!", "Put it in the Relic Chamber\'s door (" .. (p756.Count or 1) .. " of " .. #v_u_24.Relics .. ")", v_u_31, v_u_25, 4)
-    v_u_745(p757, v759, 3.2, 16)
-    local v760 = v_u_2.FrozenAssets.Relics:FindFirstChild(p756.Id)
-    if v760 then
-        v_u_611(v760:Clone(), p757 + Vector3.new(0, 1.5, 0), 3.6, 2.6)
-    end
-    task.delay(0.6, v_u_749, p756.Id)
-    if p756.Count == 1 then
-        task.wait(0.9)
-        v_u_755()
-    end
-end
-local v_u_762 = Color3.fromRGB(92, 160, 222)
-local function v_u_768() -- name: talkGramps
-    -- upvalues: (ref) v_u_37, (copy) v_u_18, (copy) v_u_24, (ref) v_u_36, (copy) v_u_762
-    if v_u_37 and v_u_18.say then
-        local v763 = 0
-        local v764 = 0
-        for _, v765 in ipairs(v_u_24.Relics) do
-            if v_u_36.Relics and v_u_36.Relics[v765.Id] then
-                v763 = v763 + 1
-            end
-            if not (v_u_36.Placed and v_u_36.Placed[v765.Id]) then
-                continue
-            end
-            v764 = v764 + 1
-        end
-        local v766
-        if v_u_36.Open then
-            v766 = { "Ho ho! You opened the Sanctuary, just like I knew you would.", "Net at its pool for the BLIZZARD DRAGON. Hold on tight: it fights back!" }
-        elseif v763 == 0 then
-            v766 = { "Brr, hello there! I\'m Ice Gramps. Behind me is the Relic Chamber.", "Collect all 6 relics, then come back to me!", "Relics are caught while you net fish. The deeper your drill digs, the more relics you can find!" }
-        elseif v764 < v763 then
-            v766 = { "Ooh, you found " .. v763 .. " of the 6 relics!", "Put them in the door\'s slots, then keep netting deeper for the rest. Come back to me when you have all 6!" }
-        else
-            v766 = { "You\'ve placed " .. v764 .. " of the 6 relics. Splendid!", "The rest are deeper down: upgrade your drill, net deeper, and come back to me!" }
-        end
-        local v767 = {
-            ["who"] = "ICE GRAMPS",
-            ["color"] = nil,
-            ["color"] = v_u_762
-        }
-        v_u_18.say(v766, v767)
-    end
-end
-local function v_u_816(p_u_769, p_u_770, p771) -- name: leviUp
-    -- upvalues: (copy) v_u_514, (copy) v_u_520, (copy) v_u_3
-    v_u_514(p_u_769)
-    local _, v772 = p_u_769:GetBoundingBox()
-    local v773 = p_u_769:GetScale()
-    local v774 = v772.Z
-    local v775 = v772.X
-    local v776 = p771 / math.max(v774, v775, 0.1)
-    p_u_769:ScaleTo(v773 * math.clamp(v776, 0.05, 8))
-    local v777 = workspace.CurrentCamera
-    local v778 = v777.CFrame.Position.X - p_u_770.X
-    local v779 = v777.CFrame.Position.Z - p_u_770.Z
-    local v780 = Vector3.new(v778, 0, v779)
-    local v_u_781 = v780.Magnitude > 0.01 and v780.Unit or Vector3.new(0, 0, 1)
-    local v_u_782 = CFrame.lookAt(Vector3.new(0, 0, 0), v_u_781) * CFrame.Angles(0.6632251157578453, 0, 0)
-    local v783, v_u_784 = p_u_769:GetBoundingBox()
-    local v785 = p_u_769:GetPivot():PointToObjectSpace(v783.Position)
-    local v786 = v_u_784.Y * 0.18
-    local v_u_787 = p_u_770 + Vector3.new(0, v786, 0) - v_u_782:VectorToWorldSpace(v785)
-    local v788 = v_u_784.Y + 6
-    local v_u_789 = v_u_787 - Vector3.new(0, v788, 0)
-    p_u_769:PivotTo(CFrame.new(v_u_789) * v_u_782)
-    p_u_769.Parent = workspace
-    v_u_520(p_u_770, true)
-    local v_u_790 = {
-        ["m"] = nil,
-        ["stop"] = false,
-        ["midW"] = nil,
-        ["nose"] = nil,
-        ["head"] = nil,
-        ["m"] = p_u_769,
-        ["midW"] = v_u_782:VectorToWorldSpace(v785)
-    }
-    local v791 = v_u_782.LookVector
-    local v792 = v_u_784.Z
-    local v793 = v_u_784.X
-    v_u_790.nose = v791 * math.max(v792, v793) * 0.4
-    v_u_790.head = p_u_769:FindFirstChild("Neck3", true) or p_u_769:FindFirstChild("Head", true)
-    task.spawn(function()
-        -- upvalues: (copy) v_u_790, (copy) p_u_769, (copy) v_u_789, (copy) v_u_787, (ref) v_u_781, (copy) v_u_782, (ref) v_u_3, (ref) v_u_520, (copy) p_u_770, (copy) v_u_784
-        local v794 = os.clock()
-        while not v_u_790.stop and p_u_769.Parent do
-            local v795 = os.clock() - v794
-            local v796 = v795 / 1
-            local v797 = 1 - (1 - math.min(1, v796)) ^ 3
-            v_u_790.liftNow = (v_u_790.liftNow or 0) + ((v_u_790.lift or 0) - (v_u_790.liftNow or 0)) * 0.15
-            v_u_790.kick = (v_u_790.kick or 0) * 0.9
-            v_u_790.thrash = (v_u_790.thrash or 0) * 0.95
-            v_u_790.pullNow = (v_u_790.pullNow or 0) + ((v_u_790.pull or 0) - (v_u_790.pullNow or 0)) * 0.08
-            local v798 = 1 + 2.5 * v_u_790.thrash
-            local v799 = v_u_789:Lerp(v_u_787, v797)
-            local v800 = v795 * 3.1
-            local v801 = math.sin(v800) * 0.5 * v797 + v_u_790.liftNow
-            local v802 = v799 + Vector3.new(0, v801, 0) + v_u_781 * (v_u_790.pullNow * (v_u_790.reach or 6) - v_u_790.kick)
-            v_u_790.at = v802
-            local v803 = p_u_769
-            local v804 = CFrame.new(v802) * v_u_782
-            local v805 = CFrame.Angles
-            local v806 = v795 * 2.3
-            local v807 = math.sin(v806) * 0.08 * v798 + v_u_790.kick * 0.04
-            local v808 = v795 * 1.7 * (1 + v_u_790.thrash)
-            local v809 = math.sin(v808) * 0.22 * v798
-            local v810 = v795 * 2.9
-            v803:PivotTo(v804 * v805(v807, v809, math.sin(v810) * 0.06 * v798))
-            v_u_3.RenderStepped:Wait()
-        end
-        if v_u_790.sink and p_u_769.Parent then
-            local v811 = p_u_769:GetPivot()
-            local v812 = os.clock()
-            v_u_520(p_u_770, true)
-            while os.clock() - v812 < 0.9 do
-                local v813 = (os.clock() - v812) / 0.9
-                local v814 = p_u_769
-                local v815 = (v_u_784.Y + 6) * v813 * v813
-                v814:PivotTo(v811 - Vector3.new(0, v815, 0))
-                v_u_3.RenderStepped:Wait()
-            end
-            p_u_769:Destroy()
-        end
-        v_u_790.done = true
-    end)
-    return v_u_790
-end
-local v_u_817 = {
-    ".XX.XX.",
-    "XXXXXXX",
-    "XXXXXXX",
-    ".XXXXX.",
-    "..XXX..",
-    "...X..."
+local v_u_108 = {
+    2,
+    4,
+    8,
+    16,
+    32
 }
-local v_u_818 = {}
-local function v_u_832(p819, p820) -- name: heartIcon
-    -- upvalues: (copy) v_u_817
-    local v821 = {
-        ["Name"] = "Heart",
-        ["BackgroundTransparency"] = 1,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["ZIndex"] = 43,
-        ["Position"] = UDim2.fromOffset(p820, 0),
-        ["Size"] = UDim2.fromOffset(35, 30)
-    }
-    local v822 = Instance.new("Frame")
-    v822.BorderSizePixel = 0
-    for v823, v824 in pairs(v821) do
-        v822[v823] = v824
+local v_u_109 = {
+    { "Cash30", "\240\159\146\176 30 MIN CASH" },
+    { "Cash480", "\240\159\146\176 8 HR CASH" },
+    { "Cash1440", "\240\159\146\184 1 DAY CASH" },
+    { "Power10", "\226\154\161 +10 POWER" },
+    { "Power40", "\226\154\161 +40 POWER" },
+    { "Luck", "\240\159\141\128 x2 LUCK 15m" },
+    { "RainbowWorm", "\240\159\146\175 3 RAINBOW WORMS" },
+    { "LuckyCharm", "\240\159\141\128 5 LUCKY CHARMS" },
+    { "JackpotBait", "\240\159\142\176 JACKPOT BAIT" },
+    { "SecretSiren", "\240\159\144\154 SECRET SIREN" },
+    { "MythicMagnet", "\240\159\167\178 3 MYTHIC MAGNETS" },
+    { "Egg", "\226\156\168 MYSTIC EGG" },
+    { "Egg10", "\226\156\168 10 MYSTIC EGGS" },
+    { "RainbowEgg", "\240\159\140\136 3 RAINBOW EGGS" },
+    { "Limited", "\240\159\166\136 LIMITED SECRET" },
+    { "Gold1k", "1K GOLD" },
+    { "Gold5k", "5K GOLD" },
+    { "DivineBait", "DIVINE BAIT" },
+    { "KaijuPotion", "KAIJU POTION" }
+}
+local function v_u_738() -- name: setupAdmin
+    -- upvalues: (copy) v_u_16, (copy) v_u_103, (copy) v_u_29, (copy) v_u_19, (copy) v_u_13, (copy) v_u_14, (copy) v_u_12, (copy) v_u_8, (copy) v_u_10, (copy) v_u_109, (copy) v_u_108, (copy) v_u_1, (copy) v_u_107
+    local v_u_110 = v_u_16.Panels.Admin
+    if v_u_110 then
+        v_u_110 = v_u_16.Panels.Admin:FindFirstChild("Panel")
     end
-    v822.Parent = p819
-    for v825, v826 in ipairs(v_u_817) do
-        for v827 = 1, #v826 do
-            if string.sub(v826, v827, v827) ~= "X" then
+    if v_u_110 and v_u_103() then
+        local v111 = v_u_110:FindFirstChild("HeaderIcon")
+        if v111 then
+            v111.ImageTransparency = 1
+            v_u_29(v111, "\240\159\152\136", v111.ZIndex + 1)
+        end
+        local function v112()
+            -- upvalues: (ref) v_u_19
+            return v_u_19.PlayerGui.HUD.Hud.Right.Buttons.Buttons
+        end
+        local v113, v114 = pcall(v112)
+        if v113 then
+            if v114 then
+                v113 = v114:FindFirstChild("Pets")
+            else
+                v113 = v114
+            end
+        end
+        if v113 then
+            local v115 = v113:Clone()
+            v115.Name = "Admin"
+            for _, v116 in ipairs(v115:GetChildren()) do
+                if v116.Name == "Icon" or (v116.Name == "Header" or v116:IsA("UIAspectRatioConstraint")) then
+                    continue
+                end
+                v116:Destroy()
+            end
+            v115.Header.Text = "Admin"
+            v115.Icon.ImageTransparency = 1
+            v_u_29(v115.Icon, "\240\159\155\161\239\184\143", v115.Icon.ZIndex + 1)
+            v115.LayoutOrder = v113.LayoutOrder + 3
+            v115.Parent = v114
+            v_u_16.onClick(v115, function()
+                -- upvalues: (ref) v_u_16
+                v_u_16.toggle("Admin")
+            end)
+        end
+        for _, v117 in ipairs({
+            "Status",
+            "LuckButton",
+            "EndLuckButton",
+            "SecretButton",
+            "AnnounceButton",
+            "MessageBox"
+        }) do
+            local v118 = v_u_110:FindFirstChild(v117)
+            if not v118 then
                 continue
             end
-            local v828 = {
-                ["Name"] = "Px",
-                ["Position"] = nil,
+            v118.Visible = false
+        end
+        local v119 = v_u_110:FindFirstChild("Header")
+        if v119 then
+            v119 = v119:FindFirstChildWhichIsA("TextLabel", true)
+        end
+        local v_u_120
+        if v119 then
+            v119.Text = "ADMIN ABUSE"
+            v_u_120 = v119:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient")
+            v_u_120.Parent = v119
+        else
+            v_u_120 = nil
+        end
+        local v_u_121 = true
+        local v_u_122 = false
+        local v_u_123 = Instance.new("ScrollingFrame")
+        v_u_123.Name = "Abuse"
+        v_u_123.BackgroundTransparency = 1
+        v_u_123.BorderSizePixel = 0
+        v_u_123.Position = UDim2.fromScale(0.035, 0.18)
+        v_u_123.Size = UDim2.fromScale(0.93, 0.79)
+        v_u_123.CanvasSize = UDim2.new()
+        v_u_123.AutomaticCanvasSize = Enum.AutomaticSize.Y
+        v_u_123.ScrollingDirection = Enum.ScrollingDirection.Y
+        v_u_123.ScrollBarThickness = 8
+        v_u_123.ScrollBarImageColor3 = Color3.fromRGB(255, 214, 64)
+        v_u_123.ZIndex = 3
+        v_u_123.Parent = v_u_110
+        local v124 = Instance.new("UIListLayout")
+        v124.SortOrder = Enum.SortOrder.LayoutOrder
+        v124.Padding = UDim.new(0, 8)
+        v124.Parent = v_u_123
+        local v125 = Instance.new("UIPadding")
+        v125.PaddingTop = UDim.new(0, 4)
+        v125.PaddingBottom = UDim.new(0, 12)
+        v125.PaddingRight = UDim.new(0, 14)
+        v125.Parent = v_u_123
+        local v_u_126 = 0
+        local function v_u_131(p127) -- name: heading
+            -- upvalues: (ref) v_u_14, (ref) v_u_126, (copy) v_u_123
+            local v128 = v_u_14.text
+            v_u_126 = v_u_126 + 1
+            local v129 = Instance.new("Frame")
+            v129.BackgroundTransparency = 1
+            v129.Size = UDim2.new(1, 0, 0, 28)
+            v129.Name = "Row" .. v_u_126
+            v129.LayoutOrder = v_u_126
+            v129.ZIndex = 3
+            v129.Parent = v_u_123
+            local v130 = v128(v129, p127, {
                 ["Size"] = nil,
-                ["BackgroundColor3"] = nil,
-                ["ZIndex"] = 44,
-                ["Position"] = UDim2.fromOffset((v827 - 1) * 5, (v825 - 1) * 5),
-                ["Size"] = UDim2.fromOffset(5, 5),
-                ["BackgroundColor3"] = Color3.fromRGB(236, 56, 70)
-            }
-            local v829 = Instance.new("Frame")
-            v829.BorderSizePixel = 0
-            for v830, v831 in pairs(v828) do
-                v829[v830] = v831
+                ["XAlign"] = nil,
+                ["Stroke"] = 3,
+                ["ZIndex"] = 4,
+                ["Size"] = UDim2.fromScale(1, 1),
+                ["XAlign"] = Enum.TextXAlignment.Left
+            })
+            v_u_14.gradient(v130, v_u_14.Gold, 90)
+            return v130
+        end
+        local function v_u_136(p132, p133) -- name: grid
+            -- upvalues: (ref) v_u_126, (copy) v_u_123
+            v_u_126 = v_u_126 + 1
+            local v134 = Instance.new("Frame")
+            v134.BackgroundTransparency = 1
+            v134.Size = UDim2.new(1, 0, 0, 0)
+            v134.Name = "Row" .. v_u_126
+            v134.LayoutOrder = v_u_126
+            v134.ZIndex = 3
+            v134.Parent = v_u_123
+            v134.AutomaticSize = Enum.AutomaticSize.Y
+            local v135 = Instance.new("UIGridLayout")
+            v135.CellPadding = UDim2.fromOffset(8, 8)
+            v135.CellSize = UDim2.new(1 / p132, -8 + 8 / p132 - 1, 0, p133 or 46)
+            v135.SortOrder = Enum.SortOrder.LayoutOrder
+            v135.Parent = v134
+            return v134
+        end
+        local v_u_137 = {}
+        local function v153(p138, p_u_139, p140, p_u_141, p_u_142, p_u_143) -- name: actionButton
+            -- upvalues: (ref) v_u_14, (ref) v_u_16, (ref) v_u_121, (copy) v_u_137, (ref) v_u_12, (ref) v_u_122, (ref) v_u_13
+            local v_u_144, v_u_145 = v_u_14.button(p138, p_u_139, p140, {
+                ["Name"] = nil,
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Name"] = p_u_141 .. ((p_u_142 == nil or type(p_u_142) == "function") and "" or (tostring(p_u_142) or ""))
+            })
+            v_u_144.LayoutOrder = #p138:GetChildren()
+            v_u_16.onClick(v_u_144, function()
+                -- upvalues: (copy) p_u_143, (ref) v_u_121, (ref) v_u_137, (copy) v_u_144, (copy) v_u_145, (ref) v_u_12, (copy) p_u_139, (copy) p_u_141, (copy) p_u_142, (ref) v_u_122, (ref) v_u_13, (ref) v_u_16
+                if p_u_143 and v_u_121 then
+                    local v146 = v_u_137[v_u_144]
+                    if not v146 or os.clock() - v146 > 3 then
+                        local v_u_147 = os.clock()
+                        v_u_137[v_u_144] = v_u_147
+                        v_u_145.Text = "TAP AGAIN: ALL SERVERS!"
+                        v_u_12.Play("Tick")
+                        task.delay(3, function()
+                            -- upvalues: (ref) v_u_137, (ref) v_u_144, (copy) v_u_147, (ref) v_u_145, (ref) p_u_139
+                            if v_u_137[v_u_144] == v_u_147 then
+                                v_u_137[v_u_144] = nil
+                                v_u_145.Text = p_u_139
+                            end
+                        end)
+                        return
+                    end
+                    v_u_137[v_u_144] = nil
+                    v_u_145.Text = p_u_139
+                end
+                local v148 = p_u_141
+                local v149 = p_u_142
+                local v150 = type(v149) == "function" and p_u_142() or p_u_142
+                if not v_u_122 then
+                    v_u_122 = true
+                    local v151, v152 = v_u_13.invoke("Admin", v148, v150, v_u_121)
+                    v_u_122 = false
+                    if v152 then
+                        v_u_16.toast(v152, v151 and "gold" or "error", 4)
+                    end
+                end
+            end)
+            return v_u_144, v_u_145
+        end
+        local v_u_154
+        if v_u_8:IsStudio() then
+            v_u_131("\240\159\167\170 TEST THE UPDATE (STUDIO ONLY: JUST YOU)")
+            local v155 = v_u_136(1, 46)
+            local v156 = v_u_14.button(v155, "SKIP THE TUTORIAL", v_u_14.Green, {
+                ["Name"] = "Test:SkipTutorial",
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true
+            })
+            v_u_16.onClick(v156, function()
+                -- upvalues: (ref) v_u_122, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+                local v157
+                if v_u_122 then
+                    v157 = false
+                else
+                    v_u_122 = true
+                    local v158
+                    v157, v158 = v_u_13.invoke("Admin", "Test:SkipTutorial", nil, v_u_121)
+                    v_u_122 = false
+                    if v158 then
+                        v_u_16.toast(v158, v157 and "gold" or "error", 4)
+                    end
+                end
+                if v157 then
+                    require(script.Parent.Tutorial).skip()
+                end
+            end)
+            local v159 = v_u_136(2, 46)
+            v_u_154 = v_u_122
+            for v160, v_u_161 in ipairs({
+                { "POWER: END OF COSMIC SEA", v_u_14.Gold, "TestPower" },
+                { "POWER: END OF THE LANE", v_u_14.Gold, "Test:PowerEnd" },
+                { "GIVE ME EVERY ROD", v_u_14.Blue, "Test:Rods" },
+                { "GIVE ME THE BEST BAR", v_u_14.Blue, "Test:Bars" },
+                { "GIVE ME EVERY PET", v_u_14.Green, "TestPets" },
+                { "FINALE PETS (GHOST SHIP)", v_u_14.Green, "Test:FinalePets" },
+                { "HATCH A PIRATE EGG", v_u_14.Red, "Test:PirateHatch" },
+                { "3 PIRATE EGGS IN MY NEST", v_u_14.Red, "Test:PirateNest" },
+                { "HATCH A CARTOON EGG", v_u_14.Purple, "Test:CartoonHatch" },
+                { "MAKE MY PETS SHINY", v_u_14.Green, "Test:ShinyPets" },
+                { "10 OF EVERY BAIT", v_u_14.Green, "Test:Baits" },
+                { "LOTS OF CASH", v_u_14.Gold, "Test:Cash" },
+                { "CASH TO $0 (NEED MORE CASH?)", v_u_14.Red, "Test:NoCash" },
+                { "+5,000 GOLD", v_u_14.Red, "Test:Eight" },
+                { "+5 SAVED RESPINS", v_u_14.Purple, "Test:Respins" },
+                { "5 GOLDEN DUCKS (FUSION)", v_u_14.Purple, "Test:Fusion" },
+                { "READY TO PRESTIGE", v_u_14.Purple, "Test:Prestige" },
+                { "READY FOR WORLD 2 (+1T LC)", v_u_14.Purple, "Test:World2" },
+                { "+50M FROST COINS (FROZEN)", v_u_14.Blue, "Test:FrostCoins" },
+                { "ALL 6 RELICS (FROZEN)", v_u_14.Blue, "Test:FrozenRelics" }
+            }) do
+                local v162 = v_u_14.button(v159, v_u_161[1], v_u_161[2], {
+                    ["Name"] = nil,
+                    ["ZIndex"] = 4,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Name"] = v_u_161[3]
+                })
+                v162.LayoutOrder = v160
+                v_u_16.onClick(v162, function()
+                    -- upvalues: (copy) v_u_161, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+                    local v163 = v_u_161[3]
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v164, v165 = v_u_13.invoke("Admin", v163, nil, v_u_121)
+                        v_u_154 = false
+                        if v165 then
+                            v_u_16.toast(v165, v164 and "gold" or "error", 4)
+                        end
+                    end
+                end)
             end
-            v829.Parent = v822
+            v_u_131("TEST SWITCHES (STUDIO ONLY: TAP ON AND OFF)")
+            local v166 = v_u_136(2, 46)
+            local v_u_167 = {}
+            for v168, v_u_169 in ipairs({
+                { "EVERY CAST A SECRET CAST", "Secret" },
+                { "SECRET CASTS LAND ON ???", "Mystery" },
+                { "EVERY CATCH SHINY", "Shiny" },
+                { "EVERY CATCH PIRATE", "Pirate" },
+                { "EVERY HATCH A SHINY PET", "ShinyPet" },
+                { "EVERY CAST A PIRATE EGG", "PirateEgg" },
+                { "EVERY NET A FROZEN SEA BEAST", "FrozenNet" }
+            }) do
+                local v_u_170, v_u_171 = v_u_14.button(v166, v_u_169[1] .. ": OFF", v_u_14.Gray, {
+                    ["Name"] = nil,
+                    ["ZIndex"] = 4,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Name"] = "Switch" .. v_u_169[2]
+                })
+                v_u_170.LayoutOrder = v168
+                local function v176(p172) -- name: paint
+                    -- upvalues: (copy) v_u_171, (copy) v_u_169, (copy) v_u_170, (ref) v_u_14
+                    v_u_171.Text = v_u_169[1] .. (p172 and ": ON" or ": OFF")
+                    local v173 = v_u_170
+                    local v174 = p172 and v_u_14.Green or v_u_14.Gray
+                    local v175 = v173:FindFirstChildOfClass("UIGradient")
+                    if v175 then
+                        v175.Color = ColorSequence.new(v174[1], v174[2])
+                    end
+                end
+                v_u_167[v_u_169[2]] = v176
+                v_u_16.onClick(v_u_170, function()
+                    -- upvalues: (ref) v_u_13, (copy) v_u_169, (copy) v_u_171, (copy) v_u_170, (ref) v_u_14, (ref) v_u_16
+                    local v177, v178, v179 = v_u_13.invoke("Admin", "Test:Toggle", v_u_169[2], false)
+                    if v177 then
+                        local v180 = v179 == true
+                        v_u_171.Text = v_u_169[1] .. (v180 and ": ON" or ": OFF")
+                        local v181 = v_u_170
+                        local v182 = v180 and v_u_14.Green or v_u_14.Gray
+                        local v183 = v181:FindFirstChildOfClass("UIGradient")
+                        if v183 then
+                            v183.Color = ColorSequence.new(v182[1], v182[2])
+                        end
+                    end
+                    if v178 then
+                        v_u_16.toast(v178, v177 and "gold" or "error", 3)
+                    end
+                end)
+            end
+            local function v188() -- name: fetchSwitches
+                -- upvalues: (ref) v_u_13, (copy) v_u_167
+                local v184, _, v185 = v_u_13.invoke("Admin", "Test:States", nil, false)
+                if v184 and type(v185) == "table" then
+                    for v186, v187 in pairs(v_u_167) do
+                        v187(v185[v186] == true)
+                    end
+                end
+            end
+            task.spawn(v188)
+            v_u_16.onOpen("Admin", v188)
+            v_u_131("TEST THE SHOWS (STUDIO ONLY: THIS SERVER)")
+            local v189 = v_u_136(2, 46)
+            for v196, v197 in ipairs({
+                { "START THE PIRATE SHIP", v_u_14.Red, function()
+                        -- upvalues: (ref) v_u_13, (ref) v_u_16
+                        local v190, v191 = v_u_13.invoke("Admin", "StartEvent", "PirateRaid", false)
+                        if v191 then
+                            v_u_16.toast(v191, v190 and "gold" or "error", 4)
+                        end
+                    end },
+                {
+                    "START A SHINY STORM",
+                    { Color3.fromRGB(130, 255, 222), Color3.fromRGB(20, 186, 146) },
+                    function()
+                        -- upvalues: (ref) v_u_13, (ref) v_u_16
+                        local v192, v193 = v_u_13.invoke("Admin", "StartEvent", "ShinyStorm", false)
+                        if v193 then
+                            v_u_16.toast(v193, v192 and "gold" or "error", 4)
+                        end
+                    end
+                },
+                { "WHAT\'S NEW SCREEN", v_u_14.Blue, function()
+                        -- upvalues: (ref) v_u_16
+                        v_u_16.open("PatchNotes")
+                    end },
+                { "NEXT CAST: KAIJU DIVINE", v_u_14.Green, function()
+                        -- upvalues: (ref) v_u_13, (ref) v_u_16
+                        local v194, v195 = v_u_13.invoke("Admin", "KaijuDivine", nil, false)
+                        if v195 then
+                            v_u_16.toast(v195, v194 and "gold" or "error", 4)
+                        end
+                    end }
+            }) do
+                local v198 = v_u_14.button(v189, v197[1], v197[2], {
+                    ["Name"] = nil,
+                    ["ZIndex"] = 4,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Name"] = "Show" .. v196
+                })
+                v198.LayoutOrder = v196
+                v_u_16.onClick(v198, v197[3])
+            end
+        else
+            v_u_154 = v_u_122
         end
-    end
-    return v822
-end
-local function v_u_922() -- name: buildRing
-    -- upvalues: (copy) v_u_42, (copy) v_u_818, (copy) v_u_14, (copy) v_u_30, (copy) v_u_24, (copy) v_u_832, (copy) v_u_32, (copy) v_u_33, (copy) v_u_25, (copy) v_u_34, (copy) v_u_31, (copy) v_u_21, (copy) v_u_29
-    local v833 = v_u_42.gui
-    local v834 = {
-        ["Name"] = "Ring",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["Visible"] = false,
-        ["ZIndex"] = 40,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.55),
-        ["Size"] = UDim2.fromOffset(420, 470)
-    }
-    local v835 = Instance.new("Frame")
-    v835.BorderSizePixel = 0
-    for v836, v837 in pairs(v834) do
-        v835[v836] = v837
-    end
-    v835.Parent = v833
-    v_u_818.root = v835
-    v_u_818.pop = Instance.new("UIScale")
-    v_u_818.pop.Parent = v835
-    local v838 = Instance.new("ScreenGui")
-    v838.Name = "FrozenRingTap"
-    v838.ResetOnSpawn = false
-    v838.IgnoreGuiInset = true
-    v838.DisplayOrder = 13
-    v838.Parent = v_u_42.gui.Parent
-    local v839 = Instance.new("TextButton")
-    v839.Name = "Catcher"
-    v839.Text = ""
-    v839.AutoButtonColor = false
-    v839.BackgroundTransparency = 1
-    v839.Size = UDim2.fromScale(1, 1)
-    v839.Visible = false
-    v839.Parent = v838
-    v_u_818.catcher = v839
-    local v840 = v_u_14.text(v835, "REEL IT IN!", {
-        ["Name"] = "Title",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 4,
-        ["ZIndex"] = 43,
-        ["Size"] = UDim2.fromOffset(420, 46),
-        ["Position"] = UDim2.fromOffset(0, 0)
-    })
-    v_u_818.titleGrad = v_u_14.gradient(v840, v_u_30, 90)
-    v_u_818.title = v840
-    local v841 = {
-        ["Name"] = "Hearts",
-        ["BackgroundTransparency"] = 1,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["ZIndex"] = 42,
-        ["Position"] = UDim2.fromOffset(16, 52),
-        ["Size"] = UDim2.fromOffset(130, 30)
-    }
-    local v842 = Instance.new("Frame")
-    v842.BorderSizePixel = 0
-    for v843, v844 in pairs(v841) do
-        v842[v843] = v844
-    end
-    v842.Parent = v835
-    v_u_818.hearts = {}
-    for v845 = 1, v_u_24.Leviathan.Catch and v_u_24.Leviathan.Catch.Hearts or 3 do
-        v_u_818.hearts[v845] = v_u_832(v842, (v845 - 1) * 42)
-    end
-    local v846 = {
-        ["Name"] = "Pips",
-        ["BackgroundTransparency"] = 1,
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["ZIndex"] = 42,
-        ["AnchorPoint"] = Vector2.new(1, 0),
-        ["Position"] = UDim2.new(1, -16, 0, 54),
-        ["Size"] = UDim2.fromOffset(170, 26)
-    }
-    local v847 = Instance.new("Frame")
-    v847.BorderSizePixel = 0
-    for v848, v849 in pairs(v846) do
-        v847[v848] = v849
-    end
-    v847.Parent = v835
-    v_u_818.pips = {}
-    for v850 = 1, v_u_24.Leviathan.Catch and v_u_24.Leviathan.Catch.Hits or 5 do
-        local v851 = {
-            ["Name"] = nil,
-            ["Position"] = nil,
+        local v199 = v_u_136(2, 50)
+        local v_u_200 = v_u_14.button(v199, "\240\159\143\160 THIS SERVER", v_u_14.Gray, {
+            ["Name"] = "ThisServer",
+            ["ZIndex"] = 4
+        })
+        v_u_200.LayoutOrder = 1
+        local v_u_201 = v_u_14.button(v199, "\240\159\140\141 ALL SERVERS", v_u_14.Purple, {
+            ["Name"] = "AllServers",
+            ["ZIndex"] = 4
+        })
+        v_u_201.LayoutOrder = 2
+        v_u_16.onClick(v_u_200, function()
+            -- upvalues: (ref) v_u_121, (copy) v_u_200, (ref) v_u_14, (copy) v_u_201
+            v_u_121 = false
+            local v202 = v_u_200
+            local v203 = v_u_121 and v_u_14.Gray or v_u_14.Blue
+            local v204 = v202:FindFirstChildOfClass("UIGradient")
+            if v204 then
+                v204.Color = ColorSequence.new(v203[1], v203[2])
+            end
+            local v205 = v_u_201
+            local v206 = v_u_121 and v_u_14.Purple or v_u_14.Gray
+            local v207 = v205:FindFirstChildOfClass("UIGradient")
+            if v207 then
+                v207.Color = ColorSequence.new(v206[1], v206[2])
+            end
+        end)
+        v_u_16.onClick(v_u_201, function()
+            -- upvalues: (ref) v_u_121, (copy) v_u_200, (ref) v_u_14, (copy) v_u_201
+            v_u_121 = true
+            local v208 = v_u_200
+            local v209 = v_u_121 and v_u_14.Gray or v_u_14.Blue
+            local v210 = v208:FindFirstChildOfClass("UIGradient")
+            if v210 then
+                v210.Color = ColorSequence.new(v209[1], v209[2])
+            end
+            local v211 = v_u_201
+            local v212 = v_u_121 and v_u_14.Purple or v_u_14.Gray
+            local v213 = v211:FindFirstChildOfClass("UIGradient")
+            if v213 then
+                v213.Color = ColorSequence.new(v212[1], v212[2])
+            end
+        end)
+        local v214 = v_u_121 and v_u_14.Gray or v_u_14.Blue
+        local v215 = v_u_200:FindFirstChildOfClass("UIGradient")
+        if v215 then
+            v215.Color = ColorSequence.new(v214[1], v214[2])
+        end
+        local v216 = v_u_121 and v_u_14.Purple or v_u_14.Gray
+        local v217 = v_u_201:FindFirstChildOfClass("UIGradient")
+        if v217 then
+            v217.Color = ColorSequence.new(v216[1], v216[2])
+        end
+        local v218 = v_u_14.text
+        v_u_126 = v_u_126 + 1
+        local v219 = Instance.new("Frame")
+        v219.BackgroundTransparency = 1
+        v219.Size = UDim2.new(1, 0, 0, 26)
+        v219.Name = "Row" .. v_u_126
+        v219.LayoutOrder = v_u_126
+        v219.ZIndex = 3
+        v219.Parent = v_u_123
+        local v_u_220 = v218(v219, "", {
             ["Size"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 43,
-            ["Name"] = "Pip" .. v850,
-            ["Position"] = UDim2.fromOffset((v850 - 1) * 34, 0),
-            ["Size"] = UDim2.fromOffset(26, 26),
-            ["BackgroundColor3"] = v_u_32
-        }
-        local v852 = Instance.new("Frame")
-        v852.BorderSizePixel = 0
-        for v853, v854 in pairs(v851) do
-            v852[v853] = v854
+            ["Stroke"] = 2,
+            ["Font"] = nil,
+            ["ZIndex"] = 4,
+            ["Size"] = UDim2.fromScale(1, 1),
+            ["Font"] = v_u_14.FontBold
+        })
+        v_u_131("AUTO ABUSE (the automatic show)")
+        local v_u_221 = v_u_136(2, 46)
+        v_u_126 = v_u_126 + 1
+        local v222 = Instance.new("Frame")
+        v222.BackgroundTransparency = 1
+        v222.Size = UDim2.new(1, 0, 0, 0)
+        v222.Name = "Row" .. v_u_126
+        v222.LayoutOrder = v_u_126
+        v222.ZIndex = 3
+        v222.Parent = v_u_123
+        v222.AutomaticSize = Enum.AutomaticSize.Y
+        local v_u_223 = Instance.new("TextLabel")
+        v_u_223.Name = "AutoAbuseInfo"
+        v_u_223.BackgroundTransparency = 1
+        v_u_223.Size = UDim2.new(1, 0, 0, 0)
+        v_u_223.AutomaticSize = Enum.AutomaticSize.Y
+        v_u_223.FontFace = v_u_14.FontBold
+        v_u_223.TextSize = 15
+        v_u_223.TextWrapped = true
+        v_u_223.RichText = false
+        v_u_223.TextXAlignment = Enum.TextXAlignment.Left
+        v_u_223.TextYAlignment = Enum.TextYAlignment.Top
+        v_u_223.TextColor3 = Color3.fromRGB(255, 244, 218)
+        v_u_223.Text = "Tap STATUS to ask the server."
+        v_u_223.ZIndex = 4
+        v_u_14.stroke(v_u_223, 1.5)
+        v_u_223.Parent = v222
+        local v_u_224 = false
+        local v_u_225 = nil
+        local v_u_226 = 0
+        local function v_u_234(p227, p228) -- name: aaAsk
+            -- upvalues: (ref) v_u_224, (ref) v_u_225, (copy) v_u_223, (ref) v_u_226, (ref) v_u_13, (copy) v_u_234
+            local v229 = p227:gsub("^AutoAbuse", ""):upper()
+            if v_u_224 then
+                if p228 then
+                    v_u_225 = p227
+                    v_u_223.Text = "Waiting for the server, then sending " .. v229 .. "..."
+                    v_u_223.TextColor3 = Color3.fromRGB(255, 244, 218)
+                end
+            else
+                v_u_224 = true
+                v_u_223.Text = p228 and ("Sending " .. v229 .. "..." or "Asking the server...") or "Asking the server..."
+                v_u_223.TextColor3 = Color3.fromRGB(255, 244, 218)
+                if p228 and os.clock() - v_u_226 < 0.45 then
+                    task.wait(0.45 - (os.clock() - v_u_226))
+                end
+                v_u_226 = os.clock()
+                local v230, v231 = v_u_13.invoke("Admin", p227, nil, false)
+                if p228 and (v230 == false and v231 == nil) then
+                    task.wait(0.5)
+                    v_u_226 = os.clock()
+                    v230, v231 = v_u_13.invoke("Admin", p227, nil, false)
+                end
+                v_u_224 = false
+                local v232 = v230 == nil and v231 == nil and "No answer from the server." or (v231 == nil and (v230 and "Done." or "The server said no (too quick? tap again).") or tostring(v231))
+                if p228 then
+                    v232 = v229 .. (v230 == true and ": " or " DIDN\'T GO THROUGH: ") .. v232
+                end
+                v_u_223.Text = v232
+                v_u_223.TextColor3 = v230 == true and Color3.fromRGB(255, 244, 218) or Color3.fromRGB(255, 120, 120)
+                if v_u_225 then
+                    local v233 = v_u_225
+                    v_u_225 = nil
+                    v_u_234(v233, true)
+                end
+            end
         end
-        v852.Parent = v847
-        v_u_14.stroke(v852, 2.5, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-        v_u_818.pips[v850] = v852
-    end
-    local v855 = {
-        ["Name"] = "Dial",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["ZIndex"] = 41,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromOffset(210, 280),
-        ["Size"] = UDim2.fromOffset(276, 276)
-    }
-    local v856 = Instance.new("Frame")
-    v856.BorderSizePixel = 0
-    for v857, v858 in pairs(v855) do
-        v856[v857] = v858
-    end
-    v856.Parent = v835
-    v_u_818.dial = v856
-    local v859 = {
-        ["Name"] = "Back",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["BackgroundTransparency"] = 0.25,
-        ["Rotation"] = 45,
-        ["ZIndex"] = 41,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.5),
-        ["Size"] = UDim2.fromOffset(210, 210),
-        ["BackgroundColor3"] = v_u_32
-    }
-    local v860 = Instance.new("Frame")
-    v860.BorderSizePixel = 0
-    for v861, v862 in pairs(v859) do
-        v860[v861] = v862
-    end
-    v860.Parent = v856
-    v_u_818.segs = {}
-    for v863 = 1, 48 do
-        local v864 = (v863 - 1) / 48 * 360
-        local v865 = math.rad(v864)
-        local v866 = {
-            ["Name"] = nil,
+        local v235 = v_u_14.button(v_u_221, "STATUS", v_u_14.Blue, {
+            ["Name"] = "AutoAbuseStatus",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v235.LayoutOrder = 1
+        v_u_16.onClick(v235, function()
+            -- upvalues: (copy) v_u_234
+            v_u_234("AutoAbuseStatus")
+        end)
+        local v236 = v_u_14.button(v_u_221, "AUDIT", v_u_14.Purple, {
+            ["Name"] = "AutoAbuseAudit",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v236.LayoutOrder = 2
+        v_u_16.onClick(v236, function()
+            -- upvalues: (copy) v_u_234
+            v_u_234("AutoAbuseAudit")
+        end)
+        local function v246(p_u_237, p_u_238, p239, p_u_240, p241) -- name: sureButton
+            -- upvalues: (ref) v_u_14, (copy) v_u_221, (ref) v_u_16, (ref) v_u_12, (copy) v_u_234
+            local v242, v_u_243 = v_u_14.button(v_u_221, p_u_237, p239, {
+                ["Name"] = nil,
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = p_u_240
+            })
+            v242.LayoutOrder = p241
+            local v_u_244 = nil
+            v_u_16.onClick(v242, function()
+                -- upvalues: (ref) v_u_244, (copy) v_u_243, (copy) p_u_238, (ref) v_u_12, (copy) p_u_237, (ref) v_u_234, (copy) p_u_240
+                if v_u_244 and os.clock() - v_u_244 <= 3 then
+                    v_u_244 = nil
+                    v_u_243.Text = p_u_237
+                    v_u_234(p_u_240, true)
+                else
+                    local v_u_245 = os.clock()
+                    v_u_244 = v_u_245
+                    v_u_243.Text = p_u_238
+                    v_u_12.Play("Tick")
+                    task.delay(3, function()
+                        -- upvalues: (ref) v_u_244, (copy) v_u_245, (ref) v_u_243, (ref) p_u_237
+                        if v_u_244 == v_u_245 then
+                            v_u_244 = nil
+                            v_u_243.Text = p_u_237
+                        end
+                    end)
+                end
+            end)
+        end
+        v246("STOP THE SHOW", "TAP AGAIN: STOP IT EVERYWHERE!", v_u_14.Red, "AutoAbuseStop", 3)
+        v246("RESUME", "TAP AGAIN: RESUME IT EVERYWHERE!", v_u_14.Green, "AutoAbuseResume", 4)
+        v_u_16.onOpen("Admin", function()
+            -- upvalues: (copy) v_u_234
+            task.wait(0.6)
+            v_u_234("AutoAbuseStatus")
+        end)
+        v_u_131("FIND A PLAYER (any Roblox username: gifts and titles)")
+        v_u_126 = v_u_126 + 1
+        local v247 = Instance.new("Frame")
+        v247.BackgroundTransparency = 1
+        v247.Size = UDim2.new(1, 0, 0, 50)
+        v247.Name = "Row" .. v_u_126
+        v247.LayoutOrder = v_u_126
+        v247.ZIndex = 3
+        v247.Parent = v_u_123
+        local v_u_248 = Instance.new("TextBox")
+        v_u_248.Name = "FindName"
+        v_u_248.Size = UDim2.new(0.74, -8, 1, 0)
+        v_u_248.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+        v_u_248.BorderSizePixel = 0
+        v_u_248.Text = ""
+        v_u_248.PlaceholderText = "A name in this server, or @ any username"
+        v_u_248.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+        v_u_248.TextColor3 = Color3.new(1, 1, 1)
+        v_u_248.FontFace = v_u_14.FontBold
+        v_u_248.TextScaled = true
+        v_u_248.ClearTextOnFocus = false
+        v_u_248.ZIndex = 4
+        v_u_14.stroke(v_u_248, 2, Color3.fromRGB(16, 20, 28), true).LineJoinMode = Enum.LineJoinMode.Miter
+        local v249 = Instance.new("UIPadding")
+        local v250 = UDim.new(0.03, 0)
+        local v251 = UDim.new(0.03, 0)
+        v249.PaddingLeft = v250
+        v249.PaddingRight = v251
+        local v252 = UDim.new(0.2, 0)
+        local v253 = UDim.new(0.2, 0)
+        v249.PaddingTop = v252
+        v249.PaddingBottom = v253
+        v249.Parent = v_u_248
+        v_u_248.Parent = v247
+        local v254, v_u_255 = v_u_14.button(v247, "SEARCH", v_u_14.Green, {
+            ["Name"] = "Search",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true,
+            ["Size"] = UDim2.new(0.26, 0, 1, 0),
+            ["Position"] = UDim2.fromScale(0.74, 0)
+        })
+        v_u_126 = v_u_126 + 1
+        local v_u_256 = Instance.new("Frame")
+        v_u_256.BackgroundTransparency = 1
+        v_u_256.Size = UDim2.new(1, 0, 0, 0)
+        v_u_256.Name = "Row" .. v_u_126
+        v_u_256.LayoutOrder = v_u_126
+        v_u_256.ZIndex = 3
+        v_u_256.Parent = v_u_123
+        v_u_256.Name = "Found"
+        v_u_256.AutomaticSize = Enum.AutomaticSize.Y
+        v_u_256.Visible = false
+        local v257 = Instance.new("UIListLayout")
+        v257.SortOrder = Enum.SortOrder.LayoutOrder
+        v257.Padding = UDim.new(0, 8)
+        v257.Parent = v_u_256
+        local function v_u_264(p258, p259, p260, p261) -- name: cardGrid
+            local v262 = Instance.new("Frame")
+            v262.BackgroundTransparency = 1
+            v262.Size = UDim2.new(1, 0, 0, 0)
+            v262.AutomaticSize = Enum.AutomaticSize.Y
+            v262.LayoutOrder = p261
+            v262.ZIndex = 4
+            local v263 = Instance.new("UIGridLayout")
+            v263.CellPadding = UDim2.fromOffset(8, 8)
+            v263.CellSize = UDim2.new(1 / p259, -8 + 8 / p259 - 1, 0, p260)
+            v263.SortOrder = Enum.SortOrder.LayoutOrder
+            v263.Parent = v262
+            v262.Parent = p258
+            return v262
+        end
+        local v265 = Instance.new("Frame")
+        v265.Name = "Who"
+        v265.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+        v265.BorderSizePixel = 0
+        v265.Size = UDim2.new(1, 0, 0, 92)
+        v265.LayoutOrder = 1
+        v265.ZIndex = 4
+        v_u_14.stroke(v265, 2, Color3.fromRGB(16, 20, 28), true).LineJoinMode = Enum.LineJoinMode.Miter
+        v265.Parent = v_u_256
+        local v_u_266 = Instance.new("ImageLabel")
+        v_u_266.Name = "Face"
+        v_u_266.BackgroundColor3 = Color3.fromRGB(20, 27, 40)
+        v_u_266.BorderSizePixel = 0
+        v_u_266.Position = UDim2.fromOffset(8, 8)
+        v_u_266.Size = UDim2.fromOffset(76, 76)
+        v_u_266.ZIndex = 5
+        v_u_266.Parent = v265
+        local v_u_267 = v_u_14.text(v265, "", {
+            ["Name"] = "Name",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["XAlign"] = nil,
+            ["Stroke"] = 2,
+            ["ZIndex"] = 5,
+            ["Size"] = UDim2.new(1, -272, 0, 32),
+            ["Position"] = UDim2.new(0, 96, 0, 6),
+            ["XAlign"] = Enum.TextXAlignment.Left
+        })
+        local v_u_268 = v_u_14.text(v265, "", {
+            ["Name"] = "Where",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["XAlign"] = nil,
+            ["Stroke"] = 1.5,
+            ["Font"] = nil,
+            ["ZIndex"] = 5,
+            ["Size"] = UDim2.new(1, -272, 0, 22),
+            ["Position"] = UDim2.new(0, 96, 0, 40),
+            ["XAlign"] = Enum.TextXAlignment.Left,
+            ["Font"] = v_u_14.FontBold
+        })
+        local v_u_269 = v_u_14.text(v265, "", {
+            ["Name"] = "Title",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["XAlign"] = nil,
+            ["Stroke"] = 1.5,
+            ["Font"] = nil,
+            ["ZIndex"] = 5,
+            ["Size"] = UDim2.new(1, -272, 0, 22),
+            ["Position"] = UDim2.new(0, 96, 0, 64),
+            ["XAlign"] = Enum.TextXAlignment.Left,
+            ["Font"] = v_u_14.FontBold
+        })
+        local v_u_270, v_u_271 = v_u_14.button(v265, "BAN", v_u_14.Red, {
+            ["Name"] = "Ban",
             ["AnchorPoint"] = nil,
             ["Position"] = nil,
             ["Size"] = nil,
-            ["Rotation"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 42,
-            ["Name"] = "Seg" .. v863,
-            ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-            ["Position"] = UDim2.new(0.5, math.sin(v865) * 118, 0.5, -math.cos(v865) * 118),
-            ["Size"] = UDim2.fromOffset(13, 22),
-            ["Rotation"] = v864,
-            ["BackgroundColor3"] = v_u_33
-        }
-        local v867 = Instance.new("Frame")
-        v867.BorderSizePixel = 0
-        for v868, v869 in pairs(v866) do
-            v867[v868] = v869
+            ["ZIndex"] = 6,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true,
+            ["AnchorPoint"] = Vector2.new(1, 0.5),
+            ["Position"] = UDim2.new(1, -10, 0.5, 0),
+            ["Size"] = UDim2.fromOffset(150, 58)
+        })
+        local v_u_272 = v_u_264(v_u_256, 7, 40, 2)
+        local v_u_273 = {}
+        local v_u_274 = {}
+        local v_u_275 = nil
+        local function v281(p_u_276, p277) -- name: page
+            -- upvalues: (copy) v_u_256, (copy) v_u_273, (ref) v_u_14, (copy) v_u_272, (copy) v_u_274, (ref) v_u_16, (ref) v_u_275
+            local v278 = Instance.new("Frame")
+            v278.Name = p_u_276
+            v278.BackgroundTransparency = 1
+            v278.Size = UDim2.new(1, 0, 0, 0)
+            v278.AutomaticSize = Enum.AutomaticSize.Y
+            v278.LayoutOrder = 3
+            v278.Visible = false
+            v278.ZIndex = 4
+            local v279 = Instance.new("UIListLayout")
+            v279.SortOrder = Enum.SortOrder.LayoutOrder
+            v279.Padding = UDim.new(0, 8)
+            v279.Parent = v278
+            v278.Parent = v_u_256
+            v_u_273[p_u_276] = v278
+            local v280 = v_u_14.button(v_u_272, p_u_276, v_u_14.Gray, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Tab" .. p_u_276
+            })
+            v280.LayoutOrder = p277
+            v_u_274[p_u_276] = v280
+            v_u_16.onClick(v280, function()
+                -- upvalues: (ref) v_u_275, (copy) p_u_276
+                v_u_275(p_u_276)
+            end)
+            return v278
         end
-        v867.Parent = v856
-        local v870 = Color3.fromRGB(8, 16, 34)
-        v_u_14.stroke(v867, 1.5, v870 or v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-        v_u_818.segs[v863] = {
-            ["f"] = v867,
-            ["a"] = v864
-        }
-    end
-    local v871 = {
-        ["Name"] = "Spinner",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["ZIndex"] = 45,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.5),
-        ["Size"] = UDim2.fromOffset(276, 276)
-    }
-    local v872 = Instance.new("Frame")
-    v872.BorderSizePixel = 0
-    for v873, v874 in pairs(v871) do
-        v872[v873] = v874
-    end
-    v872.Parent = v856
-    local v875 = {
-        ["Name"] = "Needle",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 45,
-        ["AnchorPoint"] = Vector2.new(0.5, 1),
-        ["Position"] = UDim2.fromScale(0.5, 0.5),
-        ["Size"] = UDim2.fromOffset(8, 122),
-        ["BackgroundColor3"] = v_u_25
-    }
-    local v876 = Instance.new("Frame")
-    v876.BorderSizePixel = 0
-    for v877, v878 in pairs(v875) do
-        v876[v877] = v878
-    end
-    v876.Parent = v872
-    local v879 = v_u_32
-    v_u_14.stroke(v876, 2, v879 or v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v880 = {
-        ["Name"] = "Tip",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Rotation"] = 45,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 46,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.new(0.5, 0, 0.5, -118),
-        ["Size"] = UDim2.fromOffset(20, 20),
-        ["BackgroundColor3"] = v_u_25
-    }
-    local v881 = Instance.new("Frame")
-    v881.BorderSizePixel = 0
-    for v882, v883 in pairs(v880) do
-        v881[v882] = v883
-    end
-    v881.Parent = v872
-    local v884 = v_u_32
-    v_u_14.stroke(v881, 3, v884 or v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    v_u_818.needle = v872
-    v_u_818.tip = v881
-    local v885 = {
-        ["Name"] = "Hub",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["Rotation"] = 45,
-        ["ZIndex"] = 46,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.5),
-        ["Size"] = UDim2.fromOffset(26, 26),
-        ["BackgroundColor3"] = v_u_34
-    }
-    local v886 = Instance.new("Frame")
-    v886.BorderSizePixel = 0
-    for v887, v888 in pairs(v885) do
-        v886[v887] = v888
-    end
-    v886.Parent = v856
-    local v889 = v_u_32
-    v_u_14.stroke(v886, 2.5, v889 or v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    v_u_818.hint = v_u_14.text(v835, "TAP, CLICK OR PRESS F WHEN THE NEEDLE\'S IN THE GREEN!", {
-        ["Name"] = "Hint",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Stroke"] = 2.5,
-        ["ZIndex"] = 43,
-        ["Font"] = nil,
-        ["AnchorPoint"] = Vector2.new(0.5, 1),
-        ["Position"] = UDim2.new(0.5, 0, 1, 0),
-        ["Size"] = UDim2.fromOffset(440, 26),
-        ["Font"] = v_u_14.FontBold
-    })
-    local v890 = {
-        ["Name"] = "Timer",
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 42,
-        ["Position"] = UDim2.fromOffset(60, 422),
-        ["Size"] = UDim2.fromOffset(300, 14),
-        ["BackgroundColor3"] = v_u_32
-    }
-    local v891 = Instance.new("Frame")
-    v891.BorderSizePixel = 0
-    for v892, v893 in pairs(v890) do
-        v891[v892] = v893
-    end
-    v891.Parent = v835
-    v_u_14.stroke(v891, 2.5, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v894 = v_u_818
-    local v895 = {
-        ["Name"] = "Fill",
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 43,
-        ["Size"] = UDim2.fromScale(1, 1),
-        ["BackgroundColor3"] = Color3.fromRGB(255, 214, 90)
-    }
-    local v896 = Instance.new("Frame")
-    v896.BorderSizePixel = 0
-    for v897, v898 in pairs(v895) do
-        v896[v897] = v898
-    end
-    v896.Parent = v891
-    v894.timerFill = v896
-    local v899 = {
-        ["Name"] = "Pull",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["Visible"] = false,
-        ["ZIndex"] = 41,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromOffset(210, 280),
-        ["Size"] = UDim2.fromOffset(96, 250),
-        ["BackgroundColor3"] = v_u_32
-    }
-    local v900 = Instance.new("Frame")
-    v900.BorderSizePixel = 0
-    for v901, v902 in pairs(v899) do
-        v900[v901] = v902
-    end
-    v900.Parent = v835
-    v_u_14.stroke(v900, 4, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v903 = v_u_818
-    local v904 = {
-        ["Name"] = "Fill",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 42,
-        ["AnchorPoint"] = Vector2.new(0.5, 1),
-        ["Position"] = UDim2.new(0.5, 0, 1, -6),
-        ["Size"] = UDim2.new(1, -12, 0, 0),
-        ["BackgroundColor3"] = Color3.fromRGB(96, 236, 120)
-    }
-    local v905 = Instance.new("Frame")
-    v905.BorderSizePixel = 0
-    for v906, v907 in pairs(v904) do
-        v905[v906] = v907
-    end
-    v905.Parent = v900
-    v903.pullFill = v905
-    for v908 = 1, 3 do
-        local v909 = {
-            ["Name"] = "Tick",
-            ["Position"] = nil,
-            ["Size"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 43,
-            ["Position"] = UDim2.new(0, 6, v908 / 4, 0),
-            ["Size"] = UDim2.new(1, -12, 0, 2),
-            ["BackgroundColor3"] = v_u_33
-        }
-        local v910 = Instance.new("Frame")
-        v910.BorderSizePixel = 0
-        for v911, v912 in pairs(v909) do
-            v910[v911] = v912
-        end
-        v910.Parent = v900
-    end
-    v_u_818.pull = v900
-    v_u_818.tapWord = v_u_14.text(v835, "TAP!", {
-        ["Name"] = "Tap",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["Stroke"] = 4,
-        ["ZIndex"] = 43,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromOffset(330, 280),
-        ["Size"] = UDim2.fromOffset(150, 64)
-    })
-    v_u_14.gradient(v_u_818.tapWord, v_u_31, 90)
-    v_u_21.words(v_u_818.tapWord, {
-        ["Mouse"] = "TAP!"
-    }, Enum.KeyCode.ButtonA)
-    v_u_818.tapWord.Visible = false
-    local v913 = {
-        ["Name"] = "Lost",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["Visible"] = false,
-        ["ZIndex"] = 50,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromOffset(210, 280),
-        ["Size"] = UDim2.fromOffset(360, 170),
-        ["BackgroundColor3"] = v_u_32
-    }
-    local v914 = Instance.new("Frame")
-    v914.BorderSizePixel = 0
-    for v915, v916 in pairs(v913) do
-        v914[v915] = v916
-    end
-    v914.Parent = v835
-    v_u_14.stroke(v914, 4, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v917 = v_u_14.text(v914, "IT BROKE FREE!", {
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 3.5,
-        ["ZIndex"] = 51,
-        ["Size"] = UDim2.fromOffset(340, 40),
-        ["Position"] = UDim2.fromOffset(10, 10)
-    })
-    v_u_14.gradient(v917, { Color3.fromRGB(255, 200, 200), v_u_29(255, 90, 90) }, 90)
-    v_u_14.text(v914, "It\'s still on your line: try again as many times as you like!", {
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 2,
-        ["ZIndex"] = 51,
-        ["Font"] = nil,
-        ["Size"] = UDim2.fromOffset(320, 40),
-        ["Position"] = UDim2.fromOffset(20, 52),
-        ["Font"] = v_u_14.FontBold
-    }).TextWrapped = true
-    local v918 = v_u_14.button(v914, "TRY AGAIN", v_u_14.Green, {
-        ["Name"] = "Again",
-        ["Square"] = true,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["ZIndex"] = 52,
-        ["Size"] = UDim2.fromOffset(196, 54),
-        ["Position"] = UDim2.fromOffset(14, 104)
-    })
-    local v919 = v_u_14.button(v914, "LATER", v_u_14.Gray, {
-        ["Name"] = "Later",
-        ["Square"] = true,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["ZIndex"] = 52,
-        ["Size"] = UDim2.fromOffset(126, 54),
-        ["Position"] = UDim2.fromOffset(220, 104)
-    })
-    local v920 = v_u_818
-    local v921 = v_u_818
-    v_u_818.lost = v914
-    v920.again = v918
-    v921.later = v919
-end
-local function v_u_928(p923, p924) -- name: paintZone
-    -- upvalues: (copy) v_u_818, (copy) v_u_33
-    for _, v925 in ipairs(v_u_818.segs) do
-        local v926 = (v925.a - p923 + 180) % 360 - 180
-        local v927 = math.abs(v926) <= p924
-        v925.f.BackgroundColor3 = v927 and Color3.fromRGB(96, 236, 120) or v_u_33
-    end
-end
-local function v_u_983(p929) -- name: ringGame
-    -- upvalues: (copy) v_u_818, (copy) v_u_922, (copy) v_u_24, (copy) v_u_32, (copy) v_u_42, (ref) v_u_695, (copy) v_u_30, (copy) v_u_21, (copy) v_u_12, (copy) v_u_928, (copy) v_u_8, (copy) v_u_6, (copy) v_u_11, (copy) v_u_25, (ref) v_u_37, (copy) v_u_3
-    if not v_u_818.root then
-        v_u_922()
-    end
-    local v930 = v_u_24.Leviathan.Catch or {
-        ["Hits"] = 5,
-        ["Hearts"] = 3
-    }
-    local v931 = v930.Hearts
-    local v932 = 0
-    for v933, v934 in ipairs(v_u_818.hearts) do
-        for _, v935 in ipairs(v934:GetChildren()) do
-            v935.BackgroundColor3 = Color3.fromRGB(236, 56, 70)
-        end
-        v934.Visible = v933 <= v930.Hearts
-    end
-    for _, v936 in ipairs(v_u_818.pips) do
-        v936.BackgroundColor3 = v_u_32
-    end
-    v_u_818.lost.Visible = false
-    v_u_818.root.Visible = true
-    v_u_818.catcher.Visible = true
-    if v_u_42.dock then
-        v_u_42.dock.Visible = false
-    end
-    v_u_818.dial.Visible = true
-    v_u_818.pull.Visible = false
-    v_u_818.tapWord.Visible = false
-    v_u_818.title.Text = "REEL IT IN!"
-    v_u_818.titleGrad.Color = ColorSequence.new(v_u_30[1], v_u_30[2])
-    v_u_21.words(v_u_818.hint, {
-        ["Mouse"] = "TAP, CLICK OR PRESS F WHEN THE NEEDLE\'S IN THE GREEN!",
-        ["Touch"] = "TAP WHEN THE NEEDLE\'S IN THE GREEN!",
-        ["Gamepad"] = "WHEN THE NEEDLE\'S IN THE GREEN!"
-    }, Enum.KeyCode.ButtonA)
-    v_u_818.timerFill.Size = UDim2.fromScale(1, 1)
-    v_u_818.timerFill.BackgroundColor3 = Color3.fromRGB(255, 214, 90)
-    v_u_818.pop.Scale = 0.6
-    v_u_12.Pop(v_u_818.pop, 0.6, 0.3)
-    local v_u_937 = math.random(0, 359)
-    local v938 = v930.Speed or 165
-    local v939 = v930.Half or 28
-    local v940 = (v_u_937 + 150 + math.random(0, 60)) % 360
-    local v941 = os.clock()
-    local v942 = v930.Seconds or 12
-    v_u_928(v940, v939)
-    local v_u_943 = false
-    local v_u_944 = v_u_937
-    local v947 = v_u_8.InputBegan:Connect(function(p945)
-        -- upvalues: (ref) v_u_943, (ref) v_u_944, (ref) v_u_937
-        local v946 = p945.UserInputType
-        if (v946 == Enum.UserInputType.MouseButton1 or v946 == Enum.UserInputType.Touch) and not v_u_943 then
-            v_u_943 = true
-            v_u_944 = v_u_937
-        end
-    end)
-    v_u_6:BindActionAtPriority("FrozenRing", function(_, p948)
-        -- upvalues: (ref) v_u_943, (ref) v_u_944, (ref) v_u_937
-        if p948 == Enum.UserInputState.Begin and not v_u_943 then
-            v_u_943 = true
-            v_u_944 = v_u_937
-        end
-        return Enum.ContextActionResult.Sink
-    end, false, Enum.ContextActionPriority.High.Value + 1, Enum.KeyCode.F, Enum.KeyCode.Space, Enum.KeyCode.ButtonA, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonR2)
-    local v949 = os.clock()
-    local v950 = v_u_944
-    local v951 = v_u_943
-    local v952 = v_u_937
-    local v953 = nil
-    local v954 = 0
-    local v955 = 0
-    while v953 == nil do
-        local v956 = os.clock()
-        local v957 = v956 - v949
-        v949 = v956
-        v_u_937 = (v952 + v938 * v957) % 360
-        v_u_818.needle.Rotation = v_u_937
-        local v958 = 1 - (v956 - v941) / v942
-        v_u_818.timerFill.Size = UDim2.fromScale(math.clamp(v958, 0, 1), 1)
-        v_u_818.timerFill.BackgroundColor3 = v958 < 0.3 and Color3.fromRGB(255, 90, 90) or Color3.fromRGB(255, 214, 90)
-        if v958 <= 0 then
-            v_u_11.Play("Error")
-            v953 = false
-            break
-        end
-        local v959 = (v_u_937 - v940 + 180) % 360 - 180
-        local v960 = math.abs(v959) <= v939 + 4
-        v_u_818.tip.BackgroundColor3 = v960 and Color3.fromRGB(120, 255, 140) or v_u_25
-        if v956 < v955 then
-            v_u_818.dial.Position = UDim2.fromOffset(210 + math.noise(v956 * 30, 2) * 8, 280 + math.noise(v956 * 30, 9) * 4)
-        else
-            v_u_818.dial.Position = UDim2.fromOffset(210, 280)
-        end
-        if v951 then
-            v_u_943 = false
-            local v961 = (v950 - v940 + 180) % 360 - 180
-            local v962
-            if -(v939 + 9) <= v961 then
-                v962 = v961 <= v939 + 9 + v938 * 0.1
-            else
-                v962 = false
+        v_u_275 = function(p282)
+            -- upvalues: (copy) v_u_273, (copy) v_u_274, (ref) v_u_14
+            for v283, v284 in pairs(v_u_273) do
+                v284.Visible = v283 == p282
+                local v285 = v_u_274[v283]
+                local v286 = v283 == p282 and v_u_14.Blue or v_u_14.Gray
+                local v287 = v285:FindFirstChildOfClass("UIGradient")
+                if not v287 then
+                    continue
+                end
+                v287.Color = ColorSequence.new(v286[1], v286[2])
             end
-            if v962 or v956 - v954 > 0.25 then
-                v954 = v956
-                if v962 then
-                    v932 = v932 + 1
-                    v_u_11.Play("Perfect", {
-                        ["pitch"] = v932 * 0.06 + 0.9
-                    })
-                    local v963 = v_u_818.pips[v932]
-                    if v963 then
-                        v963.BackgroundColor3 = Color3.fromRGB(96, 236, 120)
-                    end
-                    v_u_818.pop.Scale = 1.08
-                    v_u_12.ScaleTo(v_u_818.pop, 0.25, 1, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-                    if p929 and p929.onHit then
-                        p929.onHit(v932, v930.Hits)
-                    end
-                    if v930.Hits <= v932 then
-                        v953 = true
-                        break
-                    end
-                    v938 = v938 * (v930.SpeedUp or 1.14)
-                    local v964 = v930.MinHalf or 16
-                    local v965 = v939 - (v930.Shrink or 2.5)
-                    v939 = math.max(v964, v965)
-                    v940 = (v_u_937 + 120 + math.random(0, 120)) % 360
-                    v_u_928(v940, v939)
-                    v951 = v_u_943
-                    v952 = v_u_937
-                else
-                    v931 = v931 - 1
-                    v_u_11.Play("Error")
-                    v955 = v956 + 0.35
-                    if p929 and p929.onMiss then
-                        p929.onMiss(v931)
-                    end
-                    local v966 = v_u_818.hearts[v931 + 1]
-                    if v966 then
-                        v951 = v_u_943
-                        v952 = v_u_937
-                        for _, v967 in ipairs(v966:GetChildren()) do
-                            v967.BackgroundColor3 = Color3.fromRGB(60, 66, 84)
+        end
+        local v288 = Instance.new("Frame")
+        v288.Name = "Result"
+        v288.BackgroundTransparency = 1
+        v288.Size = UDim2.new(1, 0, 0, 26)
+        v288.LayoutOrder = 4
+        v288.ZIndex = 4
+        v288.Parent = v_u_256
+        local v_u_289 = v_u_14.text(v288, "", {
+            ["Name"] = "Said",
+            ["XAlign"] = nil,
+            ["Stroke"] = 2,
+            ["Font"] = nil,
+            ["ZIndex"] = 5,
+            ["XAlign"] = Enum.TextXAlignment.Left,
+            ["Font"] = v_u_14.FontBold
+        })
+        local v_u_290 = nil
+        local v_u_291 = nil
+        local v_u_292 = false
+        local function v_u_300(p293, p294) -- name: give
+            -- upvalues: (ref) v_u_290, (ref) v_u_292, (copy) v_u_289, (ref) v_u_13, (ref) v_u_16, (ref) v_u_10, (ref) v_u_291
+            if v_u_290 and not v_u_292 then
+                v_u_292 = true
+                v_u_289.Text = "Sending..."
+                v_u_289.TextColor3 = Color3.fromRGB(196, 206, 228)
+                local v295, v296 = v_u_13.invoke("Admin", "GiveUser", {
+                    ["User"] = v_u_290.UserId,
+                    ["Kind"] = p293,
+                    ["What"] = p294
+                })
+                v_u_292 = false
+                local v297 = type(v296) == "string" and v296 and v296 or (v295 and "Done!" or "That didn\'t go through. Try again in a moment!")
+                v_u_16.toast(v297, v295 and "gold" or "error", 4)
+                v_u_289.Text = v297
+                v_u_289.TextColor3 = v295 and Color3.fromRGB(124, 255, 60) or Color3.fromRGB(255, 96, 96)
+                if v295 and v_u_290 then
+                    if p293 == "Pass" then
+                        if p294 == "All" then
+                            for v298 in pairs(v_u_10.Passes) do
+                                v_u_290.Passes[v298] = true
+                            end
+                        else
+                            v_u_290.Passes[p294] = true
                         end
-                    else
-                        v951 = v_u_943
-                        v952 = v_u_937
+                    elseif p293 == "Title" then
+                        local v299 = v_u_290
+                        if p294 == "" or not p294 then
+                            p294 = nil
+                        end
+                        v299.Title = p294
                     end
-                    if v931 <= 0 then
-                        v953 = false
-                        break
+                    v_u_291()
+                end
+            end
+        end
+        v_u_16.onClick(v_u_270, function()
+            -- upvalues: (ref) v_u_290, (ref) v_u_292, (copy) v_u_137, (copy) v_u_270, (copy) v_u_271, (ref) v_u_12, (ref) v_u_291, (ref) v_u_13, (ref) v_u_16
+            if v_u_290 and not v_u_292 then
+                local v301 = v_u_137[v_u_270]
+                if v301 and os.clock() - v301 <= 3 then
+                    v_u_137[v_u_270] = nil
+                    local v302 = v_u_290
+                    local v303 = v302.Banned ~= true
+                    v_u_292 = true
+                    v_u_271.Text = "..."
+                    local v304, v305 = v_u_13.invoke("Admin", v303 and "Ban" or "Unban", {
+                        ["User"] = nil,
+                        ["From"] = "Find",
+                        ["User"] = v302.UserId
+                    })
+                    v_u_292 = false
+                    if v304 == true then
+                        v302.Banned = v303
                     end
-                end
-            else
-                v951 = v_u_943
-                v952 = v_u_937
-            end
-        else
-            v952 = v_u_937
-        end
-        if not v_u_37 then
-            v953 = nil
-            break
-        end
-        v_u_3.RenderStepped:Wait()
-    end
-    if v953 == true then
-        v953 = nil
-        v_u_943 = false
-        v_u_818.dial.Visible = false
-        v_u_818.pull.Visible = true
-        v_u_818.tapWord.Visible = true
-        v_u_818.title.Text = "PULL IT UP!"
-        v_u_21.words(v_u_818.hint, {
-            ["Mouse"] = "TAP, CLICK OR PRESS F AS FAST AS YOU CAN!",
-            ["Touch"] = "TAP AS FAST AS YOU CAN!",
-            ["Gamepad"] = "AS FAST AS YOU CAN!"
-        }, Enum.KeyCode.ButtonA)
-        v_u_818.pullFill.Size = UDim2.new(1, -12, 0, 0)
-        v_u_11.Play("Roar", {
-            ["volume"] = 0.5
-        })
-        if p929 and p929.onPullStart then
-            p929.onPullStart()
-        end
-        local v968 = os.clock()
-        local v969 = v930.PullSeconds or 8
-        local v970 = v968
-        local v971 = v_u_943
-        local v972 = 0
-        while v953 == nil do
-            local v973 = os.clock()
-            local v974 = v973 - v968
-            local v975 = v972 - (v930.Drain or 0.1) * v974
-            v972 = math.max(0, v975)
-            if v971 then
-                v_u_943 = false
-                v972 = v972 + (v930.Tap or 0.06)
-                v_u_11.Play("Click", {
-                    ["volume"] = 0.45,
-                    ["pitch"] = nil,
-                    ["pitch"] = math.min(v972, 1) * 0.5 + 0.85
-                })
-                if p929 and p929.onTap then
-                    p929.onTap(v972)
-                end
-                v_u_818.pop.Scale = 1.04
-                v_u_12.ScaleTo(v_u_818.pop, 0.12, 1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-                v971 = v_u_943
-            end
-            v_u_818.pullFill.Size = UDim2.new(1, -12, 0, math.clamp(v972, 0, 1) * 238)
-            local v976 = v_u_818.tapWord
-            local v977 = v973 * 9
-            v976.Rotation = math.sin(v977) * 6
-            if p929 then
-                p929.lift = math.clamp(v972, 0, 1) * 3
-                p929.pull = math.clamp(v972, 0, 1) * 0.7 + 0.3
-            end
-            local v978 = 1 - (v973 - v970) / v969
-            v_u_818.timerFill.Size = UDim2.fromScale(math.clamp(v978, 0, 1), 1)
-            v_u_818.timerFill.BackgroundColor3 = v978 < 0.3 and Color3.fromRGB(255, 90, 90) or Color3.fromRGB(255, 214, 90)
-            if v972 >= 1 then
-                v953 = true
-                break
-            end
-            if v978 <= 0 then
-                v_u_11.Play("Error")
-                v953 = false
-                break
-            end
-            if not v_u_37 then
-                v953 = nil
-                break
-            end
-            v_u_3.RenderStepped:Wait()
-            v968 = v973
-        end
-        v_u_818.pull.Visible = false
-        v_u_818.tapWord.Visible = false
-        v_u_818.dial.Visible = true
-        if p929 and v953 ~= true then
-            p929.lift = 0
-        end
-    end
-    v947:Disconnect()
-    v_u_6:UnbindAction("FrozenRing")
-    v_u_818.catcher.Visible = false
-    if v953 ~= false then
-        v_u_818.root.Visible = false
-        if v953 ~= true and (v_u_42.dock and v_u_695 == 0) then
-            v_u_42.dock.Visible = true
-        end
-        return v953
-    end
-    if p929 and p929.onLost then
-        p929.onLost()
-    end
-    v_u_818.lost.Visible = true
-    local v_u_979 = nil
-    local v980 = v_u_818.again.Activated:Connect(function()
-        -- upvalues: (ref) v_u_979
-        v_u_979 = true
-    end)
-    local v981 = v_u_818.later.Activated:Connect(function()
-        -- upvalues: (ref) v_u_979
-        v_u_979 = false
-    end)
-    v_u_21.focus(v_u_818.lost, v_u_818.again, function()
-        -- upvalues: (ref) v_u_979
-        v_u_979 = false
-    end)
-    local v982 = os.clock()
-    while v_u_979 == nil and (v_u_37 and os.clock() - v982 < 60) do
-        task.wait()
-    end
-    v980:Disconnect()
-    v981:Disconnect()
-    v_u_818.lost.Visible = false
-    v_u_818.root.Visible = false
-    if v_u_42.dock and v_u_695 == 0 then
-        v_u_42.dock.Visible = true
-    end
-    return false, v_u_979 == true
-end
-local function v_u_1106(p_u_984, p_u_985) -- name: leviFight
-    -- upvalues: (copy) v_u_42, (ref) v_u_695, (copy) v_u_15, (copy) v_u_22, (copy) v_u_29, (copy) v_u_3, (copy) v_u_34, (copy) v_u_818, (copy) v_u_30, (copy) v_u_4, (copy) v_u_11, (copy) v_u_31, (copy) v_u_520, (copy) v_u_717
-    local v_u_986 = {
-        ["drive"] = true,
-        ["pull"] = 0,
-        ["frost"] = 0.25
-    }
-    v_u_42.leviFight = v_u_986
-    v_u_695 = v_u_695 + 1
-    if v_u_695 == 1 then
-        local v987 = v_u_15.setCinematic
-        pcall(v987, true)
-        if v_u_42.dock then
-            v_u_42.dock.Visible = false
-        end
-    end
-    local v_u_988 = workspace.CurrentCamera
-    v_u_988.CameraType = Enum.CameraType.Scriptable
-    local v_u_989 = v_u_42.biteFov or v_u_988.FieldOfView
-    local v990 = v_u_22.Character
-    v990 = v990
-    local v991
-    if v990 then
-        v991 = v990:FindFirstChildOfClass("Humanoid")
-    end
-    v990 = v990
-    local v992
-    if v990 then
-        v992 = v990:FindFirstChild("HumanoidRootPart")
-    end
-    if not v991 or (not v992 or v991.Health <= 0) then
-        v991 = nil
-        v992 = nil
-        v990 = nil
-    end
-    local v_u_993
-    if v991 and v992 then
-        v_u_993 = {
-            ["hum"] = v991,
-            ["ws"] = v991.WalkSpeed,
-            ["jp"] = v991.JumpPower,
-            ["jh"] = v991.JumpHeight,
-            ["ar"] = v991.AutoRotate
-        }
-        v991.WalkSpeed = 0
-        v991.JumpPower = 0
-        v991.JumpHeight = 0
-        v991.AutoRotate = false
-        local v994 = p_u_985.X - v992.Position.X
-        local v995 = p_u_985.Z - v992.Position.Z
-        local v996 = Vector3.new(v994, 0, v995)
-        if v996.Magnitude > 0.5 then
-            v992.CFrame = CFrame.lookAt(v992.Position, v992.Position + v996)
-        end
-    else
-        v_u_993 = nil
-    end
-    if p_u_984 then
-        p_u_984.reach = 6
-    end
-    local v_u_997 = Instance.new("Part")
-    v_u_997.Name = "FrozenLineEnd"
-    v_u_997.Anchored = true
-    v_u_997.CanCollide = false
-    v_u_997.CanQuery = false
-    v_u_997.CanTouch = false
-    v_u_997.Transparency = 1
-    v_u_997.Size = Vector3.new(0.2, 0.2, 0.2)
-    v_u_997.CFrame = CFrame.new(p_u_985)
-    v_u_997.Parent = workspace
-    local v998 = Instance.new("Attachment")
-    v998.Parent = v_u_997
-    if v990 then
-        v990 = v990:FindFirstChild("RightHand")
-    end
-    if v990 then
-        v990 = v990:FindFirstChild("RightGripAttachment")
-    end
-    local v_u_999
-    if v990 then
-        v_u_999 = Instance.new("Beam")
-        v_u_999.Name = "FrozenLine"
-        v_u_999.Attachment0 = v990
-        v_u_999.Attachment1 = v998
-        v_u_999.Width0 = 0.24
-        v_u_999.Width1 = 0.16
-        v_u_999.Color = ColorSequence.new(Color3.fromRGB(236, 250, 255), v_u_29(120, 206, 255))
-        v_u_999.LightEmission = 0.8
-        v_u_999.LightInfluence = 0.2
-        v_u_999.FaceCamera = true
-        v_u_999.Segments = 16
-        v_u_999.Transparency = NumberSequence.new(0.05)
-        v_u_999.Parent = v_u_997
-    else
-        v_u_999 = nil
-    end
-    local v_u_1000 = Instance.new("ScreenGui")
-    v_u_1000.Name = "FrozenFrost"
-    v_u_1000.IgnoreGuiInset = true
-    v_u_1000.ResetOnSpawn = false
-    v_u_1000.DisplayOrder = 12
-    v_u_1000.Parent = v_u_22:WaitForChild("PlayerGui")
-    local v_u_1001 = {}
-    for _, v1002 in ipairs({
-        {
-            0,
-            0,
-            1,
-            0.24,
-            90
-        },
-        {
-            0,
-            0.76,
-            1,
-            0.24,
-            -90
-        },
-        {
-            0,
-            0,
-            0.18,
-            1,
-            0
-        },
-        {
-            0.82,
-            0,
-            0.18,
-            1,
-            180
-        }
-    }) do
-        local v1003 = Instance.new("Frame")
-        v1003.BorderSizePixel = 0
-        v1003.BackgroundColor3 = Color3.fromRGB(205, 238, 255)
-        v1003.BackgroundTransparency = 1
-        v1003.Position = UDim2.fromScale(v1002[1], v1002[2])
-        v1003.Size = UDim2.fromScale(v1002[3], v1002[4])
-        local v1004 = Instance.new("UIGradient")
-        v1004.Rotation = v1002[5]
-        v1004.Transparency = NumberSequence.new(0, 1)
-        v1004.Parent = v1003
-        v1003.Parent = v_u_1000
-        table.insert(v_u_1001, v1003)
-    end
-    local v_u_1005 = 0
-    local v_u_1006 = 0
-    local v_u_1007 = 0
-    local v_u_1008 = 0
-    local v_u_1009 = v_u_988.CFrame
-    local v_u_1051 = v_u_3.RenderStepped:Connect(function(p1010)
-        -- upvalues: (ref) v_u_22, (copy) p_u_985, (copy) p_u_984, (copy) v_u_997, (ref) v_u_1007, (ref) v_u_1005, (ref) v_u_1006, (ref) v_u_999, (copy) v_u_986, (ref) v_u_1009, (copy) v_u_988, (copy) v_u_989, (ref) v_u_1008, (copy) v_u_1001
-        local v1011 = math.min(p1010, 0.1)
-        local v1012 = v_u_22.Character
-        local v1013
-        if v1012 then
-            v1013 = v1012:FindFirstChildOfClass("Humanoid")
-        else
-            v1013 = v1012
-        end
-        if v1012 then
-            v1012 = v1012:FindFirstChild("HumanoidRootPart")
-        end
-        if not v1013 or (not v1012 or v1013.Health <= 0) then
-            v1012 = nil
-        end
-        local v1014 = v1012 and v1012.Position or p_u_985 - Vector3.new(0, 0, 18)
-        local v1015 = p_u_985.X - v1014.X
-        local v1016 = p_u_985.Z - v1014.Z
-        local v1017 = Vector3.new(v1015, 0, v1016)
-        local v1018 = v1017.Magnitude > 0.01 and v1017.Unit or Vector3.new(0, 0, 1)
-        local v1019 = -v1018.Z
-        local v1020 = v1018.X
-        local v1021 = Vector3.new(v1019, 0, v1020)
-        local v1022 = p_u_984 and (p_u_984.at and p_u_984.at + (p_u_984.midW or Vector3.new(0, 0, 0))) or p_u_985 + Vector3.new(0, 4, 0)
-        local v1023 = p_u_984
-        if v1023 then
-            v1023 = p_u_984.head
-        end
-        local v1024 = v1023 and (v1023:IsA("BasePart") and (v1023.Parent and v1023.Position)) or v1022 + (p_u_984 and p_u_984.nose or Vector3.new(0, 6, 0))
-        v_u_997.CFrame = CFrame.new(v1024)
-        local v1025 = v_u_1007
-        local v1026 = -v1011 * 2.5
-        v_u_1007 = v1025 * math.exp(v1026)
-        local v1027 = v_u_1005
-        local v1028 = -v1011 * 6
-        v_u_1005 = v1027 * math.exp(v1028)
-        local v1029 = v_u_1006
-        local v1030 = -v1011 * 5
-        v_u_1006 = v1029 * math.exp(v1030)
-        if v_u_999 then
-            v_u_999.Enabled = v_u_986.drive
-            v_u_999.CurveSize0 = v_u_1007 * -1.5
-            v_u_999.CurveSize1 = v_u_1007 * 3
-        end
-        if v_u_986.drive then
-            local v1031 = v1014 - v1018 * (9 - 3 * v_u_986.pull) + v1021 * 3.4
-            local v1032 = 1.1 - 0.4 * v_u_986.pull
-            local v1033 = v1031 + Vector3.new(0, v1032, 0)
-            local v1034 = v1014:Lerp(v1022, 0.85)
-            local v1035 = v1034.X
-            local v1036 = p_u_985.Y - 1 + 2.5 * v_u_986.pull
-            local v1037 = v1034.Z
-            local v1038 = Vector3.new(v1035, v1036, v1037)
-            local v1039 = v_u_1009
-            local v1040 = CFrame.lookAt(v1033, v1038)
-            local v1041 = -v1011 * 4
-            v_u_1009 = v1039:Lerp(v1040, 1 - math.exp(v1041))
-            local v1042 = os.clock()
-            v_u_988.CFrame = v_u_1009 * CFrame.new(math.noise(v1042 * 7, 1.7) * v_u_1006, math.noise(v1042 * 7, 5.3) * v_u_1006, 0)
-            local v1043 = v_u_988
-            local v1044 = v1043.FieldOfView
-            local v1045 = v_u_989 + 8 * v_u_986.pull - v_u_1005 * 6 - v_u_988.FieldOfView
-            local v1046 = -v1011 * 6
-            v1043.FieldOfView = v1044 + v1045 * (1 - math.exp(v1046))
-        end
-        local v1047 = v_u_1008
-        local v1048 = (v_u_986.drive and v_u_986.frost or 0) - v_u_1008
-        local v1049 = v1011 * 1.5
-        v_u_1008 = v1047 + v1048 * math.min(1, v1049)
-        for _, v1050 in ipairs(v_u_1001) do
-            v1050.BackgroundTransparency = 1 - v_u_1008 * 0.6
-        end
-    end)
-    local function v_u_1056(p1052, p1053) -- name: spray
-        -- upvalues: (ref) v_u_34
-        local v1054 = Instance.new("Part")
-        v1054.Anchored = true
-        v1054.CanCollide = false
-        v1054.CanQuery = false
-        v1054.CanTouch = false
-        v1054.Transparency = 1
-        v1054.Size = Vector3.new(2, 0.2, 2)
-        v1054.CFrame = CFrame.new(p1052)
-        local v1055 = Instance.new("ParticleEmitter")
-        v1055.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-        v1055.Color = ColorSequence.new(Color3.fromRGB(240, 252, 255), v_u_34)
-        v1055.LightEmission = 0.3
-        v1055.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0.15) })
-        v1055.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.05), NumberSequenceKeypoint.new(1, 1) })
-        v1055.Lifetime = NumberRange.new(0.5, 1)
-        v1055.Speed = NumberRange.new(10, 20)
-        v1055.SpreadAngle = Vector2.new(70, 70)
-        v1055.Acceleration = Vector3.new(0, -35, 0)
-        v1055.Rate = 0
-        v1055.Parent = v1054
-        v1054.Parent = workspace
-        v1055:Emit(p1053 or 30)
-        game:GetService("Debris"):AddItem(v1054, 1.5)
-    end
-    local function v_u_1061(p1057, p1058, p1059) -- name: call
-        -- upvalues: (ref) v_u_818, (copy) v_u_986, (ref) v_u_30
-        if v_u_818.title and v_u_818.titleGrad then
-            v_u_818.title.Text = p1057
-            v_u_818.titleGrad.Color = ColorSequence.new(p1058[1], p1058[2])
-            local v_u_1060 = {}
-            v_u_986.callToken = v_u_1060
-            task.delay(p1059, function()
-                -- upvalues: (ref) v_u_986, (copy) v_u_1060, (ref) v_u_818, (ref) v_u_30
-                if v_u_986.callToken == v_u_1060 and (v_u_818.dial and v_u_818.dial.Visible) then
-                    v_u_818.title.Text = "REEL IT IN!"
-                    v_u_818.titleGrad.Color = ColorSequence.new(v_u_30[1], v_u_30[2])
-                end
-            end)
-        end
-    end
-    local v_u_1062 = nil
-    local v_u_1063 = 0
-    if p_u_984 then
-        function p_u_984.onHit(p1064, p1065)
-            -- upvalues: (copy) p_u_984, (ref) v_u_1005, (ref) v_u_1006, (ref) v_u_1007, (copy) v_u_986, (copy) v_u_1056, (copy) v_u_997, (copy) p_u_985, (ref) v_u_4, (ref) v_u_11, (copy) v_u_1061, (ref) v_u_31
-            p_u_984.kick = -1.6
-            p_u_984.pull = 0.3 * p1064 / p1065
-            v_u_1005 = 1
-            local v1066 = v_u_1006
-            v_u_1006 = math.max(v1066, 0.12)
-            v_u_1007 = 0
-            v_u_986.frost = 0.25 + 0.35 * p1064 / p1065
-            v_u_1056(v_u_997.Position, 26 + p1064 * 6)
-            local v_u_1067 = p_u_985
-            local v_u_1068 = 1
-            local v_u_1069 = 9
-            task.delay(0, function()
-                -- upvalues: (copy) v_u_1067, (copy) v_u_1068, (copy) v_u_1069, (ref) v_u_4
-                local v1070 = Instance.new("Part")
-                v1070.Name = "FrozenRipple"
-                v1070.Anchored = true
-                v1070.CanCollide = false
-                v1070.CanQuery = false
-                v1070.CanTouch = false
-                v1070.CastShadow = false
-                v1070.Shape = Enum.PartType.Cylinder
-                v1070.Material = Enum.Material.SmoothPlastic
-                v1070.Color = Color3.fromRGB(225, 245, 255)
-                v1070.Transparency = 0.45
-                v1070.Size = Vector3.new(0.06, 0.8, 0.8)
-                local v1071 = CFrame.new
-                local v1072 = v_u_1067
-                local v1073 = v_u_1068 * 0.01 + 0.05
-                v1070.CFrame = v1071(v1072 + Vector3.new(0, v1073, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
-                v1070.Parent = workspace
-                local v1074 = v_u_1069 or 5
-                v_u_4:Create(v1070, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                    ["Size"] = nil,
-                    ["Transparency"] = 1,
-                    ["Size"] = Vector3.new(0.06, v1074, v1074)
-                }):Play()
-                game:GetService("Debris"):AddItem(v1070, 1)
-            end)
-            local v_u_1075 = 2
-            local v_u_1076 = 9
-            task.delay(0.16, function()
-                -- upvalues: (copy) v_u_1067, (copy) v_u_1075, (copy) v_u_1076, (ref) v_u_4
-                local v1077 = Instance.new("Part")
-                v1077.Name = "FrozenRipple"
-                v1077.Anchored = true
-                v1077.CanCollide = false
-                v1077.CanQuery = false
-                v1077.CanTouch = false
-                v1077.CastShadow = false
-                v1077.Shape = Enum.PartType.Cylinder
-                v1077.Material = Enum.Material.SmoothPlastic
-                v1077.Color = Color3.fromRGB(225, 245, 255)
-                v1077.Transparency = 0.45
-                v1077.Size = Vector3.new(0.06, 0.8, 0.8)
-                local v1078 = CFrame.new
-                local v1079 = v_u_1067
-                local v1080 = v_u_1075 * 0.01 + 0.05
-                v1077.CFrame = v1078(v1079 + Vector3.new(0, v1080, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
-                v1077.Parent = workspace
-                local v1081 = v_u_1076 or 5
-                v_u_4:Create(v1077, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                    ["Size"] = nil,
-                    ["Transparency"] = 1,
-                    ["Size"] = Vector3.new(0.06, v1081, v1081)
-                }):Play()
-                game:GetService("Debris"):AddItem(v1077, 1)
-            end)
-            v_u_11.Play("Impact", {
-                ["volume"] = 0.55,
-                ["pitch"] = nil,
-                ["pitch"] = 0.9 + p1064 * 0.05
-            })
-            v_u_1061(p1065 <= p1064 and "HOOKED!" or "HIT " .. p1064 .. " OF " .. p1065 .. "!", v_u_31, 0.75)
-        end
-        function p_u_984.onMiss()
-            -- upvalues: (copy) p_u_984, (ref) v_u_1006, (ref) v_u_1007, (ref) v_u_520, (copy) p_u_985, (ref) v_u_11, (copy) v_u_1061, (ref) v_u_29
-            p_u_984.kick = 1.4
-            p_u_984.thrash = 1
-            local v1082 = v_u_1006
-            v_u_1006 = math.max(v1082, 0.35)
-            v_u_1007 = 1
-            v_u_520(p_u_985, true, true)
-            v_u_11.Play("Roar", {
-                ["volume"] = 0.55
-            })
-            v_u_1061("IT\'S FIGHTING BACK!", { Color3.fromRGB(255, 200, 200), v_u_29(255, 90, 90) }, 0.85)
-        end
-        function p_u_984.onPullStart()
-            -- upvalues: (copy) v_u_986, (ref) v_u_818, (ref) v_u_31, (ref) v_u_1062, (ref) v_u_11, (ref) v_u_1063
-            v_u_986.callToken = nil
-            if v_u_818.titleGrad then
-                v_u_818.titleGrad.Color = ColorSequence.new(v_u_31[1], v_u_31[2])
-            end
-            if v_u_1062 then
-                v_u_11.FadeOut(v_u_1062, 0.2)
-            end
-            v_u_1062 = v_u_11.Play("Rumble", {
-                ["volume"] = 0.35,
-                ["looped"] = true
-            })
-            v_u_986.rumbleBase = v_u_1062 and v_u_1062.Volume or nil
-            v_u_1063 = 0
-        end
-        function p_u_984.onTap(p1083)
-            -- upvalues: (copy) v_u_986, (ref) v_u_1005, (ref) v_u_1007, (ref) v_u_1062, (ref) v_u_1063, (ref) v_u_11, (ref) v_u_1006, (ref) v_u_520, (copy) p_u_985
-            v_u_986.pull = math.clamp(p1083, 0, 1)
-            v_u_986.frost = 0.6 + 0.3 * v_u_986.pull
-            local v1084 = v_u_1005
-            v_u_1005 = math.max(v1084, 0.35)
-            v_u_1007 = 0
-            if v_u_1062 and v_u_986.rumbleBase then
-                v_u_1062.Volume = v_u_986.rumbleBase * (1 + 1.2 * v_u_986.pull)
-            end
-            local v1085 = v_u_986.pull * 3
-            local v1086 = math.floor(v1085)
-            if v_u_1063 < v1086 and v1086 < 3 then
-                v_u_1063 = v1086
-                v_u_11.Play("GroundCrack", {
-                    ["volume"] = 0.55
-                })
-                local v1087 = v_u_1006
-                v_u_1006 = math.max(v1087, 0.2)
-                for _ = 1, 6 do
-                    local v1088 = math.random() * 3.141592653589793 * 2
-                    local v1089 = v_u_520
-                    local v1090 = p_u_985
-                    local v1091 = math.cos(v1088) * 15
-                    local v1092 = math.sin(v1088) * 15
-                    v1089(v1090 + Vector3.new(v1091, 0.3, v1092), false, true)
-                end
-            end
-        end
-        function p_u_984.onLost()
-            -- upvalues: (copy) p_u_984, (copy) v_u_986, (ref) v_u_1007, (ref) v_u_1062, (ref) v_u_11
-            p_u_984.pull = 0
-            p_u_984.thrash = 1
-            v_u_986.pull = 0
-            v_u_986.frost = 0.25
-            v_u_1007 = 1
-            if v_u_1062 then
-                v_u_11.FadeOut(v_u_1062, 0.4)
-                v_u_1062 = nil
-            end
-        end
-    end
-    function v_u_986.stop() -- name: stop
-        -- upvalues: (copy) v_u_986, (copy) v_u_1051, (ref) v_u_42, (ref) v_u_1062, (ref) v_u_11, (copy) p_u_984, (copy) v_u_997, (copy) v_u_1000, (ref) v_u_993, (ref) v_u_4, (copy) v_u_988, (copy) v_u_989, (ref) v_u_717
-        v_u_986.drive = false
-        v_u_1051:Disconnect()
-        if v_u_42.leviFight == v_u_986 then
-            v_u_42.leviFight = nil
-        end
-        if v_u_1062 then
-            v_u_11.FadeOut(v_u_1062, 0.4)
-            v_u_1062 = nil
-        end
-        if p_u_984 then
-            local v1093 = p_u_984
-            local v1094 = p_u_984
-            local v1095 = p_u_984
-            local v1096 = p_u_984
-            p_u_984.onHit = nil
-            v1093.onMiss = nil
-            v1094.onPullStart = nil
-            v1095.onTap = nil
-            v1096.onLost = nil
-        end
-        v_u_997:Destroy()
-        v_u_1000:Destroy()
-        if v_u_993 and v_u_993.hum.Parent then
-            local v1097 = v_u_993.hum
-            local v1098 = v_u_993.hum
-            local v1099 = v_u_993.hum
-            local v1100 = v_u_993.hum
-            local v1101 = v_u_993.ws
-            local v1102 = v_u_993.jp
-            local v1103 = v_u_993.jh
-            local v1104 = v_u_993.ar
-            v1097.WalkSpeed = v1101
-            v1098.JumpPower = v1102
-            v1099.JumpHeight = v1103
-            v1100.AutoRotate = v1104
-        end
-        v_u_993 = nil
-        local v1105 = {
-            ["FieldOfView"] = v_u_989
-        }
-        v_u_4:Create(v_u_988, TweenInfo.new(0.5, Enum.EasingStyle.Quad), v1105):Play()
-        v_u_717(0.6)
-    end
-    return v_u_986
-end
-local function v_u_1141(p1107, p_u_1108, p1109) -- name: catchLevi
-    -- upvalues: (copy) v_u_17, (ref) v_u_695, (copy) v_u_15, (copy) v_u_42, (copy) v_u_22, (ref) v_u_38, (copy) v_u_11, (copy) v_u_4, (copy) v_u_705, (copy) v_u_234, (copy) v_u_31, (copy) v_u_686, (copy) v_u_25, (copy) v_u_745, (copy) v_u_34, (copy) v_u_29, (copy) v_u_3, (copy) v_u_681, (copy) v_u_717
-    local v1110
-    if p1109 then
-        v1110 = p1109.m
-    else
-        v1110 = p1109
-    end
-    if p1109 then
-        p1109.sink = false
-        p1109.stop = true
-    end
-    if not (v1110 and v1110.Parent) then
-        v1110 = v_u_17.makeModel(p1107.Beast, p1107.Traits or "")
-    end
-    v_u_695 = v_u_695 + 1
-    if v_u_695 == 1 then
-        local v1111 = v_u_15.setCinematic
-        pcall(v1111, true)
-        if v_u_42.dock then
-            v_u_42.dock.Visible = false
-        end
-    end
-    local v_u_1112 = workspace.CurrentCamera
-    v_u_1112.CameraType = Enum.CameraType.Scriptable
-    local v1113 = v_u_42.biteFov or v_u_1112.FieldOfView
-    local v1114 = v_u_22.Character
-    v1114 = v1114
-    if v1114 then
-        local v1115 = v1114:FindFirstChildOfClass("Humanoid")
-    end
-    if v1114 then
-        v1114 = v1114:FindFirstChild("HumanoidRootPart")
-    end
-    if not v1115 or (not v1114 or v1115.Health <= 0) then
-        v1114 = nil
-    end
-    local v1116
-    if v1114 then
-        local v1117 = v1114.Position.X - p_u_1108.X
-        local v1118 = v1114.Position.Z - p_u_1108.Z
-        v1116 = Vector3.new(v1117, 0, v1118) or Vector3.new(0, 0, 0)
-    else
-        v1116 = Vector3.new(0, 0, 0)
-    end
-    local v1119 = v1116.Magnitude > 0.01 and v1116.Unit or Vector3.new(0, 0, -1)
-    local v1120 = p_u_1108 + Vector3.new(0, 6, 0)
-    local v1121 = RaycastParams.new()
-    v1121.FilterType = Enum.RaycastFilterType.Include
-    v1121.FilterDescendantsInstances = { v_u_38 }
-    local v1122 = v_u_38
-    if v1122 then
-        v1122 = workspace:Raycast(p_u_1108 + Vector3.new(0, 10, 0), -v1119 * 15, v1121)
-    end
-    local v1123
-    if v1122 then
-        local v1124 = (v1122.Position - (p_u_1108 + Vector3.new(0, 10, 0))).Magnitude - 1.5
-        v1123 = math.max(6, v1124) or 12
-    else
-        v1123 = 12
-    end
-    v_u_11.Play("ImpactBig", {
-        ["volume"] = 0.7
-    })
-    local v1125 = v_u_4
-    local v1126 = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-    local v1127 = {}
-    local v1128 = v_u_1112.FieldOfView - 14
-    v1127.FieldOfView = math.max(40, v1128)
-    v1125:Create(v_u_1112, v1126, v1127):Play()
-    task.wait(0.45)
-    v_u_4:Create(v_u_1112, TweenInfo.new(0.7, Enum.EasingStyle.Quad), {
-        ["FieldOfView"] = 80
-    }):Play()
-    v_u_705(CFrame.lookAt(v1120 - v1119 * v1123, p_u_1108 + Vector3.new(0, 7, 0)), 0.7)
-    v_u_11.Play("WinBig")
-    v_u_11.Play("RoarBig")
-    task.delay(0.3, function()
-        -- upvalues: (ref) v_u_11
-        v_u_11.Play("Jackpot", {
-            ["volume"] = 0.7
-        })
-    end)
-    task.delay(0.9, function()
-        -- upvalues: (ref) v_u_11
-        v_u_11.Play("CoinShower", {
-            ["volume"] = 0.55
-        })
-    end)
-    v_u_234(p1107.Shiny and "SHINY BLIZZARD DRAGON CAUGHT!" or "BLIZZARD DRAGON CAUGHT!", p1107.First and "Your first! It\'s yours to keep." or "Another one! It\'s yours to keep.", p1107.Shiny and v_u_31 or v_u_686(p1107.Beast), v_u_25, 4.5)
-    v_u_745(p_u_1108, p1107.Shiny and Color3.fromRGB(255, 214, 90) or v_u_34, 3.4, 26)
-    local v1129 = Instance.new("Part")
-    v1129.Anchored = true
-    v1129.CanCollide = false
-    v1129.CanQuery = false
-    v1129.CanTouch = false
-    v1129.Transparency = 1
-    v1129.Size = Vector3.new(6, 6, 6)
-    v1129.CFrame = CFrame.new(p_u_1108 + Vector3.new(0, 9, 0))
-    local v_u_1130 = Instance.new("ParticleEmitter")
-    v_u_1130.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-    v_u_1130.Color = p1107.Shiny and ColorSequence.new(Color3.fromRGB(255, 246, 200), v_u_29(255, 196, 60)) or ColorSequence.new(v_u_25, v_u_34)
-    v_u_1130.LightEmission = 0.35
-    v_u_1130.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0.2) })
-    v_u_1130.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0.2), NumberSequenceKeypoint.new(1, 1) })
-    v_u_1130.Lifetime = NumberRange.new(1.4, 2.4)
-    v_u_1130.Speed = NumberRange.new(14, 30)
-    v_u_1130.SpreadAngle = Vector2.new(180, 180)
-    v_u_1130.Drag = 2
-    v_u_1130.Acceleration = Vector3.new(0, -6, 0)
-    v_u_1130.RotSpeed = NumberRange.new(-90, 90)
-    v_u_1130.Rate = 0
-    v_u_1130.Parent = v1129
-    v1129.Parent = workspace
-    v_u_1130:Emit(150)
-    task.delay(0.5, function()
-        -- upvalues: (copy) v_u_1130
-        v_u_1130:Emit(80)
-    end)
-    game:GetService("Debris"):AddItem(v1129, 4)
-    local v_u_1131 = true
-    task.spawn(function()
-        -- upvalues: (copy) p_u_1108, (copy) v_u_1112, (ref) v_u_1131, (ref) v_u_3
-        local v1132 = p_u_1108 + Vector3.new(0, 7, 0)
-        local v1133 = v_u_1112.CFrame.Position - v1132
-        local v1134 = os.clock()
-        while v_u_1131 do
-            local v1135 = os.clock() - v1134
-            local v1136 = v1135 / 3.4
-            local v1137 = (1 - (1 - math.min(1, v1136)) ^ 2) * 0.5585053606381855
-            local v1138 = 1 - v1135 / 1.2
-            local v1139 = math.max(0, v1138) * 0.3
-            local v1140 = v1132 + CFrame.Angles(0, v1137, 0):VectorToWorldSpace(v1133)
-            v_u_1112.CFrame = CFrame.lookAt(v1140, v1132) * CFrame.new(math.noise(v1135 * 6, 1.3) * v1139, math.noise(v1135 * 6, 7.1) * v1139, 0)
-            v_u_3.RenderStepped:Wait()
-        end
-    end)
-    if v1110 then
-        v1110:PivotTo(CFrame.new(v1110:GetPivot().Position))
-        v_u_681(v1110, p_u_1108, 26, 3.4)
-    else
-        task.wait(3.4)
-    end
-    v_u_1131 = false
-    v_u_4:Create(v_u_1112, TweenInfo.new(0.9, Enum.EasingStyle.Quad), {
-        ["FieldOfView"] = v1113
-    }):Play()
-    v_u_717(0.9)
-end
-local function v_u_1151(p1142, p1143) -- name: hooked
-    -- upvalues: (copy) v_u_234, (copy) v_u_24, (copy) v_u_31, (copy) v_u_30, (copy) v_u_25, (copy) v_u_17, (copy) v_u_9, (copy) v_u_816, (copy) v_u_1106, (copy) v_u_565, (copy) v_u_42, (ref) v_u_37, (copy) v_u_983, (copy) v_u_13, (copy) v_u_1141, (copy) v_u_15, (copy) v_u_11
-    v_u_234(p1142.Shiny and "A SHINY BLIZZARD DRAGON BIT!" or "THE BLIZZARD DRAGON BIT!", "Hit the green " .. (v_u_24.Leviathan.Catch and v_u_24.Leviathan.Catch.Hits or 5) .. " times before time runs out, then PULL!", p1142.Shiny and v_u_31 or v_u_30, v_u_25, 2.6)
-    local v1144 = v_u_17.makeModel(p1142.Beast, p1142.Shiny and (v_u_9.Shiny and v_u_9.Shiny.Id or "Shiny") or "")
-    local v1145
-    if v1144 then
-        v1145 = v_u_816(v1144, p1143, 22) or nil
-    else
-        v1145 = nil
-    end
-    local v1146 = v_u_1106(v1145, p1143)
-    task.wait(1.2)
-    v_u_565(false)
-    local v1147 = os.clock()
-    while v_u_42.bannerUp and (v_u_37 and os.clock() - v1147 < 2) do
-        task.wait()
-    end
-    while v_u_37 do
-        local v1148, v1149 = v_u_983(v1145)
-        if v1148 == true then
-            local v1150 = v_u_13.invoke("Frozen", "Levi", true)
-            if type(v1150) == "table" and (v1150.Ok and v1150.Leviathan) then
-                v1146.drive = false
-                v_u_1141(v1150.Leviathan, p1143, v1145)
-                v1146.stop()
-                return
-            end
-            v_u_15.toast(type(v1150) == "table" and (v1150.Why or "Try again!") or "Try again!", "error", 2.5, "frozenlevi")
-        else
-            if v1148 ~= false or not v1149 then
-                v_u_13.invoke("Frozen", "Levi", false)
-                if v1145 then
-                    v1145.sink = true
-                    v1145.stop = true
-                end
-                v1146.stop()
-                if v_u_37 then
-                    v_u_15.toast("It\'s still on your line: net at the Sanctuary\'s pool to fight it again!", "info", 4, "frozenlevi")
-                end
-                return
-            end
-            v_u_11.Play("Roar", {
-                ["volume"] = 0.6
-            })
-        end
-    end
-    if v1145 then
-        v1145.sink = true
-        v1145.stop = true
-    end
-    v1146.stop()
-end
-local function v_u_1172() -- name: openingCinematic
-    -- upvalues: (ref) v_u_38, (copy) v_u_448, (copy) v_u_234, (copy) v_u_30, (copy) v_u_25, (ref) v_u_695, (copy) v_u_15, (copy) v_u_42, (copy) v_u_705, (copy) v_u_24, (copy) v_u_34, (copy) v_u_4, (copy) v_u_745, (copy) v_u_11, (copy) v_u_725, (copy) v_u_17, (copy) v_u_816, (copy) v_u_717
-    local v1152 = v_u_38
-    if v1152 then
-        v1152 = v_u_38:FindFirstChild("RelicGate")
-    end
-    local v1153
-    if v1152 then
-        v1153 = v1152:FindFirstChild("Door")
-    else
-        v1153 = v1152
-    end
-    local v1154 = v_u_38
-    if v1154 then
-        v1154 = v_u_38:FindFirstChild("Sanctuary")
-    end
-    if v1154 then
-        v1154 = v1154:FindFirstChild("Pool", true)
-    end
-    if v1153 and v1154 then
-        local v1155 = v1153:GetBoundingBox().Position
-        v_u_695 = v_u_695 + 1
-        if v_u_695 == 1 then
-            local v1156 = v_u_15.setCinematic
-            pcall(v1156, true)
-            if v_u_42.dock then
-                v_u_42.dock.Visible = false
-            end
-        end
-        workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-        v_u_705(CFrame.lookAt(v1155 + Vector3.new(0, 6, -30), v1155 + Vector3.new(0, 4, 0)), 1.3)
-        local v1157 = v1152:FindFirstChild("Slots")
-        local v1158 = v1157 and v1157:GetChildren() or {}
-        table.sort(v1158, function(p1159, p1160)
-            return p1159.Name < p1160.Name
-        end)
-        local v1161 = {}
-        for v1162, v1163 in ipairs(v1158) do
-            local v1164 = v_u_24.RelicById
-            if v1164 then
-                v1164 = v_u_24.RelicById[v1163:GetAttribute("Relic")]
-            end
-            local v1165 = Instance.new("PointLight")
-            v1165.Color = v1164 and v1164.Color or v_u_34
-            v1165.Range = 9
-            v1165.Brightness = 0
-            v1165.Parent = v1163
-            table.insert(v1161, v1165)
-            v_u_4:Create(v1165, TweenInfo.new(0.5), {
-                ["Brightness"] = 2.2
-            }):Play()
-            v_u_745(v1163.Position - Vector3.new(0, 1, 0), v1164 and v1164.Color or v_u_34, 2, 5)
-            v_u_11.Play("Shing", {
-                ["volume"] = 0.5,
-                ["pitch"] = nil,
-                ["pitch"] = 0.8 + v1162 * 0.08
-            })
-            task.wait(0.32)
-        end
-        task.wait(0.3)
-        v_u_11.Play("Rumble")
-        v_u_11.Play("GroundCrack", {
-            ["volume"] = 0.7
-        })
-        v_u_448(true)
-        v_u_725(2.4, 0.3)
-        local v1166 = v1154.Position
-        local v1167 = v1154.Size.X / 2
-        local v1168 = v1166 + Vector3.new(0, v1167, 0)
-        v_u_705(CFrame.lookAt(v1168 + Vector3.new(0, 9, -24), v1168 + Vector3.new(0, 5, 0)), 1.8)
-        local v1169 = v_u_17.makeModel(v_u_24.Leviathan.Beast, "")
-        local v1170 = v1169 and v_u_816(v1169, v1168, 24) or nil
-        task.wait(0.8)
-        v_u_11.Play("RoarBig")
-        v_u_234("THE SANCTUARY IS OPEN!", "Net at its pool to catch the BLIZZARD DRAGON", v_u_30, v_u_25, 4.5)
-        v_u_725(1.4, 0.35)
-        task.wait(1.4)
-        if v1170 then
-            v1170.sink = true
-            v1170.stop = true
-        end
-        task.wait(0.8)
-        for _, v1171 in ipairs(v1161) do
-            v_u_4:Create(v1171, TweenInfo.new(1.5), {
-                ["Brightness"] = 0.6
-            }):Play()
-        end
-        v_u_717(1.4)
-    else
-        v_u_448(true)
-        v_u_234("THE RELIC CHAMBER IS OPEN!", "Net at the Sanctuary\'s pool for the BLIZZARD DRAGON", v_u_30, v_u_25, 5)
-    end
-end
-local function v_u_1399() -- name: doNet
-    -- upvalues: (ref) v_u_39, (ref) v_u_37, (ref) v_u_38, (copy) v_u_22, (copy) v_u_474, (copy) v_u_15, (ref) v_u_36, (ref) v_u_41, (copy) v_u_487, (copy) v_u_13, (copy) v_u_42, (copy) v_u_4, (copy) v_u_2, (copy) v_u_514, (copy) v_u_3, (copy) v_u_11, (copy) v_u_29, (copy) v_u_530, (copy) v_u_520, (copy) v_u_535, (ref) v_u_459, (ref) v_u_460, (copy) v_u_24, (copy) v_u_570, (copy) v_u_227, (copy) v_u_10, (copy) v_u_34, (copy) v_u_462, (copy) v_u_1151, (copy) v_u_9, (copy) v_u_234, (copy) v_u_686, (copy) v_u_25, (copy) v_u_17, (copy) v_u_611, (copy) v_u_761, (copy) v_u_30
-    if v_u_39 or not (v_u_37 and v_u_38) then
-        return
-    end
-    local v1173 = v_u_22.Character
-    local v1174
-    if v1173 then
-        v1174 = v1173:FindFirstChildOfClass("Humanoid")
-    else
-        v1174 = v1173
-    end
-    local v1175 = v1173
-    if v1175 then
-        v1175 = v1173:FindFirstChild("HumanoidRootPart")
-    end
-    if not v1174 or (not v1175 or v1174.Health <= 0) then
-        v1175 = nil
-    end
-    if not v1175 then
-        return
-    end
-    local v1176, _ = v_u_474()
-    if not v1176 then
-        v_u_15.toast(v_u_36.Hole and "Stand at your ice hole to net!" or "No ice hole is free right now: one frees up when someone paddles home.", "info", 2.5, "frozennet")
-        return
-    end
-    if os.clock() - v_u_41 < 4 then
-        return
-    end
-    v_u_39 = true
-    v_u_41 = os.clock()
-    v_u_487()
-    local v1177 = v1176.Position
-    local v1178 = v1176.Size.X / 2
-    local v_u_1179 = v1177 + Vector3.new(0, v1178, 0)
-    local v1180 = v_u_1179.X - v1175.Position.X
-    local v1181 = v_u_1179.Z - v1175.Position.Z
-    local v1182 = Vector3.new(v1180, 0, v1181)
-    if v1182.Magnitude > 0.5 then
-        v1175.CFrame = CFrame.lookAt(v1175.Position, v1175.Position + v1182)
-    end
-    local v_u_1183 = nil
-    task.spawn(function()
-        -- upvalues: (ref) v_u_1183, (ref) v_u_13, (ref) v_u_36
-        v_u_1183 = v_u_13.invoke("Frozen", "Net", v_u_36.Drill) or false
-    end)
-    v_u_42.netFill.Size = UDim2.fromScale(0, 0.1)
-    v_u_4:Create(v_u_42.netFill, TweenInfo.new(3.8, Enum.EasingStyle.Linear), {
-        ["Size"] = UDim2.fromScale(1, 0.1)
-    }):Play()
-    local v_u_1184 = v_u_2.FrozenAssets.Net:Clone()
-    v_u_514(v_u_1184)
-    local v_u_1185 = v_u_1184:GetScale()
-    local v1186 = v1182.Magnitude > 0.5 and v1182.Unit or Vector3.new(0, 0, 1)
-    local v1187 = -v1186.X
-    local v1188 = -v1186.Z
-    local v1189 = math.atan2(v1187, v1188)
-    local v_u_1190 = v1175.Parent
-    local v1191 = CFrame.lookAt(v1175.Position, v1175.Position + v1186)
-    local v_u_1192 = v1191:PointToWorldSpace(Vector3.new(0.45, -0.2, -0.6))
-    local v_u_1193 = v1191:PointToWorldSpace(Vector3.new(-0.45, -0.2, -0.6))
-    local v1194 = v1191:PointToWorldSpace(Vector3.new(0.9, -0.55, 0.55))
-    local v1195 = v1191:PointToWorldSpace(Vector3.new(0.4, -0.5, 0.5))
-    local v1196 = v1191:PointToWorldSpace(Vector3.new(0.35, 1.1, -1.6))
-    local v1197 = v1191:PointToWorldSpace(Vector3.new(-0.1, 1, -1.6))
-    local v1198 = v1191:PointToWorldSpace(Vector3.new(0.3, 0.45, -1.7))
-    local v1199 = v1191:PointToWorldSpace(Vector3.new(-0.3, 0.45, -1.7))
-    local v1200 = v1191:PointToWorldSpace(Vector3.new(0.15, -0.1, -1.3))
-    local v1201 = v1191:PointToWorldSpace(Vector3.new(-0.15, 0.05, -1.1))
-    local v_u_1202 = v1191:PointToWorldSpace(Vector3.new(0.3, 0.9, -0.4))
-    local v_u_1203 = v1191:PointToWorldSpace(Vector3.new(-0.25, 0.6, -0.7))
-    local v1204 = (v1196 + v1197) / 2
-    local v1205 = v_u_1179 + Vector3.new(0, 0.5, 0)
-    local v1206 = v_u_1179 - Vector3.new(0, 3.2, 0)
-    local v1207 = v1204:Lerp(v1205, 0.5) + Vector3.new(0, 4, 0)
-    v_u_1184:ScaleTo(v_u_1185 * 0.5)
-    v_u_1184:PivotTo(CFrame.new((v_u_1192 + v_u_1193) / 2))
-    v_u_1184.Parent = workspace
-    local v1208 = os.clock()
-    local v_u_1209 = v_u_1183
-    while os.clock() - v1208 < 0.22 do
-        local v1210 = (os.clock() - v1208) / 0.22
-        local v1211 = v1210 * v1210 * (3 - 2 * v1210)
-        local v1212 = v_u_1192:Lerp(v1194, v1211)
-        local v1213 = v_u_1193:Lerp(v1195, v1211)
-        local v1214 = 0.12 * v1211
-        local v1215 = -0.35 * v1211
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, v1212 and ({
-                ["R"] = v1212,
-                ["L"] = v1213,
-                ["lean"] = v1214,
-                ["turn"] = v1215
-            } or nil) or nil)
-        end
-        v_u_1184:PivotTo(CFrame.new((v1212 + v1213) / 2 - Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, v1189, 0))
-        v_u_3.RenderStepped:Wait()
-    end
-    v_u_11.Play("Swing", {
-        ["volume"] = 0.45
-    })
-    local v1216 = os.clock()
-    while os.clock() - v1216 < 0.16 do
-        local v1217 = (os.clock() - v1216) / 0.16
-        local v1218 = v1194:Lerp(v1196, v1217)
-        local v1219 = v1195:Lerp(v1197, v1217)
-        local v1220 = 0.12 - 0.32 * v1217
-        local v1221 = -0.35 + 0.5 * v1217
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, v1218 and ({
-                ["R"] = v1218,
-                ["L"] = v1219,
-                ["lean"] = v1220,
-                ["turn"] = v1221
-            } or nil) or nil)
-        end
-        v_u_1184:PivotTo(CFrame.new((v1218 + v1219) / 2) * CFrame.Angles(0, v1189, 0))
-        v_u_3.RenderStepped:Wait()
-    end
-    local v1222 = v_u_1190 and v_u_1190:FindFirstChild("RightHand")
-    if v1222 then
-        v1222 = v_u_1190.RightHand:FindFirstChild("RightGripAttachment")
-    end
-    local v1223 = v_u_1184.PrimaryPart or v_u_1184:FindFirstChildWhichIsA("BasePart", true)
-    if v1222 and v1223 then
-        local v1224 = Instance.new("Attachment")
-        v1224.Name = "RopeAt"
-        v1224.Parent = v1223
-        local v1225 = Instance.new("Beam")
-        v1225.Name = "Rope"
-        v1225.Attachment0 = v1222
-        v1225.Attachment1 = v1224
-        v1225.Width0 = 0.08
-        v1225.Width1 = 0.08
-        v1225.Color = ColorSequence.new(v_u_29(132, 104, 72))
-        v1225.FaceCamera = true
-        v1225.Segments = 12
-        v1225.CurveSize0 = -0.6
-        v1225.CurveSize1 = 0.4
-        v1225.LightInfluence = 1
-        v1225.Transparency = NumberSequence.new(0)
-        v1225.Parent = v1223
-    end
-    local v1226 = os.clock()
-    while os.clock() - v1226 < 0.5 do
-        local v1227 = (os.clock() - v1226) / 0.5
-        local v1228 = v1204:Lerp(v1207, v1227):Lerp(v1207:Lerp(v1205, v1227), v1227)
-        v_u_1184:ScaleTo(v_u_1185 * (0.5 + 0.5 * v1227))
-        v_u_1184:PivotTo(CFrame.new(v1228) * CFrame.Angles(0, v1189 + v1227 * 3.141592653589793, 0))
-        local v1229 = v1196:Lerp(v1198, v1227)
-        local v1230 = v1197:Lerp(v1199, v1227)
-        local v1231 = -0.2 - 0.05 * v1227
-        local v1232 = 0.15 * (1 - v1227)
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, v1229 and {
-                ["R"] = v1229,
-                ["L"] = v1230,
-                ["lean"] = v1231,
-                ["turn"] = v1232
-            } or nil)
-        end
-        v_u_3.RenderStepped:Wait()
-    end
-    v_u_1184:ScaleTo(v_u_1185)
-    v_u_11.Play("Plunge", {
-        ["volume"] = 0.5
-    })
-    v_u_530(v_u_1179, 3, 5.5)
-    v_u_520(v_u_1179, false, true)
-    local v1233 = os.clock()
-    while os.clock() - v1233 < 0.35 do
-        local v1234 = (os.clock() - v1233) / 0.35
-        v_u_1184:PivotTo(CFrame.new(v1205:Lerp(v1206, 1 - (1 - v1234) ^ 2)) * CFrame.Angles(0, v1189 + 3.141592653589793, 0))
-        local v1235 = v1198:Lerp(v1200, v1234)
-        local v1236 = v1199:Lerp(v1201, v1234)
-        local v1237 = -0.25 + 0.1 * v1234
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, v1235 and {
-                ["R"] = nil,
-                ["L"] = nil,
-                ["lean"] = nil,
-                ["turn"] = 0,
-                ["R"] = v1235,
-                ["L"] = v1236,
-                ["lean"] = v1237
-            } or nil)
-        end
-        v_u_3.RenderStepped:Wait()
-    end
-    local v1238 = v_u_535(v_u_1179 + Vector3.new(0, 0.1, 0), true)
-    local v1239 = os.clock()
-    local v1240 = false
-    local v1241 = false
-    while os.clock() - v1239 < 1.25 or v_u_1209 == nil and os.clock() - v1239 < 5 do
-        local v1242 = os.clock() - v1239
-        if v1242 > 0.3 and (type(v_u_1209) == "table" and (v_u_1209.Ok and (v_u_1209.Leviathan and v_u_1209.Leviathan.Hook))) then
-            v1241 = true
-            break
-        end
-        local v1243 = 0
-        for _, v1244 in ipairs({ 0.45, 0.9 }) do
-            local v1245 = v1242 - v1244
-            if v1245 <= 0 or v1245 >= 0.3 then
-                continue
-            end
-            local v1246 = v1245 / 0.3 * 3.141592653589793
-            v1243 = v1243 + math.sin(v1246) * 0.5
-        end
-        if v1242 > 0.45 and not v1240 then
-            v_u_11.Play("Bob", {
-                ["volume"] = 0.5
-            })
-            v1240 = true
-        end
-        local v1247 = CFrame.new
-        local v1248 = v1242 * 3.1
-        local v1249 = math.sin(v1248) * 0.12
-        local v1250 = -v1243
-        local v1251 = v1242 * 2.3
-        local v1252 = v1250 + math.sin(v1251) * 0.08
-        local v1253 = v1242 * 2.7
-        local v1254 = math.cos(v1253) * 0.12
-        local v1255 = v1247(v1206 + Vector3.new(v1249, v1252, v1254))
-        local v1256 = CFrame.Angles
-        local v1257 = v1189 + 3.141592653589793 + v1242 * 0.35
-        local v1258 = v1242 * 2
-        v_u_1184:PivotTo(v1255 * v1256(0, v1257, math.sin(v1258) * 0.05))
-        local v1259 = v1243 * 0.6
-        local v1260 = v1200 - Vector3.new(0, v1259, 0)
-        local v1261 = v1243 * 0.6
-        local v1262 = v1201 - Vector3.new(0, v1261, 0)
-        local v1263 = -0.15 - v1243 * 0.12
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, v1260 and {
-                ["R"] = nil,
-                ["L"] = nil,
-                ["lean"] = nil,
-                ["turn"] = 0,
-                ["R"] = v1260,
-                ["L"] = v1262,
-                ["lean"] = v1263
-            } or nil)
-        end
-        v_u_3.RenderStepped:Wait()
-    end
-    v1238:Destroy()
-    local function v1265() -- name: finish
-        -- upvalues: (ref) v_u_41, (ref) v_u_39, (ref) v_u_42, (ref) v_u_459, (ref) v_u_460, (ref) v_u_487
-        while os.clock() - v_u_41 < 4 do
-            task.wait(0.05)
-        end
-        v_u_39 = false
-        v_u_42.netFill.Size = UDim2.fromScale(0, 0.1)
-        if v_u_459 then
-            local v1264 = v_u_459
-            v_u_459 = nil
-            v_u_460(v1264)
-        end
-        v_u_487()
-    end
-    local function v1271() -- name: haulWords
-        -- upvalues: (ref) v_u_24, (ref) v_u_1209
-        local v1266 = {}
-        for _, v1267 in ipairs(v_u_24.Fish) do
-            local v1268 = v_u_1209
-            local v1269 = type(v1268) == "table" and v_u_1209.Fish and (v_u_1209.Fish[v1267.Id] or 0) or 0
-            if v1269 <= 0 then
-                continue
-            end
-            local v1270 = "+" .. v1269 .. " " .. string.upper(v1267.Name)
-            table.insert(v1266, v1270)
-        end
-        return v1266
-    end
-    if v1241 then
-        if v_u_42.lake then
-            v_u_42.lake.hide(true)
-        end
-        task.spawn(v_u_570, v_u_1179)
-        local v1272 = v_u_1184:GetPivot()
-        local v1273 = os.clock()
-        while os.clock() - v1273 < 0.5 do
-            local v1274 = (os.clock() - v1273) / 0.5
-            local v1275 = CFrame.new
-            local v1276 = v1274 * 40
-            local v1277 = math.sin(v1276) * 0.4 * (1 - v1274)
-            local v1278 = -6 * v1274 * v1274
-            local v1279 = v1274 * 37
-            v_u_1184:PivotTo(v1272 * v1275(v1277, v1278, math.cos(v1279) * 0.4 * (1 - v1274)))
-            local v1280 = v1191:PointToWorldSpace(Vector3.new(0.2, -0.6, -1.9)) - v1200
-            local v1281 = v1274 * 3
-            local v1282 = v1200 + v1280 * math.min(1, v1281)
-            local v1283 = v1191:PointToWorldSpace(Vector3.new(-0.2, -0.5, -1.8)) - v1201
-            local v1284 = v1274 * 3
-            local v1285 = v1201 + v1283 * math.min(1, v1284)
-            if v_u_42.motion then
-                v_u_42.motion.reach(v_u_1190, v1282 and {
-                    ["R"] = nil,
-                    ["L"] = nil,
-                    ["lean"] = -0.32,
-                    ["turn"] = 0,
-                    ["R"] = v1282,
-                    ["L"] = v1285
-                } or nil)
-            end
-            v_u_3.RenderStepped:Wait()
-        end
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, nil)
-        end
-        v_u_1184:Destroy()
-        local v1286 = v1271()
-        if #v1286 > 0 then
-            local v1287 = v_u_227
-            local v1288 = table.concat(v1286, "   ")
-            local v1289 = v_u_10.commas
-            local v1290 = (v_u_1209.Value or 0) + 0.5
-            v1287(v1288 .. "   WORTH " .. v1289((math.floor(v1290))), v_u_34)
-        end
-        task.delay(0.6, v_u_462)
-        task.wait(0.35)
-        v_u_1151(v_u_1209.Leviathan, v_u_1179)
-        if v_u_42.lake then
-            v_u_42.lake.hide(false)
-        end
-        v1265()
-        return
-    elseif type(v_u_1209) == "table" and v_u_1209.Ok then
-        local v_u_1291 = {}
-        for _, v1292 in ipairs(v_u_24.Fish) do
-            local v1293 = v_u_1209.Fish and (v_u_1209.Fish[v1292.Id] or 0) or 0
-            for _ = 1, math.min(v1293, 6) do
-                if #v_u_1291 >= 8 then
-                    continue
-                end
-                local v1294 = v_u_2.FrozenAssets.Fish[v1292.Id]:Clone()
-                v_u_514(v1294)
-                local v1295 = 0.6 * (v1292.Size or 1)
-                v1294:ScaleTo(v1295)
-                v1294.Parent = workspace
-                local v1296 = {
-                    ["m"] = v1294,
-                    ["s"] = v1295,
-                    ["ph"] = math.random() * 6,
-                    ["rel"] = CFrame.new(math.random() * 1.4 - 0.7, -0.7 + math.random() * 0.5, math.random() * 1.4 - 0.7) * CFrame.Angles(0, math.random() * 6.28, 1.5707963267948966)
-                }
-                table.insert(v_u_1291, v1296)
-            end
-        end
-        v_u_11.Play("Splash", {
-            ["volume"] = 0.12
-        })
-        v_u_520(v_u_1179, false, true)
-        local v_u_1297 = 1
-        local v_u_1298 = 5
-        task.delay(0, function()
-            -- upvalues: (copy) v_u_1179, (copy) v_u_1297, (copy) v_u_1298, (ref) v_u_4
-            local v1299 = Instance.new("Part")
-            v1299.Name = "FrozenRipple"
-            v1299.Anchored = true
-            v1299.CanCollide = false
-            v1299.CanQuery = false
-            v1299.CanTouch = false
-            v1299.CastShadow = false
-            v1299.Shape = Enum.PartType.Cylinder
-            v1299.Material = Enum.Material.SmoothPlastic
-            v1299.Color = Color3.fromRGB(225, 245, 255)
-            v1299.Transparency = 0.45
-            v1299.Size = Vector3.new(0.06, 0.8, 0.8)
-            local v1300 = CFrame.new
-            local v1301 = v_u_1179
-            local v1302 = v_u_1297 * 0.01 + 0.05
-            v1299.CFrame = v1300(v1301 + Vector3.new(0, v1302, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
-            v1299.Parent = workspace
-            local v1303 = v_u_1298 or 5
-            v_u_4:Create(v1299, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                ["Size"] = nil,
-                ["Transparency"] = 1,
-                ["Size"] = Vector3.new(0.06, v1303, v1303)
-            }):Play()
-            game:GetService("Debris"):AddItem(v1299, 1)
-        end)
-        local v_u_1304 = 2
-        local v_u_1305 = 5
-        task.delay(0.16, function()
-            -- upvalues: (copy) v_u_1179, (copy) v_u_1304, (copy) v_u_1305, (ref) v_u_4
-            local v1306 = Instance.new("Part")
-            v1306.Name = "FrozenRipple"
-            v1306.Anchored = true
-            v1306.CanCollide = false
-            v1306.CanQuery = false
-            v1306.CanTouch = false
-            v1306.CastShadow = false
-            v1306.Shape = Enum.PartType.Cylinder
-            v1306.Material = Enum.Material.SmoothPlastic
-            v1306.Color = Color3.fromRGB(225, 245, 255)
-            v1306.Transparency = 0.45
-            v1306.Size = Vector3.new(0.06, 0.8, 0.8)
-            local v1307 = CFrame.new
-            local v1308 = v_u_1179
-            local v1309 = v_u_1304 * 0.01 + 0.05
-            v1306.CFrame = v1307(v1308 + Vector3.new(0, v1309, 0)) * CFrame.Angles(0, 0, 1.5707963267948966)
-            v1306.Parent = workspace
-            local v1310 = v_u_1305 or 5
-            v_u_4:Create(v1306, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                ["Size"] = nil,
-                ["Transparency"] = 1,
-                ["Size"] = Vector3.new(0.06, v1310, v1310)
-            }):Play()
-            game:GetService("Debris"):AddItem(v1306, 1)
-        end)
-        local v1311 = v_u_1179 + Vector3.new(0, 2.6, 0) - v1186 * 0.8
-        local v_u_1312 = v_u_535(v1206, false)
-        local v1313 = os.clock()
-        local function v1320(p1314) -- name: hold
-            -- upvalues: (copy) v_u_1184, (copy) v_u_1291, (copy) v_u_1312
-            v_u_1184:PivotTo(p1314)
-            for _, v1315 in ipairs(v_u_1291) do
-                if not v1315.m.Parent then
-                    continue
-                end
-                local v1316 = v1315.m
-                local v1317 = p1314 * v1315.rel
-                local v1318 = CFrame.Angles
-                local v1319 = os.clock() * 13 + v1315.ph
-                v1316:PivotTo(v1317 * v1318(0, 0, math.sin(v1319) * 0.45))
-            end
-            v_u_1312.CFrame = CFrame.new(p1314.Position - Vector3.new(0, 1.1, 0))
-        end
-        while os.clock() - v1313 < 0.5 do
-            local v1321 = (os.clock() - v1313) / 0.5
-            v1320(CFrame.new(v1206:Lerp(v1311, 1 - (1 - v1321) ^ 2)) * CFrame.Angles(0, v1189 + 3.141592653589793 + 0.35 + v1321 * 0.3, 0))
-            local v1322 = 1 - (1 - v1321) ^ 2
-            local v1323 = v1321 * 3.141592653589793 * 2
-            local v1324 = math.sin(v1323) * 0.25
-            local v1325 = v1200:Lerp(v_u_1202, v1322) + Vector3.new(0, v1324, 0)
-            local v1326 = v1201:Lerp(v_u_1203, v1322) - Vector3.new(0, v1324, 0)
-            local v1327 = -0.15 + 0.33 * v1322
-            if v_u_42.motion then
-                v_u_42.motion.reach(v_u_1190, v1325 and {
-                    ["R"] = nil,
-                    ["L"] = nil,
-                    ["lean"] = nil,
-                    ["turn"] = 0,
-                    ["R"] = v1325,
-                    ["L"] = v1326,
-                    ["lean"] = v1327
-                } or nil)
-            end
-            v_u_3.RenderStepped:Wait()
-        end
-        local v1328 = v_u_1184:GetPivot()
-        local v1329 = os.clock()
-        while os.clock() - v1329 < 0.3 do
-            local v1330 = CFrame.new
-            local v1331 = (os.clock() - v1329) * 8
-            v1320(v1328 * v1330(0, math.sin(v1331) * 0.08, 0))
-            if v_u_42.motion then
-                v_u_42.motion.reach(v_u_1190, v_u_1202 and ({
-                    ["R"] = nil,
-                    ["L"] = nil,
-                    ["lean"] = 0.18,
-                    ["turn"] = 0,
-                    ["R"] = v_u_1202,
-                    ["L"] = v_u_1203
-                } or nil) or nil)
-            end
-            v_u_3.RenderStepped:Wait()
-        end
-        task.spawn(function()
-            -- upvalues: (copy) v_u_1202, (copy) v_u_1192, (copy) v_u_1203, (copy) v_u_1193, (ref) v_u_42, (copy) v_u_1190, (ref) v_u_3
-            local v1332 = os.clock()
-            while os.clock() - v1332 < 0.25 do
-                local v1333 = (os.clock() - v1332) / 0.25
-                local v1334 = v_u_1202:Lerp(v_u_1192, v1333)
-                local v1335 = v_u_1203:Lerp(v_u_1193, v1333)
-                local v1336 = 0.18 * (1 - v1333)
-                if v_u_42.motion then
-                    v_u_42.motion.reach(v_u_1190, v1334 and {
-                        ["R"] = nil,
-                        ["L"] = nil,
-                        ["lean"] = nil,
-                        ["turn"] = 0,
-                        ["R"] = v1334,
-                        ["L"] = v1335,
-                        ["lean"] = v1336
-                    } or nil)
-                end
-                v_u_3.RenderStepped:Wait()
-            end
-            if v_u_42.motion then
-                v_u_42.motion.reach(v_u_1190, nil)
-            end
-        end)
-        for v1337, v_u_1338 in ipairs(v_u_1291) do
-            task.delay((v1337 - 1) * 0.06, function()
-                -- upvalues: (copy) v_u_1338, (ref) v_u_22, (ref) v_u_3
-                if v_u_1338.m.Parent then
-                    local v_u_1339 = v_u_1338.m
-                    local v_u_1340 = v_u_1338.m:GetPivot().Position
-                    local v_u_1341 = v_u_1338.s
-                    local v_u_1342 = os.clock()
-                    local v_u_1343 = math.random() * 6
-                    local v_u_1344 = 1
-                    local v_u_1345 = 0.55
-                    task.spawn(function()
-                        -- upvalues: (copy) v_u_1339, (copy) v_u_1342, (copy) v_u_1345, (ref) v_u_22, (copy) v_u_1340, (ref) v_u_1344, (copy) v_u_1341, (copy) v_u_1343, (ref) v_u_3
-                        while v_u_1339.Parent do
-                            local v1346 = (os.clock() - v_u_1342) / v_u_1345
-                            local v1347 = math.min(1, v1346)
-                            local v1348 = v_u_22.Character
-                            local v1349
-                            if v1348 then
-                                v1349 = v1348:FindFirstChildOfClass("Humanoid")
-                            else
-                                v1349 = v1348
-                            end
-                            if v1348 then
-                                v1348 = v1348:FindFirstChild("HumanoidRootPart")
-                            end
-                            if not v1349 or (not v1348 or v1349.Health <= 0) then
-                                v1348 = nil
-                            end
-                            local v1350 = v1348 and v1348.Position + Vector3.new(0, 1.2, 0) or v_u_1340
-                            local v1351 = (v_u_1340 + v1350) / 2 + Vector3.new(0, 6, 0)
-                            local v1352 = v_u_1340:Lerp(v1351, v1347):Lerp(v1351:Lerp(v1350, v1347), v1347)
-                            local v1353 = 1 - v1347 * 0.7 * v1347
-                            local v1354 = v1353 - v_u_1344
-                            if math.abs(v1354) > 0.02 then
-                                local v1355 = v_u_1339
-                                local v1356 = (v_u_1341 or 1) * v1353
-                                v1355:ScaleTo((math.max(0.05, v1356)))
-                                v_u_1344 = v1353
-                            end
-                            local v1357 = v_u_1339
-                            local v1358 = CFrame.new(v1352)
-                            local v1359 = CFrame.Angles
-                            local v1360 = v_u_1343 + v1347 * 5
-                            local v1361 = v1347 * 6
-                            v1357:PivotTo(v1358 * v1359(0, v1360, math.sin(v1361) * 0.4))
-                            if v1347 >= 1 then
-                                v_u_1339:Destroy()
-                                return
-                            end
-                            v_u_3.RenderStepped:Wait()
+                    if type(v305) == "string" then
+                        v_u_16.toast(v305, v304 == true and "gold" or "error", 4)
+                    end
+                    v_u_291()
+                else
+                    local v_u_306 = os.clock()
+                    v_u_137[v_u_270] = v_u_306
+                    v_u_271.Text = "TAP AGAIN"
+                    v_u_12.Play("Tick")
+                    task.delay(3, function()
+                        -- upvalues: (ref) v_u_137, (ref) v_u_270, (copy) v_u_306, (ref) v_u_291
+                        if v_u_137[v_u_270] == v_u_306 then
+                            v_u_137[v_u_270] = nil
+                            v_u_291()
                         end
                     end)
                 end
-            end)
-        end
-        if #v_u_1291 > 0 then
-            task.delay(0.35, function()
-                -- upvalues: (ref) v_u_11
-                v_u_11.Play("Pop", {
-                    ["volume"] = 0.6
-                })
-            end)
-        end
-        v_u_1312:Destroy()
-        local v1362 = v1271()
-        local v1363 = v_u_227
-        local v1364 = table.concat(v1362, "   ")
-        local v1365 = v_u_10.commas
-        local v1366 = (v_u_1209.Value or 0) + 0.5
-        v1363(v1364 .. "   WORTH " .. v1365((math.floor(v1366))), v_u_34)
-        task.delay(0.7, v_u_462)
-        local v1367 = not v_u_42.catch or v_u_1209.Frozen or (v_u_1209.Relic or v_u_1209.Rare)
-        task.spawn(function()
-            -- upvalues: (copy) v_u_1184, (copy) v_u_1185, (ref) v_u_3
-            local v1368 = v_u_1184:GetPivot()
-            local v1369 = os.clock()
-            while os.clock() - v1369 < 0.4 and v_u_1184.Parent do
-                local v1370 = v_u_1184
-                local v1371 = v_u_1185 * (1 - (os.clock() - v1369) / 0.4)
-                v1370:ScaleTo((math.max(0.05, v1371)))
-                v_u_1184:PivotTo(v1368)
-                v_u_3.RenderStepped:Wait()
-            end
-            v_u_1184:Destroy()
-        end)
-        if v1367 then
-            local v1372 = v_u_42.catch.sequence
-            local v1373, v1374 = pcall(v1372, v_u_1209, v_u_1179)
-            if not v1373 then
-                warn("[Frozen] catch: " .. tostring(v1374))
-            end
-            v1265()
-        else
-            if v_u_1209.Frozen then
-                local v1375 = v_u_1209.Frozen
-                local v1376 = string.upper
-                local v1377 = v1375.Beast
-                local v1378 = v_u_9.BeastById[v1377]
-                if v1378 then
-                    v1377 = v1378.FrozenOf or v1377
-                end
-                local v1379 = v_u_9.BeastName
-                local v1380, v1381 = pcall(v1379, v1377)
-                if v1380 and (type(v1381) == "string" and v1381 ~= "") then
-                    v1377 = v1381
-                else
-                    local v1382 = v_u_9.BeastById[v1377]
-                    local v1383 = v1382 and v1382.Name
-                    if v1383 then
-                        v1377 = v1383
-                    elseif v1378 then
-                        v1377 = v1378.Name or v1377
-                    end
-                end
-                local v1384 = v1376(v1377)
-                if v1375.New then
-                    v_u_11.Play("Reveal")
-                    v_u_234("FROZEN " .. v1384 .. "!", "NEW! It\'s yours to keep   (1 in " .. v_u_10.commas(v1375.OneIn or v_u_24.FrozenOneIn) .. ")", v_u_686(v1375.Beast), v_u_25, 3.6)
-                    local v1385 = v_u_17.makeModel(v1375.Beast, v1375.Traits or v_u_24.Trait)
-                    if v1385 then
-                        v_u_611(v1385, v_u_1179, 6, 2.4)
-                    end
-                else
-                    v_u_11.Play("Coin")
-                    v_u_234("FROZEN " .. v1384, "You have one already: +" .. v_u_10.commas(v1375.Coins or 0) .. " FROST COINS", v_u_686(v1375.Beast), v_u_34, 3)
-                end
-            end
-            if v_u_1209.Relic then
-                if v_u_1209.Frozen then
-                    task.wait(1.2)
-                end
-                v_u_761(v_u_1209.Relic, v_u_1179)
-            end
-            if v_u_1209.Rare then
-                if v_u_1209.Frozen or v_u_1209.Relic then
-                    task.wait(1.4)
-                end
-                local v1386 = v_u_1209.Rare
-                local v1387 = "1 in " .. v_u_10.commas(v1386.OneIn or 0)
-                v_u_11.Play("Reveal")
-                if v1386.Beast then
-                    local v1388 = string.upper
-                    local v1389 = v1386.Beast
-                    local v1390 = v_u_9.BeastById[v1389]
-                    if v1390 then
-                        v1389 = v1390.FrozenOf or v1389
-                    end
-                    local v1391 = v_u_9.BeastName
-                    local v1392, v1393 = pcall(v1391, v1389)
-                    if v1392 and (type(v1393) == "string" and v1393 ~= "") then
-                        v1389 = v1393
-                    else
-                        local v1394 = v_u_9.BeastById[v1389]
-                        local v1395 = v1394 and v1394.Name
-                        if v1395 then
-                            v1389 = v1395
-                        elseif v1390 then
-                            v1389 = v1390.Name or v1389
-                        end
-                    end
-                    local v1396 = v1388(v1389)
-                    if v1386.New then
-                        v_u_234("LEGENDARY CATCH!", "FROZEN " .. v1396 .. ": it\'s yours to keep   (" .. v1387 .. ")", v_u_686(v1386.Beast), v_u_25, 4)
-                        local v1397 = v_u_17.makeModel(v1386.Beast, v1386.Traits or v_u_24.Trait)
-                        if v1397 then
-                            v_u_611(v1397, v_u_1179, 7, 2.6)
-                        end
-                    else
-                        v_u_234("LEGENDARY " .. v1396, "You have one already: +" .. v_u_10.commas(v1386.Coins or 0) .. " FROST COINS", v_u_686(v1386.Beast), v_u_34, 3.4)
-                    end
-                else
-                    v_u_234(v1386.Kind == "Pet" and "A RARE FROST PET!" or "A FROST EGG!", (v1386.Kind == "Pet" and "One of its four best is hatching" or "It\'s hatching now") .. "   (" .. v1387 .. ")", v_u_30, v_u_25, 3)
-                end
-            end
-            v1265()
-        end
-    else
-        if type(v_u_1209) == "table" and v_u_1209.Why then
-            v_u_15.toast(v_u_1209.Why, "info", 3, "frozennet")
-        end
-        if v_u_42.motion then
-            v_u_42.motion.reach(v_u_1190, nil)
-        end
-        v_u_1184:Destroy()
-        v_u_39 = false
-        v_u_42.netFill.Size = UDim2.fromScale(0, 0.1)
-        if v_u_459 then
-            local v1398 = v_u_459
-            v_u_459 = nil
-            v_u_460(v1398)
-        end
-        v_u_487()
-        return
-    end
-end
-local function v_u_1421(p1400) -- name: flyShards
-    -- upvalues: (ref) v_u_113, (copy) v_u_123, (copy) v_u_34, (copy) v_u_4
-    local v1401 = v_u_113 and v_u_113.Visible
-    if v1401 then
-        v1401 = v_u_113:FindFirstChild("Icon")
-    end
-    local v_u_1402
-    if v1401 then
-        v_u_1402 = v1401:FindFirstAncestorWhichIsA("ScreenGui")
-    else
-        v_u_1402 = v1401
-    end
-    if v1401 and (v_u_1402 and v_u_1402.Enabled) then
-        local v_u_1403 = v1401:FindFirstChild("ShardBump")
-        if not v_u_1403 then
-            v_u_1403 = Instance.new("UIScale")
-            v_u_1403.Name = "ShardBump"
-            v_u_1403.Parent = v1401
-        end
-        local v_u_1404 = v1401.AbsolutePosition + v1401.AbsoluteSize / 2
-        local v_u_1405 = v_u_1402.AbsoluteSize / 2
-        local v1406 = v_u_1402.AbsoluteSize.Y * 0.045
-        local v1407 = math.floor(v1406)
-        local v_u_1408 = math.clamp(v1407, 20, 40)
-        local v1409 = (tonumber(p1400) or 8) / 2
-        local v1410 = math.floor(v1409)
-        for v1411 = 1, math.clamp(v1410, 6, 12) do
-            task.delay((v1411 - 1) * 0.045, function()
-                -- upvalues: (copy) v_u_1402, (copy) v_u_1405, (copy) v_u_1408, (ref) v_u_123, (ref) v_u_34, (ref) v_u_4, (copy) v_u_1404, (ref) v_u_1403
-                local v1412 = v_u_1402
-                local v1413 = {
-                    ["Name"] = "FrostShard",
-                    ["AnchorPoint"] = nil,
-                    ["Position"] = nil,
-                    ["Size"] = nil,
-                    ["BackgroundTransparency"] = 1,
-                    ["ZIndex"] = 60,
-                    ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-                    ["Position"] = UDim2.fromOffset(v_u_1405.X, v_u_1405.Y),
-                    ["Size"] = UDim2.fromOffset(v_u_1408, v_u_1408)
-                }
-                local v1414 = Instance.new("Frame")
-                v1414.BorderSizePixel = 0
-                for v1415, v1416 in pairs(v1413) do
-                    v1414[v1415] = v1416
-                end
-                v1414.Parent = v1412
-                v_u_123(v1414, 1, v_u_34, 60)
-                local v1417 = math.random() * 3.141592653589793 * 2
-                local v1418 = v_u_1405 + Vector2.new(math.cos(v1417), (math.sin(v1417))) * (50 + math.random() * 60)
-                local v1419 = v_u_4:Create(v1414, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                    ["Position"] = UDim2.fromOffset(v1418.X, v1418.Y),
-                    ["Rotation"] = math.random(-90, 90)
-                })
-                v1419:Play()
-                v1419.Completed:Wait()
-                local v1420 = v_u_4:Create(v1414, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-                    ["Position"] = UDim2.fromOffset(v_u_1404.X, v_u_1404.Y),
-                    ["Size"] = UDim2.fromOffset(v_u_1408 * 0.6, v_u_1408 * 0.6),
-                    ["Rotation"] = v1414.Rotation + 180
-                })
-                v1420:Play()
-                v1420.Completed:Wait()
-                v1414:Destroy()
-                v_u_1403.Scale = 1.22
-                v_u_4:Create(v_u_1403, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-                    ["Scale"] = 1
-                }):Play()
-            end)
-        end
-    end
-end
-local function v_u_1423() -- name: sellFish
-    -- upvalues: (ref) v_u_37, (copy) v_u_50, (ref) v_u_36, (copy) v_u_15, (copy) v_u_13, (copy) v_u_11, (copy) v_u_234, (copy) v_u_10, (copy) v_u_30, (copy) v_u_34, (copy) v_u_1421
-    if v_u_37 then
-        if v_u_50() <= 0 and (not v_u_36.Fisher or (v_u_36.Fisher.Fish or 0) <= 0) then
-            v_u_15.toast("Your fish bag is empty! Net some fish at your ice hole first.", "info", 3, "frozensell")
-            return
-        else
-            local v1422 = v_u_13.invoke("Frozen", "Sell")
-            if type(v1422) == "table" then
-                if v1422.Ok then
-                    v_u_11.Play("Sell")
-                    v_u_11.Play("CoinShower", {
-                        ["volume"] = 0.6
-                    })
-                    v_u_234("SOLD " .. v_u_10.commas(v1422.Count or 0) .. " FISH!", "+" .. v_u_10.commas(v1422.Coins or 0) .. " FROST COINS" .. (v1422.Bonus and "   (FIRST SALE BONUS!)" or ""), v_u_30, v_u_34, v1422.Bonus and 3.4 or 2.6)
-                    task.spawn(v_u_1421, v1422.Count)
-                else
-                    v_u_15.toast(v1422.Why or "Can\'t sell right now!", "error", 3, "frozensell")
-                end
             else
                 return
             end
-        end
-    else
-        return
-    end
-end
-local v_u_1424 = nil
-local v_u_1425 = nil
-local v_u_1426 = nil
-local function v_u_1427() -- name: closeDrills
-    -- upvalues: (ref) v_u_1424
-    if v_u_1424 then
-        v_u_1424.Visible = false
-    end
-end
-local function v_u_1440() -- name: paintDrills
-    -- upvalues: (ref) v_u_1424, (copy) v_u_24, (ref) v_u_36, (copy) v_u_14, (copy) v_u_10, (copy) v_u_33, (copy) v_u_32
-    if v_u_1424 then
-        for v1428, v1429 in ipairs(v_u_24.Drills) do
-            local v1430 = v_u_1424.List:FindFirstChild("Drill" .. v1428)
-            if not v1430 then
+        end)
+        local v307 = v_u_264(v281("PASSES", 1), 3, 46, 1)
+        local v_u_308 = v_u_275
+        local v_u_309 = v_u_290
+        local v310 = {}
+        for v311, v312 in pairs(v_u_10.Passes) do
+            if v312.Id == 0 then
                 continue
             end
-            local v1431 = v1428 <= (v_u_36.Drill or 1)
-            local v1432 = v1428 == (v_u_36.Drill or 1) + 1
-            local v1433 = v1430.Buy
-            local v1434 = v1430.Buy:FindFirstChild("Label")
-            local v1435 = v1433:FindFirstChildOfClass("UIGradient")
-            local v1436
-            if v1432 then
-                v1436 = (v_u_36.Coins or 0) >= v1429.Price
+            table.insert(v310, v311)
+        end
+        table.sort(v310, function(p313, p314)
+            -- upvalues: (ref) v_u_10
+            return v_u_10.Passes[p313].Title < v_u_10.Passes[p314].Title
+        end)
+        local v_u_315 = {}
+        for v316, v_u_317 in ipairs(v310) do
+            local v318, v319 = v_u_14.button(v307, string.upper(v_u_10.Passes[v_u_317].Title), v_u_14.Green, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Pass" .. v_u_317
+            })
+            v318.LayoutOrder = v316
+            v_u_315[v_u_317] = { v318, v319 }
+            v_u_16.onClick(v318, function()
+                -- upvalues: (ref) v_u_309, (copy) v_u_317, (ref) v_u_16, (ref) v_u_10, (copy) v_u_300
+                if v_u_309 and v_u_309.Passes[v_u_317] then
+                    v_u_16.toast(v_u_309.DisplayName .. " has " .. v_u_10.Passes[v_u_317].Title .. " already.", "info", 3)
+                else
+                    v_u_300("Pass", v_u_317)
+                end
+            end)
+        end
+        local v_u_320, v_u_321 = v_u_14.button(v307, "ALL PASSES", v_u_14.Gold, {
+            ["Name"] = "AllPasses",
+            ["ZIndex"] = 5,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v_u_320.LayoutOrder = #v310 + 1
+        v_u_16.onClick(v_u_320, function()
+            -- upvalues: (copy) v_u_137, (copy) v_u_320, (copy) v_u_321, (ref) v_u_12, (copy) v_u_300
+            local v322 = v_u_137[v_u_320]
+            if v322 and os.clock() - v322 <= 3 then
+                v_u_137[v_u_320] = nil
+                v_u_321.Text = "ALL PASSES"
+                v_u_300("Pass", "All")
             else
-                v1436 = v1432
+                local v_u_323 = os.clock()
+                v_u_137[v_u_320] = v_u_323
+                v_u_321.Text = "TAP AGAIN: ALL PASSES"
+                v_u_12.Play("Tick")
+                task.delay(3, function()
+                    -- upvalues: (ref) v_u_137, (ref) v_u_320, (copy) v_u_323, (ref) v_u_321
+                    if v_u_137[v_u_320] == v_u_323 then
+                        v_u_137[v_u_320] = nil
+                        v_u_321.Text = "ALL PASSES"
+                    end
+                end)
             end
-            local v1437 = v1431 and v_u_14.Green or v1432 and (v1436 and v_u_14.Blue or v_u_14.Gray) or v_u_14.Gray
-            if v1435 then
-                v1435.Color = ColorSequence.new(v1437[1], v1437[2])
-            end
-            if v1434 then
-                local v1438
-                if v1431 then
-                    v1438 = v1428 == (v_u_36.Drill or 1) and "YOURS" or "OWNED"
-                else
-                    v1438 = v_u_10.commas(v1429.Price)
-                end
-                v1434.Text = v1438
-                v1434.Position = v1431 and UDim2.fromScale(0.07, 0.14) or UDim2.fromScale(0.22, 0.14)
-                v1434.Size = v1431 and UDim2.fromScale(0.86, 0.72) or UDim2.fromScale(0.72, 0.72)
-            end
-            local v1439 = v1433:FindFirstChild("Coin")
-            if v1439 then
-                v1439.Visible = not v1431
-            end
-            v1433.Active = v1432
-            v1430.BackgroundColor3 = v1428 == (v_u_36.Drill or 1) and v_u_33 or v_u_32
+        end)
+        local v324 = v_u_264(v281("ITEMS", 2), 3, 46, 1)
+        local v325 = {}
+        for _, v326 in ipairs(v_u_109) do
+            local v327 = { v326[2]:gsub("^[^%w]+", ""), v326[1], v_u_14.Green }
+            table.insert(v325, v327)
         end
-    end
-end
-local function v_u_1481() -- name: buildDrills
-    -- upvalues: (copy) v_u_42, (copy) v_u_32, (copy) v_u_14, (copy) v_u_33, (copy) v_u_30, (copy) v_u_11, (ref) v_u_1424, (copy) v_u_21, (copy) v_u_24, (copy) v_u_2, (copy) v_u_16, (copy) v_u_34, (copy) v_u_123, (ref) v_u_36, (copy) v_u_15, (copy) v_u_13, (copy) v_u_422, (copy) v_u_234, (copy) v_u_25, (ref) v_u_1425, (copy) v_u_1440
-    local v1441 = v_u_42.gui
-    local v1442 = {
-        ["Name"] = "Drills",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["Visible"] = false,
-        ["ZIndex"] = 30,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.52),
-        ["Size"] = UDim2.fromOffset(600, 476),
-        ["BackgroundColor3"] = v_u_32
-    }
-    local v1443 = Instance.new("Frame")
-    v1443.BorderSizePixel = 0
-    for v1444, v1445 in pairs(v1442) do
-        v1443[v1444] = v1445
-    end
-    v1443.Parent = v1441
-    v_u_14.stroke(v1443, 4, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v1446 = {
-        ["Name"] = "Head",
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 31,
-        ["Size"] = UDim2.new(1, 0, 0, 58),
-        ["BackgroundColor3"] = v_u_33
-    }
-    local v1447 = Instance.new("Frame")
-    v1447.BorderSizePixel = 0
-    for v1448, v1449 in pairs(v1446) do
-        v1447[v1448] = v1449
-    end
-    v1447.Parent = v1443
-    v_u_14.stroke(v1447, 3, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v1450 = v_u_14.text(v1447, "DRILLS", {
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 3.5,
-        ["ZIndex"] = 32,
-        ["Size"] = UDim2.new(1, -120, 0, 44),
-        ["Position"] = UDim2.fromOffset(60, 7)
-    })
-    v_u_14.gradient(v1450, v_u_30, 90)
-    local v1451, _ = v_u_14.button(v1447, "X", v_u_14.Red, {
-        ["Name"] = "Close",
-        ["Square"] = true,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["ZIndex"] = 33,
-        ["Size"] = UDim2.fromOffset(46, 46),
-        ["Position"] = UDim2.new(1, -54, 0, 6)
-    })
-    v1451.MouseButton1Click:Connect(function()
-        -- upvalues: (ref) v_u_11, (ref) v_u_1424
-        v_u_11.Play("Close")
-        if v_u_1424 then
-            v_u_1424.Visible = false
-        end
-    end)
-    v_u_21.glyph(v1451, Enum.KeyCode.ButtonB, {
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.08, 0.92),
-        ["Size"] = UDim2.fromScale(0.55, 0.55)
-    })
-    v_u_14.text(v1443, "A better drill nets deeper: bigger hauls, worth more, new Frozen Sea Beasts and relics.", {
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 2,
-        ["ZIndex"] = 31,
-        ["Font"] = nil,
-        ["Color"] = nil,
-        ["Size"] = UDim2.new(1, -40, 0, 24),
-        ["Position"] = UDim2.fromOffset(20, 64),
-        ["Font"] = v_u_14.FontBold,
-        ["Color"] = Color3.fromRGB(200, 230, 255)
-    })
-    local v1452 = {
-        ["Name"] = "List",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["ZIndex"] = 31,
-        ["Size"] = UDim2.new(1, -24, 1, -104),
-        ["Position"] = UDim2.fromOffset(12, 94)
-    }
-    local v1453 = Instance.new("Frame")
-    v1453.BorderSizePixel = 0
-    for v1454, v1455 in pairs(v1452) do
-        v1453[v1454] = v1455
-    end
-    v1453.Parent = v1443
-    for v_u_1456, v_u_1457 in ipairs(v_u_24.Drills) do
-        local v1458 = {
-            ["Name"] = nil,
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 32,
-            ["Name"] = "Drill" .. v_u_1456,
-            ["Size"] = UDim2.new(1, 0, 0, 58),
-            ["Position"] = UDim2.fromOffset(0, (v_u_1456 - 1) * 62),
-            ["BackgroundColor3"] = v_u_32
+        local v328 = {
+            "SECRET CAST",
+            {
+                ["Cast"] = "Secret"
+            },
+            v_u_14.Purple
         }
-        local v1459 = Instance.new("Frame")
-        v1459.BorderSizePixel = 0
-        for v1460, v1461 in pairs(v1458) do
-            v1459[v1460] = v1461
-        end
-        v1459.Parent = v1453
-        v_u_14.stroke(v1459, 2.5, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-        local v1462 = v_u_2:FindFirstChild("FrozenAssets")
-        if v1462 then
-            v1462 = v1462:FindFirstChild("Drill")
-        end
-        local v1463 = {
-            ["Name"] = "Chip",
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 33,
-            ["Size"] = UDim2.fromOffset(44, 44),
-            ["Position"] = UDim2.fromOffset(8, 7),
-            ["BackgroundColor3"] = v1462 and v_u_33 or v_u_1457.Color
+        table.insert(v325, v328)
+        local v329 = {
+            "JACKPOT CAST",
+            {
+                ["Cast"] = "Jackpot"
+            },
+            v_u_14.Gold
         }
-        local v1464 = Instance.new("Frame")
-        v1464.BorderSizePixel = 0
-        for v1465, v1466 in pairs(v1463) do
-            v1464[v1465] = v1466
+        table.insert(v325, v329)
+        for v330, v_u_331 in ipairs(v325) do
+            local v332 = v_u_14.button(v324, v_u_331[1], v_u_331[3], {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Item" .. v330
+            })
+            v332.LayoutOrder = v330
+            v_u_16.onClick(v332, function()
+                -- upvalues: (copy) v_u_300, (copy) v_u_331
+                v_u_300("Item", v_u_331[2])
+            end)
         end
-        v1464.Parent = v1459
-        v_u_14.stroke(v1464, 2.5, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-        if v1462 then
-            local v1467 = v1462:Clone()
-            for _, v1468 in ipairs(v1467:GetDescendants()) do
-                if not v1468:IsA("BasePart") then
-                    continue
-                end
-                if v1468.Name == "Frame" or v1468.Name == "Sled" then
-                    v1468:Destroy()
-                elseif v1468.Name == "Body" then
-                    v1468.Color = v_u_1457.Color
-                else
-                    if v1468.Name ~= "Tip" then
+        local v333 = v281("BAITS", 3)
+        local v334 = v_u_264(v333, 4, 40, 1)
+        local v_u_335 = 5
+        local v_u_336 = {}
+        for _, v_u_337 in ipairs({
+            1,
+            5,
+            25,
+            100
+        }) do
+            local v338 = v_u_14.button(v334, "x" .. v_u_337, v_u_337 == v_u_335 and v_u_14.Blue or v_u_14.Gray, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["Square"] = true,
+                ["Name"] = "Amount" .. v_u_337
+            })
+            v338.LayoutOrder = v_u_337
+            v_u_336[v_u_337] = v338
+            v_u_16.onClick(v338, function()
+                -- upvalues: (ref) v_u_335, (copy) v_u_337, (copy) v_u_336, (ref) v_u_14
+                v_u_335 = v_u_337
+                for v339, v340 in pairs(v_u_336) do
+                    local v341 = v339 == v_u_335 and v_u_14.Blue or v_u_14.Gray
+                    local v342 = v340:FindFirstChildOfClass("UIGradient")
+                    if not v342 then
                         continue
                     end
-                    v1468.Color = v_u_1457.Tip
+                    v342.Color = ColorSequence.new(v341[1], v341[2])
                 end
-            end
-            v_u_16.viewport(v1464, v1467, {
-                ["Size"] = nil,
-                ["Zoom"] = 0.78,
-                ["Dir"] = Vector3.new(-1, 0.25, -0.5),
-                ["ZIndex"] = 34,
-                ["Size"] = UDim2.fromScale(1, 1)
-            })
-        else
-            local v1469 = {
-                ["Name"] = "Tip",
-                ["AnchorPoint"] = nil,
-                ["Position"] = nil,
-                ["Size"] = nil,
-                ["BackgroundColor3"] = nil,
-                ["ZIndex"] = 34,
-                ["AnchorPoint"] = Vector2.new(0.5, 1),
-                ["Position"] = UDim2.fromScale(0.5, 1),
-                ["Size"] = UDim2.fromScale(0.36, 0.5),
-                ["BackgroundColor3"] = v_u_1457.Tip
-            }
-            local v1470 = Instance.new("Frame")
-            v1470.BorderSizePixel = 0
-            for v1471, v1472 in pairs(v1469) do
-                v1470[v1471] = v1472
-            end
-            v1470.Parent = v1464
+            end)
         end
-        v_u_14.text(v1459, string.upper(v_u_1457.Name), {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 2.5,
-            ["ZIndex"] = 33,
-            ["XAlign"] = nil,
-            ["Size"] = UDim2.fromOffset(230, 28),
-            ["Position"] = UDim2.fromOffset(62, 4),
-            ["XAlign"] = Enum.TextXAlignment.Left
-        })
-        local v1473 = v_u_24.Depths[v_u_1456]
-        v_u_14.text(v1459, "NETS: " .. (v1473 and (string.upper(v1473.Name) or "") or ""), {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 2,
-            ["ZIndex"] = 33,
-            ["XAlign"] = nil,
-            ["Font"] = nil,
-            ["Color"] = nil,
-            ["Size"] = UDim2.fromOffset(230, 20),
-            ["Position"] = UDim2.fromOffset(62, 32),
-            ["XAlign"] = Enum.TextXAlignment.Left,
-            ["Font"] = v_u_14.FontBold,
-            ["Color"] = v1473 and v1473.Color or v_u_34
-        })
-        local v1474, v1475 = v_u_14.button(v1459, "", v_u_14.Gray, {
-            ["Name"] = "Buy",
-            ["Square"] = true,
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["ZIndex"] = 33,
-            ["Size"] = UDim2.fromOffset(180, 44),
-            ["Position"] = UDim2.new(1, -188, 0, 7)
-        })
-        if v_u_1456 > 1 then
-            local v1476 = {
-                ["Name"] = "Coin",
-                ["Size"] = nil,
-                ["Position"] = nil,
-                ["BackgroundTransparency"] = 1,
-                ["ZIndex"] = 35,
-                ["Size"] = UDim2.fromOffset(24, 24),
-                ["Position"] = UDim2.fromOffset(10, 10)
-            }
-            local v1477 = Instance.new("Frame")
-            v1477.BorderSizePixel = 0
-            for v1478, v1479 in pairs(v1476) do
-                v1477[v1478] = v1479
-            end
-            v1477.Parent = v1474
-            v_u_123(v1477, 1, v_u_34, 35)
-            v1475.Position = UDim2.fromScale(0.22, 0.14)
-            v1475.Size = UDim2.fromScale(0.72, 0.72)
-        end
-        v1474.MouseButton1Click:Connect(function()
-            -- upvalues: (copy) v_u_1456, (ref) v_u_36, (ref) v_u_15, (ref) v_u_24, (copy) v_u_1457, (ref) v_u_13, (ref) v_u_11, (ref) v_u_1424, (ref) v_u_422, (ref) v_u_234, (ref) v_u_25, (ref) v_u_34, (ref) v_u_1425
-            if v_u_1456 <= (v_u_36.Drill or 1) then
-                return
-            elseif v_u_1456 > (v_u_36.Drill or 1) + 1 then
-                v_u_15.toast("Buy the " .. v_u_24.Drills[v_u_1456 - 1].Name .. " first!", "info", 2.6, "frozendrill")
-                return
-            elseif (v_u_36.Coins or 0) < v_u_1457.Price then
-                v_u_15.toast("Not enough Frost Coins! Sell more fish.", "error", 2.6, "frozendrill")
-                return
-            else
-                local v_u_1480 = v_u_13.invoke("Frozen", "Drill")
-                if type(v_u_1480) == "table" and v_u_1480.Ok then
-                    v_u_11.Play("Upgrade")
-                    if v_u_1424 then
-                        v_u_1424.Visible = false
-                    end
-                    task.spawn(function()
-                        -- upvalues: (ref) v_u_422, (copy) v_u_1480, (ref) v_u_1456, (ref) v_u_234, (ref) v_u_1457, (ref) v_u_24, (ref) v_u_25, (ref) v_u_34, (ref) v_u_1425, (ref) v_u_36
-                        v_u_422(v_u_1480.Drill or v_u_1456)
-                        v_u_234(string.upper(v_u_1457.Name) .. "!", "You net down to " .. string.upper(v_u_24.Depths[v_u_1480.Drill or v_u_1456].Name) .. " now", { v_u_25, v_u_1457.Color:Lerp(v_u_25, 0.2) }, v_u_34, 3.2)
-                        if v_u_1425 and not (v_u_36.Seen and v_u_36.Seen.Deeper) then
-                            task.wait(3.3)
-                            v_u_1425()
-                        end
-                    end)
-                elseif type(v_u_1480) == "table" then
-                    v_u_15.toast(v_u_1480.Why or "Can\'t buy that now!", "error", 2.6, "frozendrill")
-                end
-            end
-        end)
-    end
-    v_u_1424 = v1443
-    v_u_1440()
-end
-local v_u_1482 = nil
-local v_u_1483 = {
-    ["Worm"] = "WormJar",
-    ["Luck"] = "LuckPotion",
-    ["Jackpot"] = "JackpotBox",
-    ["Kaiju"] = "KaijuPotion"
-}
-local v_u_1484 = {
-    ["Luck"] = "rbxassetid://139652693474364",
-    ["Kaiju"] = "rbxassetid://89126173586258"
-}
-local function v_u_1485() -- name: closeShop
-    -- upvalues: (ref) v_u_1482
-    if v_u_1482 then
-        v_u_1482.Visible = false
-    end
-end
-local function v_u_1493() -- name: paintShop
-    -- upvalues: (ref) v_u_1482, (copy) v_u_24, (copy) v_u_9, (ref) v_u_36, (copy) v_u_10, (copy) v_u_14
-    if v_u_1482 then
-        for _, v1486 in ipairs(v_u_24.Shop or {}) do
-            local v1487 = v_u_1482.List:FindFirstChild(v1486.Id)
-            if not v1487 then
+        local v343 = v_u_264(v333, 3, 46, 2)
+        local v344 = 0
+        for _, v_u_345 in ipairs(v_u_10.Baits) do
+            if v_u_345.Infinite then
                 continue
             end
-            local v1488 = v_u_9.FrozenShopPrice(v1486, v_u_36.Drill or 1)
-            local v1489 = v1487.Buy
-            local v1490 = v1489:FindFirstChild("Label")
-            if v1490 then
-                v1490.Text = v1488 >= 1000000 and v_u_10.short(v1488) or v_u_10.commas(v1488)
-            end
-            local v1491 = v1489:FindFirstChildOfClass("UIGradient")
-            local v1492 = v1488 <= (v_u_36.Coins or 0) and v_u_14.Blue or v_u_14.Gray
-            if not v1491 then
-                continue
-            end
-            v1491.Color = ColorSequence.new(v1492[1], v1492[2])
-        end
-    end
-end
-local function v_u_1543() -- name: buildShop
-    -- upvalues: (copy) v_u_24, (copy) v_u_42, (copy) v_u_32, (copy) v_u_14, (copy) v_u_33, (copy) v_u_123, (copy) v_u_34, (copy) v_u_30, (copy) v_u_11, (ref) v_u_1482, (copy) v_u_21, (ref) v_u_38, (copy) v_u_1484, (copy) v_u_2, (copy) v_u_1483, (copy) v_u_16, (copy) v_u_9, (ref) v_u_36, (copy) v_u_15, (copy) v_u_13, (copy) v_u_1493
-    local v1494 = v_u_24.Shop or {}
-    local v1495 = v_u_42.gui
-    local v1496 = {
-        ["Name"] = "IceShop",
-        ["AnchorPoint"] = nil,
-        ["Position"] = nil,
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["Visible"] = false,
-        ["ZIndex"] = 30,
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.5, 0.52),
-        ["Size"] = UDim2.fromOffset(640, #v1494 * 78 + 112),
-        ["BackgroundColor3"] = v_u_32
-    }
-    local v1497 = Instance.new("Frame")
-    v1497.BorderSizePixel = 0
-    for v1498, v1499 in pairs(v1496) do
-        v1497[v1498] = v1499
-    end
-    v1497.Parent = v1495
-    v_u_14.stroke(v1497, 4, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v1500 = {
-        ["Name"] = "Head",
-        ["Size"] = nil,
-        ["BackgroundColor3"] = nil,
-        ["ZIndex"] = 31,
-        ["Size"] = UDim2.new(1, 0, 0, 58),
-        ["BackgroundColor3"] = v_u_33
-    }
-    local v1501 = Instance.new("Frame")
-    v1501.BorderSizePixel = 0
-    for v1502, v1503 in pairs(v1500) do
-        v1501[v1502] = v1503
-    end
-    v1501.Parent = v1497
-    v_u_14.stroke(v1501, 3, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-    local v1504 = {
-        ["Name"] = "Coin",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["ZIndex"] = 32,
-        ["Size"] = UDim2.fromOffset(36, 36),
-        ["Position"] = UDim2.fromOffset(14, 11)
-    }
-    local v1505 = Instance.new("Frame")
-    v1505.BorderSizePixel = 0
-    for v1506, v1507 in pairs(v1504) do
-        v1505[v1506] = v1507
-    end
-    v1505.Parent = v1501
-    v_u_123(v1505, 1, v_u_34, 32)
-    local v1508 = v_u_14.text(v1501, "ICE SHOP", {
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 3.5,
-        ["ZIndex"] = 32,
-        ["Size"] = UDim2.new(1, -150, 0, 44),
-        ["Position"] = UDim2.fromOffset(75, 7)
-    })
-    v_u_14.gradient(v1508, v_u_30, 90)
-    local v1509 = v_u_14.button(v1501, "X", v_u_14.Red, {
-        ["Name"] = "Close",
-        ["Square"] = true,
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["ZIndex"] = 33,
-        ["Size"] = UDim2.fromOffset(46, 46),
-        ["Position"] = UDim2.new(1, -54, 0, 6)
-    })
-    v1509.MouseButton1Click:Connect(function()
-        -- upvalues: (ref) v_u_11, (ref) v_u_1482
-        v_u_11.Play("Close")
-        if v_u_1482 then
-            v_u_1482.Visible = false
-        end
-    end)
-    v_u_21.glyph(v1509, Enum.KeyCode.ButtonB, {
-        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-        ["Position"] = UDim2.fromScale(0.08, 0.92),
-        ["Size"] = UDim2.fromScale(0.55, 0.55)
-    })
-    v_u_14.text(v1497, "Spend your Frost Coins! Prices go up as your drill nets deeper.", {
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["Stroke"] = 2,
-        ["ZIndex"] = 31,
-        ["Font"] = nil,
-        ["Color"] = nil,
-        ["Size"] = UDim2.new(1, -40, 0, 24),
-        ["Position"] = UDim2.fromOffset(20, 66),
-        ["Font"] = v_u_14.FontBold,
-        ["Color"] = Color3.fromRGB(200, 230, 255)
-    })
-    local v1510 = {
-        ["Name"] = "List",
-        ["Size"] = nil,
-        ["Position"] = nil,
-        ["BackgroundTransparency"] = 1,
-        ["ZIndex"] = 31,
-        ["Size"] = UDim2.new(1, -24, 1, -112),
-        ["Position"] = UDim2.fromOffset(12, 100)
-    }
-    local v1511 = Instance.new("Frame")
-    v1511.BorderSizePixel = 0
-    for v1512, v1513 in pairs(v1510) do
-        v1511[v1512] = v1513
-    end
-    v1511.Parent = v1497
-    local v1514 = v_u_38 and v_u_38:FindFirstChild("DrillShop")
-    if v1514 then
-        v1514 = v_u_38.DrillShop:FindFirstChild("Goods")
-    end
-    for v1515, v_u_1516 in ipairs(v1494) do
-        local v1517 = {
-            ["Name"] = nil,
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 32,
-            ["Name"] = v_u_1516.Id,
-            ["Size"] = UDim2.new(1, 0, 0, 70),
-            ["Position"] = UDim2.fromOffset(0, (v1515 - 1) * 78),
-            ["BackgroundColor3"] = v_u_32
-        }
-        local v1518 = Instance.new("Frame")
-        v1518.BorderSizePixel = 0
-        for v1519, v1520 in pairs(v1517) do
-            v1518[v1519] = v1520
-        end
-        v1518.Parent = v1511
-        v_u_14.stroke(v1518, 2.5, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-        local v1521 = {
-            ["Name"] = "Pic",
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 33,
-            ["Size"] = UDim2.fromOffset(58, 58),
-            ["Position"] = UDim2.fromOffset(6, 6),
-            ["BackgroundColor3"] = v_u_33
-        }
-        local v1522 = Instance.new("Frame")
-        v1522.BorderSizePixel = 0
-        for v1523, v1524 in pairs(v1521) do
-            v1522[v1523] = v1524
-        end
-        v1522.Parent = v1518
-        v_u_14.stroke(v1522, 2, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-        local v1525 = v_u_1484[v_u_1516.Id]
-        local v1526 = v_u_2:FindFirstChild("Baits")
-        local v1527 = v_u_1516.Bait
-        if v1527 then
-            if v1526 then
-                v1526 = v1526:FindFirstChild(v_u_1516.Bait)
-            end
-        else
-            v1526 = v1527
-        end
-        local v1528
-        if v1514 then
-            v1528 = v1514:FindFirstChild(v_u_1483[v_u_1516.Id] or "")
-        else
-            v1528 = v1514
-        end
-        local v1529 = v_u_1516.Egg
-        if v1529 then
-            v1529 = v_u_2:FindFirstChild("NestEggs")
-        end
-        if v1529 then
-            v1529 = v1529:FindFirstChild(v_u_1516.Egg)
-        end
-        if v1529 then
-            v_u_16.viewport(v1522, v1529:Clone(), {
-                ["Size"] = nil,
-                ["Zoom"] = 0.78,
-                ["Dir"] = Vector3.new(-0.5, 0.3, -1),
-                ["ZIndex"] = 34,
-                ["Size"] = UDim2.fromScale(1, 1)
+            v344 = v344 + 1
+            local v346 = v_u_14.button(v343, string.upper(v_u_345.Name), v_u_345.RobuxOnly and v_u_14.Purple or v_u_14.Green, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Bait" .. v_u_345.Id
             })
-        elseif v1525 then
-            local v1530 = Instance.new("ImageLabel")
-            v1530.Name = "Art"
-            v1530.BackgroundTransparency = 1
-            v1530.Image = v1525
-            v1530.ScaleType = Enum.ScaleType.Fit
-            v1530.AnchorPoint = Vector2.new(0.5, 0.5)
-            v1530.Position = UDim2.fromScale(0.5, 0.5)
-            v1530.Size = UDim2.fromScale(0.92, 0.92)
-            v1530.ZIndex = 34
-            v1530.Parent = v1522
-        elseif v1526 then
-            v_u_16.viewport(v1522, v1526:Clone(), {
-                ["Size"] = nil,
-                ["Zoom"] = 0.74,
-                ["Dir"] = Vector3.new(-1, 0.3, -0.35),
-                ["ZIndex"] = 34,
-                ["Size"] = UDim2.fromScale(1, 1)
+            v346.LayoutOrder = v344
+            v_u_16.onClick(v346, function()
+                -- upvalues: (copy) v_u_300, (copy) v_u_345, (ref) v_u_335
+                v_u_300("Item", {
+                    ["Bait"] = v_u_345.Id,
+                    ["N"] = v_u_335
+                })
+            end)
+        end
+        local v347 = v_u_264(v281("RODS", 4), 4, 40, 1)
+        for v348, v_u_349 in ipairs(v_u_10.Rods) do
+            local v350 = v_u_14.button(v347, string.upper((v_u_349.Name:gsub(" Rod$", ""))), v_u_14.Blue, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Rod" .. v_u_349.Id
             })
-        elseif v1528 then
-            v_u_16.viewport(v1522, v1528:Clone(), {
-                ["Size"] = nil,
-                ["Zoom"] = 0.8,
-                ["Dir"] = Vector3.new(-1, 0.35, 0.25),
-                ["ZIndex"] = 34,
-                ["Size"] = UDim2.fromScale(1, 1)
+            v350.LayoutOrder = v348
+            v_u_16.onClick(v350, function()
+                -- upvalues: (copy) v_u_300, (copy) v_u_349
+                v_u_300("Item", {
+                    ["Rod"] = v_u_349.Id
+                })
+            end)
+        end
+        local v351 = v281("TITLES", 5)
+        local v352 = v_u_264(v351, 3, 46, 1)
+        local v_u_353 = {}
+        for v354, v_u_355 in ipairs(v_u_10.StaffTitles or {}) do
+            local v356, v357 = v_u_14.button(v352, v_u_355.Text, { v_u_355.Color:Lerp(Color3.new(1, 1, 1), 0.3), v_u_355.Color }, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Title" .. v_u_355.Id
             })
-        end
-        v_u_14.text(v1518, string.upper(v_u_1516.Name), {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 2.5,
-            ["ZIndex"] = 33,
-            ["XAlign"] = nil,
-            ["Size"] = UDim2.fromOffset(330, 28),
-            ["Position"] = UDim2.fromOffset(76, 6),
-            ["XAlign"] = Enum.TextXAlignment.Left
-        })
-        if v_u_1516.Limited then
-            local v1531 = {
-                ["Name"] = "Limited",
-                ["Size"] = nil,
-                ["Position"] = nil,
-                ["BackgroundColor3"] = nil,
-                ["ZIndex"] = 36,
-                ["Size"] = UDim2.fromOffset(62, 16),
-                ["Position"] = UDim2.fromOffset(4, 52),
-                ["BackgroundColor3"] = Color3.fromRGB(214, 36, 48)
-            }
-            local v1532 = Instance.new("Frame")
-            v1532.BorderSizePixel = 0
-            for v1533, v1534 in pairs(v1531) do
-                v1532[v1533] = v1534
-            end
-            v1532.Parent = v1518
-            v_u_14.stroke(v1532, 2, v_u_14.Edge, true).LineJoinMode = Enum.LineJoinMode.Miter
-            v_u_14.text(v1532, "LIMITED", {
-                ["Size"] = nil,
-                ["Stroke"] = 1.5,
-                ["ZIndex"] = 37,
-                ["Size"] = UDim2.fromScale(1, 1)
-            })
-        end
-        v_u_14.text(v1518, v_u_1516.Desc or "", {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 2,
-            ["ZIndex"] = 33,
-            ["XAlign"] = nil,
-            ["Font"] = nil,
-            ["Color"] = nil,
-            ["Size"] = UDim2.fromOffset(340, 22),
-            ["Position"] = UDim2.fromOffset(76, 38),
-            ["XAlign"] = Enum.TextXAlignment.Left,
-            ["Font"] = v_u_14.FontBold,
-            ["Color"] = Color3.fromRGB(200, 230, 255)
-        })
-        local v1535, v1536 = v_u_14.button(v1518, "", v_u_14.Gray, {
-            ["Name"] = "Buy",
-            ["Square"] = true,
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["ZIndex"] = 33,
-            ["Size"] = UDim2.fromOffset(178, 50),
-            ["Position"] = UDim2.new(1, -186, 0, 10)
-        })
-        local v1537 = {
-            ["Name"] = "Coin",
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["BackgroundTransparency"] = 1,
-            ["ZIndex"] = 35,
-            ["Size"] = UDim2.fromOffset(26, 26),
-            ["Position"] = UDim2.fromOffset(10, 12)
-        }
-        local v1538 = Instance.new("Frame")
-        v1538.BorderSizePixel = 0
-        for v1539, v1540 in pairs(v1537) do
-            v1538[v1539] = v1540
-        end
-        v1538.Parent = v1535
-        v_u_123(v1538, 1, v_u_34, 35)
-        v1536.Position = UDim2.fromScale(0.24, 0.14)
-        v1536.Size = UDim2.fromScale(0.7, 0.72)
-        local v_u_1541 = false
-        v1535.MouseButton1Click:Connect(function()
-            -- upvalues: (ref) v_u_1541, (ref) v_u_9, (copy) v_u_1516, (ref) v_u_36, (ref) v_u_11, (ref) v_u_15, (ref) v_u_13
-            if v_u_1541 then
-                return
-            elseif v_u_9.FrozenShopPrice(v_u_1516, v_u_36.Drill or 1) > (v_u_36.Coins or 0) then
-                v_u_11.Play("Error")
-                v_u_15.toast("Not enough Frost Coins! Sell more fish.", "error", 2.6, "frozenshop")
-                return
-            else
-                v_u_1541 = true
-                local v1542 = v_u_13.invoke("Frozen", "Buy", v_u_1516.Id)
-                v_u_1541 = false
-                if type(v1542) == "table" and v1542.Ok then
-                    v_u_11.Play("Purchase")
-                    v_u_15.toast(v1542.Said or "You bought a " .. v_u_1516.Name .. "!", "gold", 3.5, "frozenshop")
-                elseif type(v1542) == "table" then
-                    v_u_11.Play("Error")
-                    v_u_15.toast(v1542.Why or "Can\'t buy that now!", "error", 2.6, "frozenshop")
-                end
-            end
-        end)
-    end
-    v_u_1482 = v1497
-    v_u_1493()
-end
-local function v_u_1544() -- name: openShop
-    -- upvalues: (ref) v_u_37, (ref) v_u_1424, (copy) v_u_42, (ref) v_u_1482, (copy) v_u_1543, (copy) v_u_1493, (copy) v_u_158, (copy) v_u_11, (copy) v_u_21, (copy) v_u_1485
-    if v_u_37 then
-        if v_u_1424 then
-            v_u_1424.Visible = false
-        end
-        if v_u_42.fisher then
-            v_u_42.fisher.close()
-        end
-        if not v_u_1482 then
-            v_u_1543()
-        end
-        v_u_1493()
-        v_u_158(v_u_1482)
-        v_u_1482.Visible = true
-        v_u_11.Play("Open")
-        v_u_21.focus(v_u_1482, nil, v_u_1485)
-    end
-end
-local function v_u_1545() -- name: pressAuto
-    -- upvalues: (copy) v_u_42, (ref) v_u_37, (copy) v_u_11
-    if v_u_42.fisher and v_u_37 then
-        if v_u_42.fisher.isOpen() then
-            v_u_11.Play("Close")
-            v_u_42.fisher.close()
-        else
-            v_u_42.fisher.open()
-        end
-    else
-        return
-    end
-end
-v_u_460 = function(p1546)
-    -- upvalues: (ref) v_u_36, (copy) v_u_286, (copy) v_u_1440, (copy) v_u_1493, (copy) v_u_320, (ref) v_u_1426, (copy) v_u_42, (ref) v_u_425, (copy) v_u_448
-    local v1547 = v_u_36.Coins or 0
-    v_u_36 = p1546
-    v_u_286(v1547 < (v_u_36.Coins or 0))
-    v_u_1440()
-    v_u_1493()
-    v_u_320()
-    v_u_1426()
-    if v_u_42.fisher then
-        v_u_42.fisher.paint()
-    end
-    if not v_u_425 then
-        v_u_448(false)
-    end
-end
-local function v_u_1549() -- name: openDrills
-    -- upvalues: (ref) v_u_37, (ref) v_u_1424, (copy) v_u_1481, (ref) v_u_1482, (copy) v_u_42, (copy) v_u_1440, (copy) v_u_158, (copy) v_u_11, (copy) v_u_21, (ref) v_u_36, (copy) v_u_1427
-    if v_u_37 then
-        if not v_u_1424 then
-            v_u_1481()
-        end
-        if v_u_1482 then
-            v_u_1482.Visible = false
-        end
-        if v_u_42.fisher then
-            v_u_42.fisher.close()
-        end
-        v_u_1440()
-        v_u_158(v_u_1424)
-        v_u_1424.Visible = true
-        v_u_11.Play("Open")
-        v_u_21.focus(v_u_1424, function()
-            -- upvalues: (ref) v_u_1424, (ref) v_u_36
-            local v1548 = v_u_1424.List:FindFirstChild("Drill" .. (v_u_36.Drill or 1) + 1)
-            if v1548 then
-                v1548 = v1548:FindFirstChild("Buy")
-            end
-            return v1548
-        end, v_u_1427)
-    end
-end
-local function v_u_1570() -- name: placeRelics
-    -- upvalues: (ref) v_u_37, (copy) v_u_24, (ref) v_u_36, (copy) v_u_15, (ref) v_u_425, (copy) v_u_13, (ref) v_u_38, (copy) v_u_22, (copy) v_u_2, (copy) v_u_514, (copy) v_u_3, (copy) v_u_11, (copy) v_u_434, (copy) v_u_1172, (copy) v_u_448, (copy) v_u_234, (copy) v_u_31, (copy) v_u_25
-    if v_u_37 then
-        local v1550 = 0
-        for _, v1551 in ipairs(v_u_24.Relics) do
-            if not v_u_36.Relics[v1551.Id] or v_u_36.Placed[v1551.Id] then
-                continue
-            end
-            v1550 = v1550 + 1
-        end
-        if v1550 == 0 then
-            local v1552 = 0
-            for _ in pairs(v_u_36.Relics or {}) do
-                v1552 = v1552 + 1
-            end
-            v_u_15.toast(v_u_36.Open and "The Relic Chamber is open! Net at the Sanctuary\'s pool." or (v1552 == 0 and "Net fish to find relics: one waits at every depth!" or "You\'ve placed every relic you have. Find the rest by netting deeper!"), "info", 3.5, "frozenplace")
-            return
-        else
-            v_u_425 = true
-            local v_u_1553 = v_u_13.invoke("Frozen", "Place")
-            if type(v_u_1553) == "table" and v_u_1553.Ok then
-                local v1554 = v_u_38
-                if v1554 then
-                    v1554 = v_u_38:FindFirstChild("RelicGate")
-                end
-                if v1554 then
-                    v1554 = v1554:FindFirstChild("Slots")
-                end
-                local v_u_1555 = v_u_22.Character
-                local v1556
-                if v_u_1555 then
-                    v1556 = v_u_1555:FindFirstChildOfClass("Humanoid")
+            v356.LayoutOrder = v354
+            v_u_353[v_u_355.Id] = { v356, v357, v_u_355 }
+            v_u_16.onClick(v356, function()
+                -- upvalues: (ref) v_u_309, (copy) v_u_355, (ref) v_u_16, (copy) v_u_300
+                if v_u_309 and v_u_309.Title == v_u_355.Id then
+                    v_u_16.toast(v_u_309.DisplayName .. " has that title already.", "info", 3)
                 else
-                    v1556 = v_u_1555
+                    v_u_300("Title", v_u_355.Id)
                 end
-                if v_u_1555 then
-                    v_u_1555 = v_u_1555:FindFirstChild("HumanoidRootPart")
+            end)
+        end
+        local v358 = v_u_14.button(v352, "NO TITLE", v_u_14.Red, {
+            ["Name"] = "NoTitle",
+            ["ZIndex"] = 5,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v358.LayoutOrder = #(v_u_10.StaffTitles or {}) + 1
+        v_u_16.onClick(v358, function()
+            -- upvalues: (ref) v_u_309, (ref) v_u_16, (copy) v_u_300
+            if v_u_309 and v_u_309.Title == nil then
+                v_u_16.toast(v_u_309.DisplayName .. " has no title.", "info", 3)
+            else
+                v_u_300("Title", "")
+            end
+        end)
+        local v359 = Instance.new("Frame")
+        v359.BackgroundTransparency = 1
+        v359.Size = UDim2.new(1, 0, 0, 22)
+        v359.LayoutOrder = 2
+        v359.ZIndex = 4
+        v359.Parent = v351
+        v_u_14.text(v359, "Shown over their head and before their name in the chat. Only a title: it doesn\'t make them an admin.", {
+            ["XAlign"] = nil,
+            ["Stroke"] = 1.5,
+            ["Font"] = nil,
+            ["Color"] = nil,
+            ["ZIndex"] = 5,
+            ["XAlign"] = Enum.TextXAlignment.Left,
+            ["Font"] = v_u_14.FontBold,
+            ["Color"] = Color3.fromRGB(196, 206, 228)
+        })
+        local v360 = v281("PETS", 6)
+        local v_u_361 = false
+        local v362 = v_u_264(v360, 3, 40, 1)
+        local v_u_363, v_u_364 = v_u_14.button(v362, "SHINY: OFF", v_u_14.Gray, {
+            ["Name"] = "PetShiny",
+            ["ZIndex"] = 5,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v_u_363.LayoutOrder = 1
+        v_u_16.onClick(v_u_363, function()
+            -- upvalues: (ref) v_u_361, (copy) v_u_364, (copy) v_u_363, (ref) v_u_14
+            v_u_361 = not v_u_361
+            v_u_364.Text = v_u_361 and "SHINY: ON" or "SHINY: OFF"
+            local v365 = v_u_363
+            local v366 = v_u_361 and v_u_14.Gold or v_u_14.Gray
+            local v367 = v365:FindFirstChildOfClass("UIGradient")
+            if v367 then
+                v367.Color = ColorSequence.new(v366[1], v366[2])
+            end
+        end)
+        local v368 = v_u_264(v360, 3, 46, 2)
+        local v_u_369 = v_u_361
+        local v370 = {}
+        local v371 = {}
+        for _, v372 in ipairs(v_u_10.NestOn and v_u_10.NestEggs or {}) do
+            for _, v373 in ipairs(v372.Rides or {}) do
+                if v370[v373.Id] then
+                    continue
                 end
-                if not v1556 or (not v_u_1555 or v1556.Health <= 0) then
-                    v_u_1555 = nil
-                end
-                for v1557, v1558 in ipairs(v_u_1553.Placed or {}) do
-                    local v_u_1559 = nil
-                    for _, v1560 in ipairs(v1554 and (v1554:GetChildren() or {}) or {}) do
-                        if v1560:GetAttribute("Relic") ~= v1558 then
+                v370[v373.Id] = true
+                local v374 = v373.Id
+                table.insert(v371, v374)
+            end
+        end
+        local v375 = {}
+        for v376 in pairs(v_u_10.NestOn and v_u_10.NestRideById or {}) do
+            if v370[v376] then
+                continue
+            end
+            table.insert(v375, v376)
+        end
+        table.sort(v375)
+        for _, v377 in ipairs(v375) do
+            table.insert(v371, v377)
+        end
+        for v378, v_u_379 in ipairs(v371) do
+            local v380 = v_u_10.NestRideById[v_u_379]
+            local v381 = v_u_14.button(v368, string.upper(v380 and v380.Name or v_u_10.BeastName(v_u_379)), v_u_14.Purple, {
+                ["Name"] = nil,
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Name"] = "Pet" .. v_u_379
+            })
+            v381.LayoutOrder = v378
+            v_u_16.onClick(v381, function()
+                -- upvalues: (copy) v_u_300, (copy) v_u_379, (ref) v_u_369
+                v_u_300("Pet", v_u_379 .. (v_u_369 and "*" or ""))
+            end)
+        end
+        if v_u_10.BeastById.ClanLeviathan then
+            local v382 = v_u_264(v360, 3, 46, 3)
+            local v383 = v_u_14.button(v382, "SHINY CLAN LEVIATHAN", v_u_14.Gold, {
+                ["Name"] = "ShinyClanLeviathan",
+                ["ZIndex"] = 5,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true
+            })
+            v383.LayoutOrder = 1
+            v_u_16.onClick(v383, function()
+                -- upvalues: (copy) v_u_300
+                v_u_300("Beast", "ClanLeviathan*")
+            end)
+        end
+        local v_u_384 = v281("SHOP", 7)
+        local v_u_385 = {
+            ["EGGS"] = v_u_14.Purple,
+            ["BAITS"] = v_u_14.Green,
+            ["BOOSTS"] = v_u_14.Gold,
+            ["PACKS"] = v_u_14.Blue,
+            ["TRAILS"] = v_u_14.Purple,
+            ["GOLD"] = v_u_14.Gold
+        }
+        local v_u_386 = false
+        local v_u_387 = false
+        local function v_u_401() -- name: load
+            -- upvalues: (ref) v_u_387, (ref) v_u_386, (ref) v_u_13, (ref) v_u_16, (copy) v_u_384, (ref) v_u_14, (copy) v_u_264, (copy) v_u_385, (copy) v_u_300
+            if v_u_387 or v_u_386 then
+                return
+            else
+                v_u_386 = true
+                local v388, v389 = v_u_13.invoke("Admin", "ShopList")
+                v_u_386 = false
+                if v388 == true and type(v389) == "table" then
+                    v_u_387 = true
+                    local v390 = nil
+                    local v391 = nil
+                    local v392 = 0
+                    for _, v_u_393 in ipairs(v389) do
+                        if type(v_u_393) ~= "table" then
                             continue
                         end
-                        v_u_1559 = v1560
-                    end
-                    local v_u_1561 = v_u_2.FrozenAssets.Relics:FindFirstChild(v1558)
-                    if not (v_u_1559 and (v_u_1561 and v_u_1555)) then
-                        break
-                    end
-                    task.delay((v1557 - 1) * 0.35, function()
-                        -- upvalues: (copy) v_u_1561, (ref) v_u_514, (copy) v_u_1555, (ref) v_u_1559, (ref) v_u_3, (ref) v_u_11, (ref) v_u_434
-                        local v1562 = v_u_1561:Clone()
-                        v_u_514(v1562)
-                        local v1563 = v_u_1555.Position + Vector3.new(0, 2, 0)
-                        local v1564 = v_u_1559.Position
-                        local v1565 = (v1563 + v1564) / 2 + Vector3.new(0, 8, 0)
-                        v1562.Parent = workspace
-                        local v1566 = os.clock()
-                        while true do
-                            local v1567 = (os.clock() - v1566) / 0.9
-                            local v1568 = math.min(1, v1567)
-                            local v1569 = v1563:Lerp(v1565, v1568):Lerp(v1565:Lerp(v1564, v1568), v1568)
-                            v1562:PivotTo(CFrame.new(v1569) * CFrame.Angles(0, (1 - v1568) * 6, 0))
-                            if v1568 >= 1 then
-                                break
-                            end
-                            v_u_3.RenderStepped:Wait()
+                        local v394 = v_u_393.Id
+                        if type(v394) ~= "number" then
+                            continue
                         end
-                        v1562:Destroy()
-                        v_u_11.Play("Place")
-                        v_u_434()
-                    end)
-                end
-                task.delay(#(v_u_1553.Placed or {}) * 0.35 + 0.9, function()
-                    -- upvalues: (ref) v_u_425, (copy) v_u_1553, (ref) v_u_1172, (ref) v_u_448, (ref) v_u_234, (ref) v_u_24, (ref) v_u_31, (ref) v_u_25
-                    v_u_425 = false
-                    if v_u_1553.Opened then
-                        v_u_1172()
-                    else
-                        v_u_448(true)
-                        v_u_234("RELICS PLACED: " .. (v_u_1553.Total or 0) .. " OF " .. #v_u_24.Relics, "Find the rest deeper down!", v_u_31, v_u_25, 3)
+                        if v_u_393.Group ~= v390 or not v391 then
+                            v390 = v_u_393.Group
+                            local v395 = v392 + 1
+                            local v396 = Instance.new("Frame")
+                            v396.Name = "Kind" .. tostring(v390)
+                            v396.BackgroundTransparency = 1
+                            v396.Size = UDim2.new(1, 0, 0, 24)
+                            v396.LayoutOrder = v395
+                            v396.ZIndex = 4
+                            v396.Parent = v_u_384
+                            local v397 = v_u_14.text(v396, tostring(v390), {
+                                ["XAlign"] = nil,
+                                ["Stroke"] = 2,
+                                ["ZIndex"] = 5,
+                                ["XAlign"] = Enum.TextXAlignment.Left
+                            })
+                            v_u_14.gradient(v397, v_u_14.Gold, 90)
+                            v392 = v395 + 1
+                            v391 = v_u_264(v_u_384, 3, 46, v392)
+                        end
+                        local v398 = v_u_14.button
+                        local v399 = v_u_393.Name
+                        local v400 = v398(v391, tostring(v399), v_u_385[v390] or v_u_14.Green, {
+                            ["Name"] = nil,
+                            ["ZIndex"] = 5,
+                            ["TextStroke"] = 2.5,
+                            ["Square"] = true,
+                            ["Name"] = "Shop" .. v_u_393.Id
+                        })
+                        v400.LayoutOrder = #v391:GetChildren()
+                        v_u_16.onClick(v400, function()
+                            -- upvalues: (ref) v_u_300, (copy) v_u_393
+                            v_u_300("Product", v_u_393.Id)
+                        end)
                     end
-                end)
-            else
-                v_u_425 = false
-                if type(v_u_1553) == "table" then
-                    v_u_15.toast(v_u_1553.Why or "Can\'t place them now!", "error", 3, "frozenplace")
-                end
-            end
-        end
-    else
-        return
-    end
-end
-local function v_u_1582() -- name: faceIn
-    -- upvalues: (copy) v_u_22
-    local v1571 = os.clock()
-    local v1572 = workspace:FindFirstChild("FrozenCavern")
-    if v1572 then
-        v1572 = v1572:FindFirstChild("Marks")
-    end
-    if v1572 then
-        v1572 = v1572:FindFirstChild("Arrive")
-    end
-    local v1573 = v_u_22.Character
-    local v1574
-    if v1573 then
-        v1574 = v1573:FindFirstChildOfClass("Humanoid")
-    else
-        v1574 = v1573
-    end
-    if v1573 then
-        v1573 = v1573:FindFirstChild("HumanoidRootPart")
-    end
-    if not v1574 or (not v1573 or v1574.Health <= 0) then
-        v1573 = nil
-    end
-    if v1572 and v1573 then
-        local v1575 = v1573.Position - v1572.Position
-        local v1576 = v1575.X
-        local v1577 = v1575.Z
-        if Vector3.new(v1576, 0, v1577).Magnitude < 20 then
-            local v1578 = v1572.CFrame.LookVector
-            local v1579 = v1578.X
-            local v1580 = v1578.Z
-            local v1581 = Vector3.new(v1579, 0, v1580).Unit
-            workspace.CurrentCamera.CFrame = CFrame.lookAt(v1573.Position - v1581 * 14 + Vector3.new(0, 6, 0), v1573.Position + v1581 * 20 + Vector3.new(0, 2, 0))
-            return
-        end
-    end
-    task.wait(0.05)
-    if os.clock() - v1571 <= 2.5 then
-        continue
-    end
-end
-local function v_u_1587() -- name: goThere
-    -- upvalues: (ref) v_u_37, (copy) v_u_18, (copy) v_u_35, (copy) v_u_15, (copy) v_u_11, (copy) v_u_13, (copy) v_u_1582
-    if v_u_37 or not (v_u_18.say and v_u_18.trip) then
-        return
-    else
-        local v1583 = {
-            ["who"] = "CANOE GUIDE",
-            ["color"] = nil,
-            ["choices"] = true,
-            ["color"] = v_u_35
-        }
-        if v_u_18.say({ "Brr! Out on the ice there\'s an igloo full of fish. Net them through your own ice hole and sell them for Frost Coins!", "Want me to paddle you out to the Frozen Depths?" }, v1583) == "YES" then
-            v_u_15.closeAll(true)
-            v_u_11.Play("Swim")
-            v_u_18.trip(function()
-                -- upvalues: (ref) v_u_13, (ref) v_u_15, (ref) v_u_37, (ref) v_u_1582
-                local v1584, v1585 = v_u_13.invoke("Frozen", "Go")
-                if v1584 ~= true then
-                    task.defer(v_u_15.toast, v1585 or "Can\'t paddle out right now!", "error", 3)
-                    return false
-                end
-                if v1585 then
-                    task.delay(1.6, v_u_15.toast, v1585, "info", 4)
-                end
-                local v1586 = os.clock()
-                while not v_u_37 and os.clock() - v1586 < 3 do
-                    task.wait()
-                end
-                v_u_1582()
-                return true
-            end)
-        end
-    end
-end
-local function v_u_1590() -- name: goHome
-    -- upvalues: (ref) v_u_37, (copy) v_u_18, (copy) v_u_35, (copy) v_u_11, (copy) v_u_13
-    if v_u_37 and (v_u_18.say and v_u_18.trip) then
-        local v1588 = {
-            ["who"] = "CANOE GUIDE",
-            ["color"] = nil,
-            ["choices"] = true,
-            ["color"] = v_u_35
-        }
-        if v_u_18.say({ "Had enough of the cold? I\'ll paddle you back to your pen." }, v1588) == "YES" then
-            v_u_11.Play("Swim")
-            v_u_18.trip(function()
-                -- upvalues: (ref) v_u_13, (ref) v_u_37
-                if v_u_13.invoke("Frozen", "Back") ~= true then
-                    return false
-                end
-                local v1589 = os.clock()
-                while v_u_37 and os.clock() - v1589 < 2 do
-                    task.wait()
-                end
-                return true
-            end)
-        end
-    else
-        return
-    end
-end
-local v_u_1591 = {}
-local v_u_1592 = {}
-local function v_u_1606(p1593) -- name: stallCircle
-    -- upvalues: (copy) v_u_1591, (ref) v_u_38
-    local v1594 = v_u_1591[p1593]
-    if v1594 and v1594[3].Parent then
-        return v1594[1], v1594[2]
-    end
-    local v1595 = v_u_38
-    if v1595 then
-        v1595 = v_u_38:FindFirstChild(p1593)
-    end
-    if v1595 then
-        v1595 = v1595:FindFirstChild("Circle")
-    end
-    if not (v1595 and (v1595:IsA("Model") and v1595:FindFirstChildWhichIsA("BasePart", true))) then
-        return nil
-    end
-    local v1596, v1597 = v1595:GetBoundingBox()
-    local v1598 = v_u_1591
-    local v1599 = {}
-    local v1600 = v1596.Position
-    local v1601 = v1597.X
-    local v1602 = v1597.Z
-    __set_list(v1599, 1, {v1600, math.max(v1601, v1602) / 2, v1595})
-    v1598[p1593] = v1599
-    local v1603 = v1596.Position
-    local v1604 = v1597.X
-    local v1605 = v1597.Z
-    return v1603, math.max(v1604, v1605) / 2
-end
-local v_u_1607 = nil
-local v_u_1608 = {
-    ["deeperUntil"] = 0,
-    ["allSetUntil"] = 0,
-    ["baseNets"] = nil
-}
-local function v_u_1612(p_u_1609) -- name: seen
-    -- upvalues: (ref) v_u_36, (copy) v_u_13
-    local v1610 = v_u_36
-    local v1611 = v_u_36.Seen
-    v1610.Seen = type(v1611) == "table" and (v_u_36.Seen or {}) or {}
-    v_u_36.Seen[p_u_1609] = true
-    task.spawn(function()
-        -- upvalues: (ref) v_u_13, (copy) p_u_1609
-        for _ = 1, 4 do
-            if v_u_13.invoke("Frozen", "Seen", p_u_1609) ~= nil then
-                break
-            end
-            task.wait(0.35)
-        end
-    end)
-end
-v_u_1425 = function()
-    -- upvalues: (ref) v_u_37, (copy) v_u_1612, (copy) v_u_1608, (ref) v_u_36, (copy) v_u_11, (copy) v_u_234, (copy) v_u_30, (copy) v_u_34
-    if v_u_37 then
-        v_u_1612("Deeper")
-        v_u_1608.baseNets = v_u_36.Nets or 0
-        v_u_1608.deeperUntil = os.clock() + 4.5
-        v_u_11.Play("Sparkle")
-        v_u_11.Play("LevelUp", {
-            ["volume"] = 0.6
-        })
-        v_u_234("THE DEEPER YOU GO,", "THE BETTER THE REWARDS!", v_u_30, v_u_34, 4.2)
-    end
-end
-local function v_u_1694() -- name: tutStep
-    -- upvalues: (copy) v_u_1608, (ref) v_u_1607, (copy) v_u_22, (ref) v_u_39, (copy) v_u_15, (ref) v_u_695, (ref) v_u_36, (copy) v_u_50, (copy) v_u_474, (copy) v_u_21, (ref) v_u_38, (copy) v_u_1606, (copy) v_u_24, (ref) v_u_1424, (copy) v_u_10, (ref) v_u_41, (ref) v_u_40
-    local v1613 = os.clock()
-    if v1613 < v_u_1608.allSetUntil then
-        local v1614 = {
-            ["words"] = "YOU\'RE ALL SET! HAPPY NETTING!"
-        }
-        if not v_u_1607 then
-            local v1615 = require
-            local v1616 = script.Parent.Tutorial
-            local v1617, v1618 = pcall(v1615, v1616)
-            v_u_1607 = v1617 and v1618 and v1618 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(v1614)
-        end
-        return
-    end
-    if v1613 < v_u_1608.deeperUntil then
-        local v1619 = {
-            ["words"] = "THE DEEPER YOU GO, THE BETTER THE REWARDS!"
-        }
-        if not v_u_1607 then
-            local v1620 = require
-            local v1621 = script.Parent.Tutorial
-            local v1622, v1623 = pcall(v1620, v1621)
-            v_u_1607 = v1622 and v1623 and v1623 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(v1619)
-        end
-        return
-    end
-    local v1624 = v_u_22.Character
-    local v1625
-    if v1624 then
-        v1625 = v1624:FindFirstChildOfClass("Humanoid")
-    else
-        v1625 = v1624
-    end
-    if v1624 then
-        v1624 = v1624:FindFirstChild("HumanoidRootPart")
-    end
-    if not v1625 or (not v1624 or v1625.Health <= 0) then
-        v1624 = nil
-    end
-    if not v1624 or (v_u_39 or (v_u_15.cinematic or (v_u_695 > 0 or not v_u_36.Hole))) then
-        if not v_u_1607 then
-            local v1626 = require
-            local v1627 = script.Parent.Tutorial
-            local v1628, v1629 = pcall(v1626, v1627)
-            v_u_1607 = v1628 and v1629 and v1629 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(nil)
-        end
-        return
-    end
-    local v1630 = v_u_36.Nets or 0
-    local v1631 = v_u_36.Earned or 0
-    local v1632 = v_u_36.Drill or 1
-    if v1632 == 1 and (v1631 <= 0 and (v1630 == 0 or v_u_50() == 0)) then
-        if v_u_474() then
-            local v1633 = {
-                ["words"] = v_u_21.say({
-                    ["Mouse"] = "Press NET (or F) to catch some fish!",
-                    ["Touch"] = "Tap NET to catch some fish!",
-                    ["Gamepad"] = "Pull the right trigger to catch some fish!"
-                })
-            }
-            if not v_u_1607 then
-                local v1634 = require
-                local v1635 = script.Parent.Tutorial
-                local v1636, v1637 = pcall(v1634, v1635)
-                v_u_1607 = v1636 and v1637 and v1637 or false
-            end
-            if v_u_1607 and v_u_1607.guide then
-                v_u_1607.guide(v1633)
-                return
-            end
-        else
-            local v1638 = v_u_38
-            if v1638 then
-                v1638 = v_u_38:FindFirstChild("Holes")
-            end
-            local v1639 = v_u_36.Hole
-            if v1639 then
-                if v1638 then
-                    v1638 = v1638:FindFirstChild("Hole" .. v_u_36.Hole)
-                end
-            else
-                v1638 = v1639
-            end
-            if v1638 then
-                v1638 = v1638:FindFirstChild("Water", true)
-            end
-            local v1640 = {
-                ["words"] = "Walk up to YOUR HOLE!",
-                ["spot"] = nil,
-                ["height"] = 6,
-                ["stop"] = 5
-            }
-            if v1638 then
-                v1638 = v1638.Position
-            end
-            v1640.spot = v1638
-            if not v_u_1607 then
-                local v1641 = require
-                local v1642 = script.Parent.Tutorial
-                local v1643, v1644 = pcall(v1641, v1642)
-                v_u_1607 = v1643 and v1644 and v1644 or false
-            end
-            if v_u_1607 and v_u_1607.guide then
-                v_u_1607.guide(v1640)
-            end
-        end
-        return
-    end
-    if v1632 == 1 and v1631 <= 0 then
-        local v1645, v1646 = v_u_1606("SellShop")
-        local v1647 = {
-            ["words"] = "Sell your fish at SELL FISH!",
-            ["spot"] = nil,
-            ["height"] = 12,
-            ["stop"] = nil,
-            ["spot"] = v1645
-        }
-        if v1646 then
-            local v1648 = v1646 - 2.5
-            v1646 = math.max(1, v1648)
-        end
-        v1647.stop = v1646
-        if not v_u_1607 then
-            local v1649 = require
-            local v1650 = script.Parent.Tutorial
-            local v1651, v1652 = pcall(v1649, v1650)
-            v_u_1607 = v1651 and v1652 and v1652 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(v1647)
-        end
-        return
-    end
-    if v1632 ~= 1 then
-        if not (v_u_36.Seen and v_u_36.Seen.Shop) then
-            v_u_1608.baseNets = v_u_1608.baseNets or v1630
-            if v1630 - v_u_1608.baseNets >= 3 and (v1613 - v_u_41 > 8 and not v_u_40) then
-                local v1653, v1654 = v_u_1606("DrillShop")
-                local v1655 = {
-                    ["words"] = "Spend your Frost Coins at the ICE SHOP!",
-                    ["spot"] = nil,
-                    ["height"] = 12,
-                    ["stop"] = nil,
-                    ["spot"] = v1653
-                }
-                if v1654 then
-                    local v1656 = v1654 - 2.5
-                    v1654 = math.max(1, v1656)
-                end
-                v1655.stop = v1654
-                if not v_u_1607 then
-                    local v1657 = require
-                    local v1658 = script.Parent.Tutorial
-                    local v1659, v1660 = pcall(v1657, v1658)
-                    v_u_1607 = v1659 and v1660 and v1660 or false
-                end
-                if v_u_1607 and v_u_1607.guide then
-                    v_u_1607.guide(v1655)
-                end
-                return
-            end
-        end
-        if not v_u_1607 then
-            local v1661 = require
-            local v1662 = script.Parent.Tutorial
-            local v1663, v1664 = pcall(v1661, v1662)
-            v_u_1607 = v1663 and v1664 and v1664 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(nil)
-        end
-        return
-    end
-    local v1665 = v_u_24.Drills[2]
-    if v_u_1424 and v_u_1424.Visible then
-        local v1666 = {
-            ["words"] = "Buy the " .. string.upper(v1665.Name) .. "!"
-        }
-        if not v_u_1607 then
-            local v1667 = require
-            local v1668 = script.Parent.Tutorial
-            local v1669, v1670 = pcall(v1667, v1668)
-            v_u_1607 = v1669 and v1670 and v1670 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(v1666)
-        end
-        return
-    end
-    if (v_u_36.Coins or 0) < v1665.Price then
-        local v1671 = {}
-        local v1672 = string.upper(v1665.Name)
-        local v1673 = v_u_10.commas
-        local v1674 = v_u_36.Coins or 0
-        v1671.words = "Net and sell fish for the " .. v1672 .. ": " .. v1673((math.floor(v1674))) .. " / " .. v_u_10.commas(v1665.Price)
-        if not v_u_1607 then
-            local v1675 = require
-            local v1676 = script.Parent.Tutorial
-            local v1677, v1678 = pcall(v1675, v1676)
-            v_u_1607 = v1677 and v1678 and v1678 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(v1671)
-        end
-        return
-    end
-    local v1679 = v_u_38
-    if v1679 then
-        v1679 = v_u_38:FindFirstChild("Holes")
-    end
-    local v1680 = v_u_36.Hole
-    if v1680 then
-        if v1679 then
-            v1679 = v1679:FindFirstChild("Hole" .. v_u_36.Hole)
-        end
-    else
-        v1679 = v1680
-    end
-    if v1679 then
-        v1679 = v1679:FindFirstChild("Drill")
-    end
-    if v1679 then
-        v1679 = v1679:GetPivot().Position
-    end
-    local v1681, v1682, v1683, v1684, v1685
-    if v1679 then
-        local v1686 = v1624.Position - v1679
-        local v1687 = v1686.X
-        local v1688 = v1686.Z
-        if Vector3.new(v1687, 0, v1688).Magnitude <= 9 then
-            local v1689 = {
-                ["words"] = v_u_21.say({
-                    ["Mouse"] = "Press E at YOUR DRILL to upgrade it!",
-                    ["Touch"] = "Tap YOUR DRILL\'s button to upgrade it!",
-                    ["Gamepad"] = "Press the button at YOUR DRILL to upgrade it!"
-                })
-            }
-            if not v_u_1607 then
-                local v1690 = require
-                local v1691 = script.Parent.Tutorial
-                local v1692, v1693 = pcall(v1690, v1691)
-                v_u_1607 = v1692 and v1693 and v1693 or false
-            end
-            if v_u_1607 and v_u_1607.guide then
-                v_u_1607.guide(v1689)
-                return
-            end
-        else
-            v1681 = {
-                ["words"] = "Upgrade your drill at YOUR HOLE!",
-                ["spot"] = nil,
-                ["height"] = 9,
-                ["stop"] = 3,
-                ["spot"] = v1679
-            }
-            if not v_u_1607 then
-                v1682 = require
-                v1683 = script.Parent.Tutorial
-                v1684, v1685 = pcall(v1682, v1683)
-                v_u_1607 = v1684 and v1685 and v1685 or false
-            end
-            if v_u_1607 and v_u_1607.guide then
-                v_u_1607.guide(v1681)
-            end
-        end
-    else
-        v1681 = {
-            ["words"] = "Upgrade your drill at YOUR HOLE!",
-            ["spot"] = nil,
-            ["height"] = 9,
-            ["stop"] = 3,
-            ["spot"] = v1679
-        }
-        if not v_u_1607 then
-            v1682 = require
-            v1683 = script.Parent.Tutorial
-            v1684, v1685 = pcall(v1682, v1683)
-            v_u_1607 = v1684 and v1685 and v1685 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(v1681)
-        end
-        return
-    end
-end
-local function v_u_1704() -- name: watchStalls
-    -- upvalues: (copy) v_u_22, (copy) v_u_15, (ref) v_u_695, (copy) v_u_1606, (copy) v_u_1592, (copy) v_u_1423, (copy) v_u_1544, (ref) v_u_36, (copy) v_u_1612, (copy) v_u_1608, (copy) v_u_11, (ref) v_u_1482
-    local v1695 = v_u_22.Character
-    local v1696
-    if v1695 then
-        v1696 = v1695:FindFirstChildOfClass("Humanoid")
-    else
-        v1696 = v1695
-    end
-    if v1695 then
-        v1695 = v1695:FindFirstChild("HumanoidRootPart")
-    end
-    if not v1696 or (not v1695 or v1696.Health <= 0) then
-        v1695 = nil
-    end
-    if v1695 and (not v_u_15.cinematic and v_u_695 <= 0) then
-        for _, v1697 in ipairs({ "SellShop", "DrillShop" }) do
-            local v1698, v1699 = v_u_1606(v1697)
-            if not v1698 then
-                continue
-            end
-            local v1700 = v1695.Position - v1698
-            local v1701 = v1700.X
-            local v1702 = v1700.Z
-            local v1703 = Vector3.new(v1701, 0, v1702).Magnitude
-            if v_u_1592[v1697] or v1703 > v1699 then
-                if not v_u_1592[v1697] or v1699 + 2 >= v1703 then
-                    continue
-                end
-                v_u_1592[v1697] = nil
-                if v1697 ~= "DrillShop" or not v_u_1482 then
-                    continue
-                end
-                v_u_1482.Visible = false
-            else
-                v_u_1592[v1697] = true
-                if v1697 == "SellShop" then
-                    task.spawn(v_u_1423)
                 else
-                    v_u_1544()
-                    if (v_u_36.Drill or 1) < 2 or v_u_36.Seen and v_u_36.Seen.Shop then
+                    v_u_16.toast("Couldn\'t get the Shop\'s list. Tap SHOP again in a moment!", "error", 3)
+                end
+            end
+        end
+        v_u_16.onClick(v_u_274.SHOP, function()
+            -- upvalues: (copy) v_u_401
+            task.spawn(v_u_401)
+        end)
+        v_u_291 = function()
+            -- upvalues: (ref) v_u_309, (copy) v_u_266, (copy) v_u_267, (copy) v_u_268, (ref) v_u_10, (copy) v_u_269, (copy) v_u_271, (copy) v_u_270, (ref) v_u_14, (copy) v_u_315, (copy) v_u_353
+            if not v_u_309 then
+                return
+            end
+            local v402 = v_u_266
+            local v403 = v_u_309.UserId
+            v402.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(v403) .. "&w=150&h=150"
+            local v404 = v_u_267
+            local v405 = v_u_309.DisplayName
+            local v406 = tostring(v405):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+            local v407 = v_u_309.Name
+            v404.Text = v406 .. "  <font color=\"#B4BED2\">@" .. tostring(v407):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;") .. "</font>"
+            local v408, v409, v410, v411, v412, v413, v414, v415
+            if v_u_309.Here then
+                v_u_268.Text = "<font color=\"#7CFF3C\">IN THIS SERVER</font>: what you give is theirs right away"
+                v408 = v_u_309.Title and v_u_10.StaffTitleById
+                if v408 then
+                    v408 = v_u_10.StaffTitleById[v_u_309.Title]
+                end
+                v_u_269.Text = (v408 and string.format("TITLE: <font color=\"#%s\">%s</font>", v408.Color:ToHex(), v408.Text) or "TITLE: none") .. (v_u_309.Banned == true and "   <font color=\"#FF5050\">BANNED</font>" or "")
+                v_u_271.Text = v_u_309.Banned == true and "UNBAN" or "BAN"
+                v409 = v_u_270
+                v410 = v_u_309.Banned == true and v_u_14.Green or v_u_14.Red
+                v411 = v409:FindFirstChildOfClass("UIGradient")
+                if v411 then
+                    v411.Color = ColorSequence.new(v410[1], v410[2])
+                end
+                for v434, v435 in pairs(v_u_315) do
+                    v412 = v_u_309.Passes[v434] == true
+                    v435[2].Text = string.upper(v_u_10.Passes[v434].Title) .. (v412 and " (HAS IT)" or "")
+                    v413 = v435[1]
+                    v414 = v412 and v_u_14.Gray or v_u_14.Green
+                    v415 = v413:FindFirstChildOfClass("UIGradient")
+                    if not v415 then
                         continue
                     end
-                    v_u_1612("Shop")
-                    v_u_1608.allSetUntil = os.clock() + 3.2
-                    v_u_11.Play("Sparkle")
+                    v415.Color = ColorSequence.new(v414[1], v414[2])
                 end
-            end
-        end
-    end
-end
-local v_u_1705 = {
-    ["cells"] = {}
-}
-v_u_1426 = function()
-    -- upvalues: (copy) v_u_1705, (ref) v_u_36, (copy) v_u_16, (copy) v_u_9
-    if v_u_1705.gui then
-        local v1706 = 0
-        local v1707 = 0
-        for v1715, v1709 in pairs(v_u_1705.cells) do
-            v1706 = v1706 + 1
-            local v1710 = v_u_36.Got
-            if v1710 then
-                v1710 = v_u_36.Got[v1715]
-            end
-            if v1710 then
-                v1707 = v1707 + 1
-            end
-            if v1709.vp then
-                v_u_16.silhouette(v1709.vp, not v1710)
-            end
-            v1709.edge.Color = v1710 and v1709.color or Color3.fromRGB(40, 60, 96)
-            local v1711 = v1709.name
-            local v1712
-            if v1710 then
-                local v1713 = string.upper
-                local v1714 = v_u_9.BeastById[v1715]
-                local v1715
-                if v1714 then
-                    v1715 = v1714.FrozenOf or v1715
+                for v436, v437 in pairs(v_u_353) do
+                    v437[2].Text = v437[3].Text .. (v_u_309.Title == v436 and " (ON)" or "")
                 end
-                local v1716 = v_u_9.BeastName
-                local v1717, v1718 = pcall(v1716, v1715)
-                if v1717 and (type(v1718) == "string" and v1718 ~= "") then
-                    v1715 = v1718
-                else
-                    local v1719 = v_u_9.BeastById[v1715]
-                    local v1720 = v1719 and v1719.Name
-                    if v1720 then
-                        v1715 = v1720
-                    elseif v1714 then
-                        v1715 = v1714.Name or v1715
-                    end
-                end
-                v1712 = v1713(v1715) or "???"
             else
-                v1712 = "???"
-            end
-            v1711.Text = v1712
-        end
-        local v1721 = (v_u_36.Levi or 0) > 0
-        local v1722 = v1706 + 1
-        if v1721 then
-            v1707 = v1707 + 1
-        end
-        if v_u_1705.levi then
-            if v_u_1705.levi.vp then
-                v_u_16.silhouette(v_u_1705.levi.vp, not v1721)
-                v_u_1705.levi.vp.ImageTransparency = v1721 and 0 or 0.08
-            end
-            v_u_1705.levi.name.Text = v1721 and "THE BLIZZARD DRAGON" or "? ? ?"
-            v_u_1705.levi.sub.Text = v1721 and "Caught! It\'s in your pen." or "Something huge sleeps under the Sanctuary..."
-            v_u_1705.levi.edge.Color = v1721 and Color3.fromRGB(150, 230, 255) or Color3.fromRGB(70, 50, 120)
-        end
-        v_u_1705.count.Text = v1707 .. " / " .. v1722
-    end
-end
-local function v_u_1793() -- name: buildIndex
-    -- upvalues: (ref) v_u_38, (copy) v_u_1705, (copy) v_u_22, (copy) v_u_14, (copy) v_u_30, (copy) v_u_24, (copy) v_u_33, (copy) v_u_686, (copy) v_u_29, (ref) v_u_1426, (copy) v_u_17, (copy) v_u_16
-    local v1723 = v_u_38
-    if v1723 then
-        v1723 = v_u_38:FindFirstChild("IndexBoard")
-    end
-    if v1723 then
-        v1723 = v1723:FindFirstChild("Screen")
-    end
-    if v1723 and (not v_u_1705.gui or (not v_u_1705.gui.Parent or v_u_1705.gui.Adornee ~= v1723)) then
-        if v_u_1705.gui then
-            v_u_1705.gui:Destroy()
-        end
-        v_u_1705.cells = {}
-        local v_u_1724 = Instance.new("SurfaceGui")
-        v_u_1724.Name = "FrozenIndexGui"
-        v_u_1724.Adornee = v1723
-        v_u_1724.Face = Enum.NormalId.Front
-        v_u_1724.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-        v_u_1724.PixelsPerStud = 50
-        v_u_1724.LightInfluence = 0
-        v_u_1724.ResetOnSpawn = false
-        v_u_1724.Parent = v_u_22:WaitForChild("PlayerGui")
-        v_u_1705.gui = v_u_1724
-        local v1725 = v1723.Size.X * 50
-        local v1726 = v1723.Size.Y * 50
-        local v1727 = v_u_14.text(v_u_1724, "FROZEN INDEX", {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 3,
-            ["XAlign"] = nil,
-            ["Size"] = UDim2.fromOffset(v1725 * 0.62, 52),
-            ["Position"] = UDim2.fromOffset(16, 8),
-            ["XAlign"] = Enum.TextXAlignment.Left
-        })
-        v_u_14.gradient(v1727, v_u_30, 90)
-        v_u_1705.count = v_u_14.text(v_u_1724, "0 / 31", {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 3,
-            ["XAlign"] = nil,
-            ["Color"] = nil,
-            ["Size"] = UDim2.fromOffset(v1725 * 0.3, 44),
-            ["Position"] = UDim2.new(1, -v1725 * 0.3 - 16, 0, 12),
-            ["XAlign"] = Enum.TextXAlignment.Right,
-            ["Color"] = Color3.fromRGB(255, 230, 140)
-        })
-        local v1728 = v1726 * 0.24
-        local v1729 = math.floor(v1728)
-        local v1730 = (v1726 - 70 - v1729 - 24) / #v_u_24.Depths
-        local v1731 = math.floor(v1730)
-        local v1732 = (v1725 - 24 - 150 - 30) / 5
-        local v1733 = math.floor(v1732)
-        local v1734 = {}
-        for v1735, v1736 in ipairs(v_u_24.Depths) do
-            local v1737 = 70 + (v1735 - 1) * v1731
-            v_u_14.text(v_u_1724, string.upper(v1736.Name), {
-                ["Size"] = nil,
-                ["Position"] = nil,
-                ["Stroke"] = 2.5,
-                ["XAlign"] = nil,
-                ["Color"] = nil,
-                ["Font"] = nil,
-                ["Size"] = UDim2.fromOffset(150, v1731 - 10),
-                ["Position"] = UDim2.fromOffset(12, v1737 + 5),
-                ["XAlign"] = Enum.TextXAlignment.Left,
-                ["Color"] = v1736.Color,
-                ["Font"] = v_u_14.FontBold
-            }).TextWrapped = true
-            for v1738, v1739 in ipairs(v1736.Beasts or {}) do
-                local v1740 = {
-                    ["Name"] = nil,
-                    ["Position"] = nil,
-                    ["Size"] = nil,
-                    ["BackgroundColor3"] = nil,
-                    ["ZIndex"] = 2,
-                    ["Name"] = v1739.Id,
-                    ["Position"] = UDim2.fromOffset(168 + (v1738 - 1) * (v1733 + 6), v1737 + 3),
-                    ["Size"] = UDim2.fromOffset(v1733, v1731 - 6),
-                    ["BackgroundColor3"] = v_u_33
-                }
-                local v1741 = Instance.new("Frame")
-                v1741.BorderSizePixel = 0
-                for v1742, v1743 in pairs(v1740) do
-                    v1741[v1742] = v1743
+                if v_u_309.Played then
+                    local v420 = v_u_309.LastOnline
+                    if (tonumber(v420) or 0) > 0 then
+                        local v421 = v_u_268
+                        local v422 = "Not in this server (last played "
+                        local v423 = v_u_309.LastOnline
+                        local v424 = os.time() - (tonumber(v423) or 0)
+                        local v425
+                        if v424 < 3600 then
+                            local v426 = v424 / 60
+                            local v427 = math.floor(v426)
+                            v425 = math.max(1, v427) .. "m ago"
+                        elseif v424 < 86400 then
+                            local v428 = v424 / 3600
+                            v425 = math.floor(v428) .. "h ago"
+                        else
+                            local v429 = v424 / 86400
+                            v425 = math.floor(v429) .. "d ago"
+                        end
+                        v421.Text = v422 .. v425 .. "): it waits for them"
+                        v408 = v_u_309.Title and v_u_10.StaffTitleById
+                        if v408 then
+                            v408 = v_u_10.StaffTitleById[v_u_309.Title]
+                        end
+                        v_u_269.Text = (v408 and string.format("TITLE: <font color=\"#%s\">%s</font>", v408.Color:ToHex(), v408.Text) or "TITLE: none") .. (v_u_309.Banned == true and "   <font color=\"#FF5050\">BANNED</font>" or "")
+                        v_u_271.Text = v_u_309.Banned == true and "UNBAN" or "BAN"
+                        v409 = v_u_270
+                        v410 = v_u_309.Banned == true and v_u_14.Green or v_u_14.Red
+                        v411 = v409:FindFirstChildOfClass("UIGradient")
+                        if v411 then
+                            v411.Color = ColorSequence.new(v410[1], v410[2])
+                        end
+                        for v434, v435 in pairs(v_u_315) do
+                            v412 = v_u_309.Passes[v434] == true
+                            v435[2].Text = string.upper(v_u_10.Passes[v434].Title) .. (v412 and " (HAS IT)" or "")
+                            v413 = v435[1]
+                            v414 = v412 and v_u_14.Gray or v_u_14.Green
+                            v415 = v413:FindFirstChildOfClass("UIGradient")
+                            if not v415 then
+                                continue
+                            end
+                            v415.Color = ColorSequence.new(v414[1], v414[2])
+                        end
+                        for v436, v437 in pairs(v_u_353) do
+                            v437[2].Text = v437[3].Text .. (v_u_309.Title == v436 and " (ON)" or "")
+                        end
+                        return
+                    end
+                    if v_u_309.Played then
+                        v_u_268.Text = "Not in this server: it waits for them"
+                    else
+                        v_u_268.Text = "Hasn\'t played yet: it waits for them"
+                    end
+                elseif v_u_309.Played then
+                    v_u_268.Text = "Not in this server: it waits for them"
+                else
+                    v_u_268.Text = "Hasn\'t played yet: it waits for them"
                 end
-                v1741.Parent = v_u_1724
-                local v1744 = Color3.fromRGB(40, 60, 96)
-                local v1745 = v_u_14.stroke(v1741, 3, v1744 or v_u_14.Edge, true)
-                v1745.LineJoinMode = Enum.LineJoinMode.Miter
-                local v1746 = v_u_14.text(v1741, "???", {
-                    ["Size"] = nil,
-                    ["Position"] = nil,
-                    ["Stroke"] = 1.5,
-                    ["ZIndex"] = 5,
+                v408 = v_u_309.Title and v_u_10.StaffTitleById
+                if v408 then
+                    v408 = v_u_10.StaffTitleById[v_u_309.Title]
+                end
+                v_u_269.Text = (v408 and string.format("TITLE: <font color=\"#%s\">%s</font>", v408.Color:ToHex(), v408.Text) or "TITLE: none") .. (v_u_309.Banned == true and "   <font color=\"#FF5050\">BANNED</font>" or "")
+                v_u_271.Text = v_u_309.Banned == true and "UNBAN" or "BAN"
+                v409 = v_u_270
+                v410 = v_u_309.Banned == true and v_u_14.Green or v_u_14.Red
+                v411 = v409:FindFirstChildOfClass("UIGradient")
+                if v411 then
+                    v411.Color = ColorSequence.new(v410[1], v410[2])
+                end
+                for v434, v435 in pairs(v_u_315) do
+                    v412 = v_u_309.Passes[v434] == true
+                    v435[2].Text = string.upper(v_u_10.Passes[v434].Title) .. (v412 and " (HAS IT)" or "")
+                    v413 = v435[1]
+                    v414 = v412 and v_u_14.Gray or v_u_14.Green
+                    v415 = v413:FindFirstChildOfClass("UIGradient")
+                    if not v415 then
+                        continue
+                    end
+                    v415.Color = ColorSequence.new(v414[1], v414[2])
+                end
+                for v436, v437 in pairs(v_u_353) do
+                    v437[2].Text = v437[3].Text .. (v_u_309.Title == v436 and " (ON)" or "")
+                end
+            end
+        end
+        local v_u_438 = false
+        local function v_u_444() -- name: search
+            -- upvalues: (copy) v_u_248, (ref) v_u_16, (ref) v_u_438, (copy) v_u_255, (ref) v_u_13, (ref) v_u_309, (copy) v_u_289, (ref) v_u_291, (copy) v_u_256, (ref) v_u_308
+            local v439 = v_u_248.Text:gsub("^%s+", ""):gsub("%s+$", "")
+            if v439 == "" then
+                v_u_16.toast("Type a name first: part of the name of someone in this server, or @ and any Roblox username.", "error", 3)
+                return
+            elseif v_u_438 then
+                return
+            else
+                v_u_438 = true
+                v_u_255.Text = "SEARCHING..."
+                local v440, v441 = v_u_13.invoke("Admin", "Find", v439)
+                v_u_438 = false
+                v_u_255.Text = "SEARCH"
+                if v440 == true and type(v441) == "table" then
+                    local v442 = v441.Passes
+                    v441.Passes = type(v442) == "table" and (v441.Passes or {}) or {}
+                    local v443 = v441.DisplayName or (v441.Name or "?")
+                    v441.DisplayName = tostring(v443)
+                    v_u_309 = v441
+                    v_u_289.Text = ""
+                    v_u_291()
+                    if not v_u_256.Visible then
+                        v_u_308("PASSES")
+                    end
+                    v_u_256.Visible = true
+                else
+                    v_u_16.toast(type(v441) == "string" and v441 and v441 or "Couldn\'t search right now. Try again in a moment!", "error", 4)
+                end
+            end
+        end
+        v_u_16.onClick(v254, v_u_444)
+        v_u_248.FocusLost:Connect(function(p445)
+            -- upvalues: (copy) v_u_444
+            if p445 then
+                v_u_444()
+            end
+        end)
+        v_u_131("CHEATERS (caught by the anti-cheat)")
+        local v446 = v_u_136(2, 46)
+        local v447, v_u_448 = v_u_14.button(v446, "SHOW CHEATERS", v_u_14.Red, {
+            ["Name"] = "ShowCheaters",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v447.LayoutOrder = 1
+        local v449 = v_u_14.button(v446, "REFRESH", v_u_14.Blue, {
+            ["Name"] = "RefreshCheaters",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v449.LayoutOrder = 2
+        v_u_126 = v_u_126 + 1
+        local v_u_450 = Instance.new("Frame")
+        v_u_450.BackgroundTransparency = 1
+        v_u_450.Size = UDim2.new(1, 0, 0, 0)
+        v_u_450.Name = "Row" .. v_u_126
+        v_u_450.LayoutOrder = v_u_126
+        v_u_450.ZIndex = 3
+        v_u_450.Parent = v_u_123
+        v_u_450.Name = "Cheaters"
+        v_u_450.AutomaticSize = Enum.AutomaticSize.Y
+        v_u_450.Visible = false
+        local v451 = Instance.new("UIListLayout")
+        v451.SortOrder = Enum.SortOrder.LayoutOrder
+        v451.Padding = UDim.new(0, 6)
+        v451.Parent = v_u_450
+        local function v_u_505(p452, p453) -- name: fill
+            -- upvalues: (copy) v_u_450, (ref) v_u_14, (ref) v_u_16, (copy) v_u_137, (ref) v_u_12, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121
+            for _, v454 in ipairs(v_u_450:GetChildren()) do
+                if not v454:IsA("GuiObject") then
+                    continue
+                end
+                v454:Destroy()
+            end
+            local v455 = p453 and "Just this server\'s for now (couldn\'t read the rest)." or (#p452 == 0 and "Nobody\'s been caught yet." or nil)
+            if v455 then
+                local v456 = Instance.new("Frame")
+                v456.BackgroundTransparency = 1
+                v456.Size = UDim2.new(1, 0, 0, 26)
+                v456.LayoutOrder = 0
+                v456.ZIndex = 4
+                v456.Parent = v_u_450
+                v_u_14.text(v456, v455, {
+                    ["XAlign"] = nil,
+                    ["Stroke"] = 2,
                     ["Font"] = nil,
-                    ["MaxSize"] = 14,
-                    ["Size"] = UDim2.new(1, -6, 0, 16),
-                    ["Position"] = UDim2.new(0, 3, 1, -18),
+                    ["ZIndex"] = 5,
+                    ["XAlign"] = Enum.TextXAlignment.Left,
                     ["Font"] = v_u_14.FontBold
                 })
-                local v1747 = v_u_686(v1739.Id)
-                v_u_1705.cells[v1739.Id] = {
-                    ["cell"] = v1741,
-                    ["edge"] = v1745,
-                    ["name"] = v1746,
-                    ["color"] = v1747[2]
-                }
-                local v1748 = v1739.Id
-                table.insert(v1734, v1748)
             end
-        end
-        local v1749 = {
-            ["Name"] = "Leviathan",
-            ["Position"] = nil,
-            ["Size"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 2,
-            ["ClipsDescendants"] = true,
-            ["Position"] = UDim2.fromOffset(12, v1726 - v1729 - 12),
-            ["Size"] = UDim2.fromOffset(v1725 - 24, v1729),
-            ["BackgroundColor3"] = Color3.fromRGB(10, 12, 30)
-        }
-        local v_u_1750 = Instance.new("Frame")
-        v_u_1750.BorderSizePixel = 0
-        for v1751, v1752 in pairs(v1749) do
-            v_u_1750[v1751] = v1752
-        end
-        v_u_1750.Parent = v_u_1724
-        local v1753 = Color3.fromRGB(70, 50, 120)
-        local v1754 = v_u_14.stroke(v_u_1750, 4, v1753 or v_u_14.Edge, true)
-        v1754.LineJoinMode = Enum.LineJoinMode.Miter
-        v_u_14.gradient(v_u_1750, { Color3.fromRGB(46, 36, 104), v_u_29(8, 8, 26) }, 90)
-        local v1755 = {
-            ["Name"] = "Glow",
-            ["AnchorPoint"] = nil,
-            ["Position"] = nil,
-            ["Size"] = nil,
-            ["BackgroundColor3"] = nil,
-            ["ZIndex"] = 2,
-            ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-            ["Position"] = UDim2.fromScale(0.5, 0.55),
-            ["Size"] = UDim2.fromScale(0.86, 0.9),
-            ["BackgroundColor3"] = Color3.fromRGB(110, 140, 240)
-        }
-        local v_u_1756 = Instance.new("Frame")
-        v_u_1756.BorderSizePixel = 0
-        for v1757, v1758 in pairs(v1755) do
-            v_u_1756[v1757] = v1758
-        end
-        v_u_1756.Parent = v_u_1750
-        local v1759 = Instance.new("UIGradient")
-        v1759.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.45), NumberSequenceKeypoint.new(1, 1) })
-        v1759.Parent = v_u_1756
-        local v_u_1760 = {}
-        for v1761 = 1, 4 do
-            local v1762 = {
-                ["Name"] = "Mist",
-                ["AnchorPoint"] = nil,
-                ["Position"] = nil,
-                ["Size"] = nil,
-                ["BackgroundColor3"] = nil,
-                ["BackgroundTransparency"] = 0.88,
-                ["ZIndex"] = 4,
-                ["AnchorPoint"] = Vector2.new(0.5, 0.5),
-                ["Position"] = UDim2.fromScale(0.5, 0.5),
-                ["Size"] = UDim2.fromScale(0.7, 0.5),
-                ["BackgroundColor3"] = Color3.fromRGB(160, 190, 255)
-            }
-            local v1763 = Instance.new("Frame")
-            v1763.BorderSizePixel = 0
-            for v1764, v1765 in pairs(v1762) do
-                v1763[v1764] = v1765
-            end
-            v1763.Parent = v_u_1750
-            local v1766 = {
-                ["f"] = v1763,
-                ["ph"] = v1761 * 1.7,
-                ["sp"] = v1761 * 0.03 + 0.08
-            }
-            table.insert(v_u_1760, v1766)
-        end
-        local v1767 = v_u_14.text(v_u_1750, "? ? ?", {
-            ["Size"] = nil,
-            ["Position"] = nil,
-            ["Stroke"] = 3,
-            ["ZIndex"] = 6,
-            ["Size"] = UDim2.new(1, -20, 0, 40),
-            ["Position"] = UDim2.fromOffset(10, 6)
-        })
-        v_u_14.gradient(v1767, { Color3.fromRGB(220, 200, 255), v_u_29(130, 100, 220) }, 90)
-        v_u_1705.levi = {
-            ["frame"] = v_u_1750,
-            ["edge"] = v1754,
-            ["name"] = v1767,
-            ["sub"] = v_u_14.text(v_u_1750, "", {
-                ["Size"] = nil,
-                ["Position"] = nil,
-                ["Stroke"] = 2,
-                ["ZIndex"] = 6,
-                ["Font"] = nil,
-                ["Color"] = nil,
-                ["Size"] = UDim2.new(1, -20, 0, 22),
-                ["Position"] = UDim2.new(0, 10, 1, -28),
-                ["Font"] = v_u_14.FontBold,
-                ["Color"] = Color3.fromRGB(190, 180, 230)
-            })
-        }
-        task.spawn(function()
-            -- upvalues: (copy) v_u_1724, (copy) v_u_1760, (copy) v_u_1756
-            while v_u_1724.Parent do
-                local v1768 = os.clock()
-                for _, v1769 in ipairs(v_u_1760) do
-                    local v1770 = v1769.f
-                    local v1771 = UDim2.fromScale
-                    local v1772 = v1768 * v1769.sp + v1769.ph
-                    local v1773 = math.sin(v1772) * 0.32 + 0.5
-                    local v1774 = v1768 * v1769.sp * 0.7 + v1769.ph * 2
-                    v1770.Position = v1771(v1773, math.sin(v1774) * 0.18 + 0.5)
-                    local v1775 = v1769.f
-                    local v1776 = v1768 * 0.5 + v1769.ph
-                    v1775.BackgroundTransparency = math.sin(v1776) * 0.06 + 0.86
-                end
-                local v1777 = v_u_1756
-                local v1778 = v1768 * 0.9
-                v1777.BackgroundTransparency = math.sin(v1778) * 0.15 + 0.35
-                task.wait(0.05)
-            end
-        end)
-        v_u_1426()
-        local v1779 = table.clone(v1734)
-        local v1780 = v_u_24.Leviathan.Beast
-        table.insert(v1779, v1780)
-        local v1781 = v_u_17.need
-        pcall(v1781, v1779)
-        for _, v_u_1782 in ipairs(v1734) do
-            task.spawn(function()
-                -- upvalues: (ref) v_u_17, (copy) v_u_1782, (ref) v_u_24, (ref) v_u_1705, (ref) v_u_16, (ref) v_u_1426
-                local v1783 = v_u_17.makeModel
-                local v1784 = v_u_1782
-                local v1785 = v_u_24.Trait
-                local v1786, v1787 = pcall(v1783, v1784, v1785)
-                local v1788 = v_u_1705.cells[v_u_1782]
-                if v1786 and (v1787 and (v1788 and v1788.cell.Parent)) then
-                    v1788.vp = v_u_16.viewport(v1788.cell, v1787, {
-                        ["Size"] = nil,
-                        ["Position"] = nil,
-                        ["ZIndex"] = 3,
-                        ["Zoom"] = 0.62,
-                        ["Size"] = UDim2.new(1, -8, 1, -20),
-                        ["Position"] = UDim2.new(0.5, 0, 0.5, -7)
-                    })
-                    v_u_1426()
-                end
-            end)
-        end
-        task.spawn(function()
-            -- upvalues: (ref) v_u_17, (ref) v_u_24, (ref) v_u_1705, (copy) v_u_1750, (ref) v_u_16, (ref) v_u_1426
-            local v1789 = v_u_17.makeModel
-            local v1790 = v_u_24.Leviathan.Beast
-            local v1791, v1792 = pcall(v1789, v1790, "")
-            if v1791 and (v1792 and (v_u_1705.levi and v_u_1750.Parent)) then
-                v_u_1705.levi.vp = v_u_16.viewport(v_u_1750, v1792, {
+            for v457, v_u_458 in ipairs(p452) do
+                local v459 = Instance.new("Frame")
+                local v460 = v_u_458.u
+                v459.Name = "Cheater" .. tostring(v460)
+                v459.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+                v459.BorderSizePixel = 0
+                v459.Size = UDim2.new(1, 0, 0, 58)
+                v459.LayoutOrder = v457
+                v459.ZIndex = 4
+                v_u_14.stroke(v459, 2, Color3.fromRGB(16, 20, 28), true).LineJoinMode = Enum.LineJoinMode.Miter
+                v459.Parent = v_u_450
+                local v_u_461 = v_u_14.text(v459, "", {
                     ["Size"] = nil,
                     ["Position"] = nil,
-                    ["ZIndex"] = 3,
-                    ["Zoom"] = 0.5,
-                    ["Dir"] = Vector3.new(-1, 0.25, -0.35),
-                    ["Size"] = UDim2.new(1, -16, 1, -60),
-                    ["Position"] = UDim2.new(0.5, 0, 0.5, 2)
+                    ["XAlign"] = nil,
+                    ["Stroke"] = 2,
+                    ["ZIndex"] = 5,
+                    ["Size"] = UDim2.new(0.72, -14, 0.5, 0),
+                    ["Position"] = UDim2.new(0, 10, 0.07, 0),
+                    ["XAlign"] = Enum.TextXAlignment.Left
                 })
-                v_u_1426()
-            end
-        end)
-    end
-end
-local function v_u_1826() -- name: enter
-    -- upvalues: (ref) v_u_37, (ref) v_u_38, (copy) v_u_70, (copy) v_u_98, (copy) v_u_112, (copy) v_u_103, (ref) v_u_43, (copy) v_u_22, (copy) v_u_13, (ref) v_u_36, (ref) v_u_113, (copy) v_u_42, (copy) v_u_300, (copy) v_u_286, (copy) v_u_487, (copy) v_u_448, (copy) v_u_320, (copy) v_u_268, (copy) v_u_1793, (copy) v_u_1608, (copy) v_u_6, (copy) v_u_1399, (copy) v_u_3, (copy) v_u_295, (copy) v_u_1704, (copy) v_u_1694, (copy) v_u_1705, (ref) v_u_1424, (copy) v_u_24, (ref) v_u_1482, (ref) v_u_40, (ref) v_u_39, (ref) v_u_41, (copy) v_u_474
-    if not v_u_37 then
-        v_u_37 = true
-        v_u_38 = workspace:FindFirstChild("FrozenCavern") or workspace:WaitForChild("FrozenCavern", 10)
-        v_u_70()
-        v_u_98(true)
-        task.spawn(v_u_112, true)
-        local function v1795(p_u_1794) -- name: signAdded
-            -- upvalues: (ref) v_u_37, (ref) v_u_103
-            if p_u_1794:IsA("BillboardGui") then
-                task.defer(function()
-                    -- upvalues: (ref) v_u_37, (ref) v_u_103, (copy) p_u_1794
-                    if v_u_37 then
-                        v_u_103(p_u_1794)
-                    end
+                local v462 = pairs
+                local v463 = v_u_458.r
+                local v464 = {}
+                for v465, v466 in v462(type(v463) == "table" and (v_u_458.r or {}) or {}) do
+                    local v467 = { tostring(v465), tonumber(v466) or 0 }
+                    table.insert(v464, v467)
+                end
+                table.sort(v464, function(p468, p469)
+                    return p468[2] > p469[2]
                 end)
-            end
-        end
-        local v1796 = v_u_43
-        local v1797 = workspace.DescendantAdded
-        table.insert(v1796, v1797:Connect(v1795))
-        local v1798 = v_u_22:FindFirstChild("PlayerGui")
-        if v1798 then
-            local v1799 = v_u_43
-            local v1800 = v1798.DescendantAdded
-            table.insert(v1799, v1800:Connect(v1795))
-        end
-        local v1801 = v_u_13.invoke("Frozen", "State")
-        if type(v1801) == "table" then
-            v_u_36 = v1801
-        end
-        if v_u_113 then
-            v_u_113.Visible = true
-        end
-        v_u_42.gui.Enabled = true
-        if v_u_42.dock then
-            v_u_42.dock.Visible = true
-        end
-        v_u_300()
-        v_u_286()
-        v_u_487()
-        v_u_448(false)
-        v_u_42.auto.Visible = true
-        if v_u_42.fisher then
-            v_u_42.fisher.enter()
-        end
-        if v_u_42.lake then
-            v_u_42.lake.enter()
-        end
-        if v_u_42.fisher then
-            v_u_42.fisher.paint()
-        end
-        v_u_320()
-        local v1802 = v_u_42
-        local v1803 = v_u_42
-        v_u_42.hintAt = nil
-        v1802.relicsAt = nil
-        v1803.bannerAt = nil
-        v_u_268(nil)
-        v_u_1793()
-        v_u_1608.baseNets = nil
-        v_u_6:BindActionAtPriority("FrozenNet", function(_, p1804)
-            -- upvalues: (ref) v_u_1399
-            if p1804 == Enum.UserInputState.Begin then
-                task.spawn(v_u_1399)
-            end
-            return Enum.ContextActionResult.Sink
-        end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.F, Enum.KeyCode.ButtonR2)
-        local v_u_1805 = 0
-        local v_u_1806 = 0
-        local v1807 = v_u_43
-        local v1808 = v_u_3.RenderStepped
-        local function v1813(p1809)
-            -- upvalues: (ref) v_u_1805, (ref) v_u_295, (ref) v_u_268, (ref) v_u_1704, (ref) v_u_1806, (ref) v_u_1694, (ref) v_u_42
-            v_u_1805 = v_u_1805 + p1809
-            v_u_295(v_u_1805)
-            v_u_268(p1809)
-            v_u_1704()
-            if v_u_1806 <= v_u_1805 then
-                v_u_1806 = v_u_1805 + 0.1
-                v_u_1694()
-            end
-            if v_u_42.mark and v_u_42.mark.Enabled then
-                local v1810 = v_u_42.mark
-                local v1811 = v_u_1805 * 2
-                local v1812 = math.sin(v1811) * 0.6 + 12.5
-                v1810.StudsOffset = Vector3.new(0, v1812, 0)
-            end
-        end
-        table.insert(v1807, v1808:Connect(v1813))
-        task.spawn(function()
-            -- upvalues: (ref) v_u_43, (ref) v_u_37, (ref) v_u_38, (ref) v_u_300, (ref) v_u_448, (ref) v_u_42, (ref) v_u_1705, (ref) v_u_1793, (ref) v_u_487, (ref) v_u_320, (ref) v_u_98, (ref) v_u_22, (ref) v_u_1424, (ref) v_u_36, (ref) v_u_24, (ref) v_u_1482, (ref) v_u_40, (ref) v_u_39, (ref) v_u_41, (ref) v_u_474, (ref) v_u_1399
-            local v1814 = v_u_43
-            while true do
-                local v1815, v1816, v1817, v1818
-                while true do
-                    while true do
-                        if not v_u_37 or v_u_43 ~= v1814 then
-                            return
-                        end
-                        v_u_38 = not (v_u_38 and v_u_38.Parent) and workspace:FindFirstChild("FrozenCavern")
-                        if v_u_38 then
-                            v_u_300()
-                            v_u_448(false)
-                            if v_u_42.fisher then
-                                v_u_42.fisher.enter()
-                            end
-                        end
-                        if v_u_38 and not (v_u_1705.gui and v_u_1705.gui.Parent) then
-                            v_u_1793()
-                        end
-                        v_u_487()
-                        v_u_320()
-                        v_u_98(true)
-                        local v1819 = v_u_22.Character
-                        local v1820
-                        if v1819 then
-                            v1820 = v1819:FindFirstChildOfClass("Humanoid")
-                        else
-                            v1820 = v1819
-                        end
-                        if v1819 then
-                            v1819 = v1819:FindFirstChild("HumanoidRootPart")
-                        end
-                        if not v1820 or (not v1819 or v1820.Health <= 0) then
-                            v1819 = nil
-                        end
-                        if v_u_1424 and v_u_1424.Visible then
-                            break
-                        end
-                        if v_u_1482 and v_u_1482.Visible then
-                            v1815 = v_u_38
-                            if v1815 then
-                                v1815 = v_u_38:FindFirstChild("Marks")
-                            end
-                            if v1815 then
-                                v1815 = v1815:FindFirstChild("Drills")
-                            end
-                            if not (v1815 and v1819) then
-                                if v_u_1482 then
-                                    v_u_1482.Visible = false
-                                end
-                                goto l8
-                            end
-                            v1816 = v1819.Position - v1815.Position
-                            v1817 = v1816.X
-                            v1818 = v1816.Z
-                            if Vector3.new(v1817, 0, v1818).Magnitude > v_u_24.ShopReach + 6 then
-                                if v_u_1482 then
-                                    v_u_1482.Visible = false
-                                end
-                                ::l8::
-                                if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                    task.spawn(v_u_1399)
-                                end
-                                task.wait(0.25)
-                            else
-                                if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                    task.spawn(v_u_1399)
-                                end
-                                task.wait(0.25)
-                            end
-                        else
-                            if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                task.spawn(v_u_1399)
-                            end
-                            task.wait(0.25)
-                        end
-                    end
-                    local v1821 = v_u_38
-                    if v1821 then
-                        v1821 = v_u_38:FindFirstChild("Holes")
-                    end
-                    local v1822 = v_u_36.Hole
-                    if v1822 then
-                        if v1821 then
-                            v1821 = v1821:FindFirstChild("Hole" .. v_u_36.Hole)
-                        end
-                    else
-                        v1821 = v1822
-                    end
-                    if v1821 then
-                        v1821 = v1821:FindFirstChild("Drill")
-                    end
-                    if v1821 and v1819 then
-                        break
-                    end
-                    if v_u_1424 then
-                        v_u_1424.Visible = false
-                    end
-                    if v_u_1482 and v_u_1482.Visible then
-                        v1815 = v_u_38
-                        if v1815 then
-                            v1815 = v_u_38:FindFirstChild("Marks")
-                        end
-                        if v1815 then
-                            v1815 = v1815:FindFirstChild("Drills")
-                        end
-                        if not (v1815 and v1819) then
-                            if v_u_1482 then
-                                v_u_1482.Visible = false
-                            end
-                            goto l8
-                        end
-                        v1816 = v1819.Position - v1815.Position
-                        v1817 = v1816.X
-                        v1818 = v1816.Z
-                        if Vector3.new(v1817, 0, v1818).Magnitude > v_u_24.ShopReach + 6 then
-                            if v_u_1482 then
-                                v_u_1482.Visible = false
-                            end
-                            ::l8::
-                            if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                task.spawn(v_u_1399)
-                            end
-                            task.wait(0.25)
-                        else
-                            if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                task.spawn(v_u_1399)
-                            end
-                            task.wait(0.25)
-                        end
-                    else
-                        if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                            task.spawn(v_u_1399)
-                        end
-                        task.wait(0.25)
-                    end
+                local v470 = #v464
+                local v471 = {}
+                for v472 = 1, math.min(3, v470) do
+                    local v473 = v464[v472][1]
+                    local v474 = tostring(v473):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;") .. " " .. v464[v472][2]
+                    table.insert(v471, v474)
                 end
-                local v1823 = v1819.Position - v1821:GetPivot().Position
-                local v1824 = v1823.X
-                local v1825 = v1823.Z
-                if Vector3.new(v1824, 0, v1825).Magnitude > v_u_24.ShopReach + 6 then
-                    if v_u_1424 then
-                        v_u_1424.Visible = false
-                    end
-                    if v_u_1482 and v_u_1482.Visible then
-                        v1815 = v_u_38
-                        if v1815 then
-                            v1815 = v_u_38:FindFirstChild("Marks")
-                        end
-                        if v1815 then
-                            v1815 = v1815:FindFirstChild("Drills")
-                        end
-                        if not (v1815 and v1819) then
-                            if v_u_1482 then
-                                v_u_1482.Visible = false
-                            end
-                            goto l8
-                        end
-                        v1816 = v1819.Position - v1815.Position
-                        v1817 = v1816.X
-                        v1818 = v1816.Z
-                        if Vector3.new(v1817, 0, v1818).Magnitude > v_u_24.ShopReach + 6 then
-                            if v_u_1482 then
-                                v_u_1482.Visible = false
-                            end
-                            ::l8::
-                            if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                task.spawn(v_u_1399)
-                            end
-                            task.wait(0.25)
-                        else
-                            if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                                task.spawn(v_u_1399)
-                            end
-                            task.wait(0.25)
-                        end
-                    else
-                        if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                            task.spawn(v_u_1399)
-                        end
-                        task.wait(0.25)
-                    end
-                elseif v_u_1482 and v_u_1482.Visible then
-                    v1815 = v_u_38
-                    if v1815 then
-                        v1815 = v_u_38:FindFirstChild("Marks")
-                    end
-                    if v1815 then
-                        v1815 = v1815:FindFirstChild("Drills")
-                    end
-                    if not (v1815 and v1819) then
-                        if v_u_1482 then
-                            v_u_1482.Visible = false
-                        end
-                        goto l8
-                    end
-                    v1816 = v1819.Position - v1815.Position
-                    v1817 = v1816.X
-                    v1818 = v1816.Z
-                    if Vector3.new(v1817, 0, v1818).Magnitude > v_u_24.ShopReach + 6 then
-                        if v_u_1482 then
-                            v_u_1482.Visible = false
-                        end
-                        ::l8::
-                        if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                            task.spawn(v_u_1399)
-                        end
-                        task.wait(0.25)
-                    else
-                        if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                            task.spawn(v_u_1399)
-                        end
-                        task.wait(0.25)
-                    end
+                local v475
+                if v_u_458.here then
+                    v475 = "here now"
                 else
-                    if v_u_40 and (not v_u_39 and (os.clock() - v_u_41 >= 4 and v_u_474())) then
-                        task.spawn(v_u_1399)
+                    local v476 = v_u_458.l
+                    if (tonumber(v476) or 0) > 0 then
+                        local v477 = "seen "
+                        local v478 = v_u_458.l
+                        local v479 = os.time() - (tonumber(v478) or 0)
+                        local v480
+                        if v479 < 3600 then
+                            local v481 = v479 / 60
+                            local v482 = math.floor(v481)
+                            v480 = math.max(1, v482) .. "m ago"
+                        elseif v479 < 86400 then
+                            local v483 = v479 / 3600
+                            v480 = math.floor(v483) .. "h ago"
+                        else
+                            local v484 = v479 / 86400
+                            v480 = math.floor(v484) .. "d ago"
+                        end
+                        v475 = v477 .. v480 or ""
+                    else
+                        v475 = ""
                     end
-                    task.wait(0.25)
                 end
-            end
-        end)
-    end
-end
-local function v_u_1838() -- name: leave
-    -- upvalues: (ref) v_u_37, (ref) v_u_40, (copy) v_u_42, (ref) v_u_43, (copy) v_u_6, (ref) v_u_1607, (copy) v_u_565, (copy) v_u_1592, (copy) v_u_1591, (copy) v_u_1705, (copy) v_u_85, (copy) v_u_86, (ref) v_u_113, (ref) v_u_1424, (ref) v_u_1482, (ref) v_u_308, (copy) v_u_458, (ref) v_u_38
-    if v_u_37 then
-        v_u_37 = false
-        v_u_40 = false
-        if v_u_42.fisher then
-            v_u_42.fisher.paint()
-        end
-        for _, v1827 in ipairs(v_u_43) do
-            v1827:Disconnect()
-        end
-        v_u_43 = {}
-        v_u_6:UnbindAction("FrozenNet")
-        if not v_u_1607 then
-            local v1828 = require
-            local v1829 = script.Parent.Tutorial
-            local v1830, v1831 = pcall(v1828, v1829)
-            v_u_1607 = v1830 and v1831 and v1831 or false
-        end
-        if v_u_1607 and v_u_1607.guide then
-            v_u_1607.guide(nil)
-        end
-        v_u_565(false)
-        local v1832 = v_u_1592
-        table.clear(v1832)
-        local v1833 = v_u_1591
-        table.clear(v1833)
-        if v_u_1705.gui then
-            v_u_1705.gui:Destroy()
-            v_u_1705.gui = nil
-        end
-        v_u_85()
-        for v1834, v1835 in pairs(v_u_86.rows) do
-            if not v1834.Parent then
-                continue
-            end
-            v1834.Visible = v1835
-        end
-        v_u_86.rows = {}
-        for v1836, v1837 in pairs(v_u_86.signs) do
-            if not v1836.Parent or v1836.MaxDistance ~= 1 then
-                continue
-            end
-            v1836.MaxDistance = v1837
-        end
-        v_u_86.signs = {}
-        if v_u_113 then
-            v_u_113.Visible = false
-        end
-        v_u_42.gui.Enabled = false
-        if v_u_42.mark then
-            v_u_42.mark.Enabled = false
-            v_u_42.mark.Adornee = nil
-        end
-        if v_u_1424 then
-            v_u_1424.Visible = false
-        end
-        if v_u_1482 then
-            v_u_1482.Visible = false
-        end
-        if v_u_42.fisher then
-            v_u_42.fisher.leave()
-        end
-        if v_u_42.lake then
-            v_u_42.lake.leave()
-        end
-        if v_u_308 then
-            v_u_308:Destroy()
-            v_u_308 = nil
-        end
-        v_u_458()
-        v_u_38 = nil
-        v_u_42.beams = {}
-    end
-end
-function v23.init() -- name: init
-    -- upvalues: (copy) v_u_24, (copy) v_u_9, (copy) v_u_2, (copy) v_u_217, (copy) v_u_42, (copy) v_u_143, (copy) v_u_163, (copy) v_u_123, (copy) v_u_234, (copy) v_u_520, (copy) v_u_530, (copy) v_u_514, (copy) v_u_32, (copy) v_u_33, (copy) v_u_34, (copy) v_u_30, (ref) v_u_36, (ref) v_u_37, (ref) v_u_38, (ref) v_u_1482, (ref) v_u_1424, (copy) v_u_158, (copy) v_u_13, (ref) v_u_39, (ref) v_u_459, (ref) v_u_460, (copy) v_u_698, (copy) v_u_717, (copy) v_u_745, (copy) v_u_511, (copy) v_u_686, (copy) v_u_694, (copy) v_u_749, (copy) v_u_755, (copy) v_u_47, (copy) v_u_303, (copy) v_u_17, (copy) v_u_129, (copy) v_u_1399, (copy) v_u_1545, (copy) v_u_21, (copy) v_u_15, (copy) v_u_11, (copy) v_u_7, (copy) v_u_1587, (copy) v_u_1590, (copy) v_u_1423, (copy) v_u_1549, (copy) v_u_1544, (copy) v_u_768, (copy) v_u_1570, (copy) v_u_22, (copy) v_u_1826, (copy) v_u_1838
-    if v_u_24 and v_u_9.FrozenOn then
-        local v1839 = v_u_2:WaitForChild("Remotes")
-        local v1840 = v1839:WaitForChild("Frozen", 60)
-        local v1841 = v1839:WaitForChild("FrozenSync", 60)
-        if v1840 and v1841 then
-            v_u_2:WaitForChild("FrozenAssets", 30)
-            v_u_217()
-            v_u_42.motion = require(script.Parent.Motion)
-            local v1842 = require
-            local v1843 = script.Parent.FrozenFisher
-            local v1844, v1845 = pcall(v1842, v1843)
-            if v1844 and type(v1845) == "table" then
-                v_u_42.fisher = v1845
-                local v1847 = {
-                    ["G"] = v_u_42,
-                    ["frame"] = v_u_143,
-                    ["edge"] = v_u_163,
-                    ["snowflake"] = v_u_123,
-                    ["banner"] = v_u_234,
-                    ["splash"] = v_u_520,
-                    ["ripples"] = v_u_530,
-                    ["anchorAll"] = v_u_514,
-                    ["NAVY"] = v_u_32,
-                    ["NAVY2"] = v_u_33,
-                    ["ICE"] = v_u_34,
-                    ["FROST_TEXT"] = v_u_30,
-                    ["state"] = function() -- name: state
-                        -- upvalues: (ref) v_u_36
-                        return v_u_36
-                    end,
-                    ["inside"] = function() -- name: inside
-                        -- upvalues: (ref) v_u_37
-                        return v_u_37
-                    end,
-                    ["cave"] = function() -- name: cave
-                        -- upvalues: (ref) v_u_38
-                        return v_u_38
-                    end,
-                    ["closeOthers"] = function() -- name: closeOthers
-                        -- upvalues: (ref) v_u_1482, (ref) v_u_1424
-                        if v_u_1482 then
-                            v_u_1482.Visible = false
+                v_u_14.text(v459, table.concat(v471, ", ") .. ((v475 == "" or #v471 <= 0) and "" or "   ") .. v475, {
+                    ["Size"] = nil,
+                    ["Position"] = nil,
+                    ["XAlign"] = nil,
+                    ["Stroke"] = 1.5,
+                    ["Font"] = nil,
+                    ["Color"] = nil,
+                    ["ZIndex"] = 5,
+                    ["Size"] = UDim2.new(0.72, -14, 0.34, 0),
+                    ["Position"] = UDim2.new(0, 10, 0.58, 0),
+                    ["XAlign"] = Enum.TextXAlignment.Left,
+                    ["Font"] = v_u_14.FontBold,
+                    ["Color"] = Color3.fromRGB(196, 206, 228)
+                })
+                local v_u_485, v_u_486 = v_u_14.button(v459, "", v_u_14.Red, {
+                    ["Name"] = "Ban",
+                    ["Size"] = nil,
+                    ["Position"] = nil,
+                    ["ZIndex"] = 5,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Size"] = UDim2.new(0.28, -6, 1, -10),
+                    ["Position"] = UDim2.new(0.72, 0, 0, 5)
+                })
+                local function v_u_495() -- name: paint
+                    -- upvalues: (copy) v_u_461, (copy) v_u_458, (copy) v_u_486, (copy) v_u_485, (ref) v_u_14
+                    local v487 = v_u_461
+                    local v488 = v_u_458.n
+                    if not v488 then
+                        local v489 = v_u_458.u
+                        v488 = "User " .. tostring(v489)
+                    end
+                    local v490 = tostring(v488):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+                    local v491 = v_u_458.c or 0
+                    v487.Text = v490 .. "  <font color=\"#FFD640\">" .. tostring(v491) .. (v_u_458.c == 1 and " flag" or " flags") .. "</font>" .. (v_u_458.here and "  <font color=\"#7CFF3C\">HERE</font>" or "") .. (v_u_458.b and "  <font color=\"#FF5050\">BANNED</font>" or "")
+                    v_u_486.Text = v_u_458.b and "UNBAN" or "BAN"
+                    local v492 = v_u_485
+                    local v493 = v_u_458.b and v_u_14.Gray or v_u_14.Red
+                    local v494 = v492:FindFirstChildOfClass("UIGradient")
+                    if v494 then
+                        v494.Color = ColorSequence.new(v493[1], v493[2])
+                    end
+                end
+                v_u_495()
+                v_u_16.onClick(v_u_485, function()
+                    -- upvalues: (ref) v_u_137, (copy) v_u_485, (copy) v_u_486, (copy) v_u_458, (ref) v_u_12, (copy) v_u_495, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+                    local v496 = v_u_137[v_u_485]
+                    if v496 and os.clock() - v496 <= 3 then
+                        v_u_137[v_u_485] = nil
+                        local v497 = v_u_458.b
+                        local v498 = v497 and "Unban" or "Ban"
+                        local v499 = v_u_458.u
+                        local v500
+                        if v_u_154 then
+                            v500 = false
+                        else
+                            v_u_154 = true
+                            local v501
+                            v500, v501 = v_u_13.invoke("Admin", v498, v499, v_u_121)
+                            v_u_154 = false
+                            if v501 then
+                                v_u_16.toast(v501, v500 and "gold" or "error", 4)
+                            end
                         end
-                        if v_u_1424 then
-                            v_u_1424.Visible = false
+                        if v500 then
+                            local v502 = v_u_458
+                            local v503
+                            if v497 then
+                                v503 = nil
+                            else
+                                v503 = os.time() or nil
+                            end
+                            v502.b = v503
                         end
-                    end,
-                    ["fitPanel"] = v_u_158,
-                    ["refresh"] = function() -- name: refresh
-                        -- upvalues: (ref) v_u_13, (ref) v_u_37, (ref) v_u_39, (ref) v_u_459, (ref) v_u_460
-                        task.spawn(function()
-                            -- upvalues: (ref) v_u_13, (ref) v_u_37, (ref) v_u_39, (ref) v_u_459, (ref) v_u_460
-                            local v1846 = v_u_13.invoke("Frozen", "State")
-                            if v_u_37 and type(v1846) == "table" then
-                                if v_u_39 then
-                                    v_u_459 = v1846
-                                    return
-                                end
-                                v_u_460(v1846)
+                        v_u_495()
+                    else
+                        local v_u_504 = os.clock()
+                        v_u_137[v_u_485] = v_u_504
+                        v_u_486.Text = v_u_458.b and "TAP AGAIN: UNBAN" or "TAP AGAIN: BAN"
+                        v_u_12.Play("Tick")
+                        task.delay(3, function()
+                            -- upvalues: (ref) v_u_137, (ref) v_u_485, (copy) v_u_504, (ref) v_u_495
+                            if v_u_137[v_u_485] == v_u_504 then
+                                v_u_137[v_u_485] = nil
+                                v_u_495()
                             end
                         end)
                     end
-                }
-                v1845.setup(v1847)
-            else
-                warn("[Frozen] the fisherman: " .. tostring(v1845))
+                end)
             end
-            local v1848 = require
-            local v1849 = script.Parent.FrozenCatch
-            local v1850, v1851 = pcall(v1848, v1849)
-            if v1850 and type(v1851) == "table" then
-                v_u_42.catch = v1851
-                local v1852 = {
-                    ["camTake"] = v_u_698,
-                    ["camGive"] = v_u_717,
-                    ["splash"] = v_u_520,
-                    ["ripples"] = v_u_530,
-                    ["lightColumn"] = v_u_745,
-                    ["anchorAll"] = v_u_514,
-                    ["flyToYou"] = v_u_511,
-                    ["rarityColors"] = v_u_686,
-                    ["beastName"] = v_u_694,
-                    ["popSlot"] = v_u_749,
-                    ["showChamber"] = v_u_755,
-                    ["body"] = v_u_47,
-                    ["yourWater"] = v_u_303,
-                    ["inside"] = function() -- name: inside
-                        -- upvalues: (ref) v_u_37
-                        return v_u_37
-                    end,
-                    ["busy"] = function() -- name: busy
-                        -- upvalues: (ref) v_u_39, (ref) v_u_42
-                        return v_u_39 or v_u_42.leviFight ~= nil
-                    end
-                }
-                v1851.setup(v1852)
-            else
-                warn("[Frozen] the catches: " .. tostring(v1851))
-            end
-            local v1853 = require
-            local v1854 = script.Parent.FrozenLake
-            local v1855, v1856 = pcall(v1853, v1854)
-            if v1855 and type(v1856) == "table" then
-                v_u_42.lake = v1856
-                v1856.setup({
-                    ["cave"] = function() -- name: cave
-                        -- upvalues: (ref) v_u_38
-                        return v_u_38
-                    end,
-                    ["state"] = function() -- name: state
-                        -- upvalues: (ref) v_u_36
-                        return v_u_36
-                    end,
-                    ["makeModel"] = v_u_17.makeModel,
-                    ["anchorAll"] = v_u_514,
-                    ["ripples"] = v_u_530
-                })
-            end
-            task.spawn(v_u_129)
-            v_u_42.net.MouseButton1Click:Connect(function()
-                -- upvalues: (ref) v_u_1399
-                task.spawn(v_u_1399)
-            end)
-            v_u_42.auto.MouseButton1Click:Connect(v_u_1545)
-            v_u_21.claim(Enum.KeyCode.ButtonY, function()
-                -- upvalues: (ref) v_u_37, (ref) v_u_42, (ref) v_u_15, (ref) v_u_11
-                if not v_u_37 or (not v_u_42.auto.Visible or (v_u_15.Current or v_u_15.cinematic)) then
-                    return false
-                end
-                if v_u_42.fisher and v_u_37 then
-                    if v_u_42.fisher.isOpen() then
-                        v_u_11.Play("Close")
-                        v_u_42.fisher.close()
-                    else
-                        v_u_42.fisher.open()
-                    end
-                end
-                return true
-            end)
-            v1841.OnClientEvent:Connect(function(p1857)
-                -- upvalues: (ref) v_u_39, (ref) v_u_459, (ref) v_u_460, (ref) v_u_42
-                if type(p1857) == "table" then
-                    if p1857.Kind == "State" then
-                        if v_u_39 then
-                            v_u_459 = p1857
-                        else
-                            v_u_460(p1857)
-                        end
-                    elseif p1857.Kind == "Away" and v_u_42.fisher then
-                        v_u_42.fisher.away(p1857)
-                    elseif p1857.Kind == "FisherRelic" and v_u_42.catch then
-                        v_u_42.catch.fisherRelic(p1857)
-                    end
-                else
-                    return
-                end
-            end)
-            v_u_7.PromptTriggered:Connect(function(p1858)
-                -- upvalues: (ref) v_u_1587, (ref) v_u_1590, (ref) v_u_1423, (ref) v_u_1549, (ref) v_u_1544, (ref) v_u_768, (ref) v_u_1570
-                local v1859 = p1858:GetAttribute("FrozenAction")
-                if v1859 then
-                    if v1859 == "Go" then
-                        v_u_1587()
-                        return
-                    elseif v1859 == "Back" then
-                        v_u_1590()
-                        return
-                    elseif v1859 == "Sell" then
-                        v_u_1423()
-                        return
-                    elseif v1859 == "Drills" then
-                        v_u_1549()
-                        return
-                    elseif v1859 == "Shop" then
-                        v_u_1544()
-                        return
-                    elseif v1859 == "Gramps" then
-                        v_u_768()
-                    elseif v1859 == "Place" then
-                        v_u_1570()
-                    end
-                else
-                    return
-                end
-            end)
-            local function v1860() -- name: check
-                -- upvalues: (ref) v_u_22, (ref) v_u_1826, (ref) v_u_1838
-                if v_u_22:GetAttribute("InFrozen") == true then
-                    task.spawn(v_u_1826)
-                else
-                    v_u_1838()
-                end
-            end
-            v_u_22:GetAttributeChangedSignal("InFrozen"):Connect(v1860)
-            if v_u_22:GetAttribute("InFrozen") == true then
-                task.spawn(v_u_1826)
-            else
-                v_u_1838()
-            end
-        else
-            return
         end
-    else
-        return
+        local v_u_506 = false
+        local function v_u_510() -- name: load
+            -- upvalues: (ref) v_u_506, (copy) v_u_448, (ref) v_u_13, (copy) v_u_450, (ref) v_u_16, (copy) v_u_505
+            if v_u_506 then
+                return
+            else
+                v_u_506 = true
+                v_u_448.Text = "LOADING..."
+                local v507, v508, v509 = v_u_13.invoke("Admin", "Cheaters")
+                v_u_506 = false
+                if v507 == true and type(v508) == "table" then
+                    v_u_505(v508, v509)
+                    v_u_450.Visible = true
+                    v_u_448.Text = "HIDE CHEATERS"
+                else
+                    v_u_448.Text = v_u_450.Visible and "HIDE CHEATERS" or "SHOW CHEATERS"
+                    v_u_16.toast("Couldn\'t get the list. Try again in a moment!", "error", 3)
+                end
+            end
+        end
+        v_u_16.onClick(v447, function()
+            -- upvalues: (ref) v_u_506, (copy) v_u_450, (copy) v_u_448, (copy) v_u_510
+            if v_u_506 then
+                return
+            elseif v_u_450.Visible then
+                v_u_450.Visible = false
+                v_u_448.Text = "SHOW CHEATERS"
+            else
+                v_u_510()
+            end
+        end)
+        v_u_16.onClick(v449, v_u_510)
+        v_u_131("\240\159\147\162 ANNOUNCE (big on everyone\'s screen)")
+        v_u_126 = v_u_126 + 1
+        local v511 = Instance.new("Frame")
+        v511.BackgroundTransparency = 1
+        v511.Size = UDim2.new(1, 0, 0, 50)
+        v511.Name = "Row" .. v_u_126
+        v511.LayoutOrder = v_u_126
+        v511.ZIndex = 3
+        v511.Parent = v_u_123
+        local v_u_512 = Instance.new("TextBox")
+        v_u_512.Name = "MessageBox"
+        v_u_512.Size = UDim2.new(0.74, -8, 1, 0)
+        v_u_512.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+        v_u_512.Text = ""
+        v_u_512.PlaceholderText = "Type a message for everyone..."
+        v_u_512.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+        v_u_512.TextColor3 = Color3.new(1, 1, 1)
+        v_u_512.FontFace = v_u_14.FontBold
+        v_u_512.TextScaled = true
+        v_u_512.ClearTextOnFocus = false
+        v_u_512.ZIndex = 4
+        v_u_14.corner(v_u_512, UDim.new(0.25, 0))
+        v_u_14.stroke(v_u_512, 2, Color3.fromRGB(16, 20, 28), true)
+        local v513 = Instance.new("UIPadding")
+        local v514 = UDim.new(0.03, 0)
+        local v515 = UDim.new(0.03, 0)
+        v513.PaddingLeft = v514
+        v513.PaddingRight = v515
+        local v516 = UDim.new(0.2, 0)
+        local v517 = UDim.new(0.2, 0)
+        v513.PaddingTop = v516
+        v513.PaddingBottom = v517
+        v513.Parent = v_u_512
+        v_u_512.Parent = v511
+        local v518 = v_u_14.button(v511, "SEND \240\159\147\162", v_u_14.Green, {
+            ["Name"] = "Send",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["ZIndex"] = 4,
+            ["Size"] = UDim2.new(0.26, 0, 1, 0),
+            ["Position"] = UDim2.fromScale(0.74, 0)
+        })
+        local function v522() -- name: sendIt
+            -- upvalues: (copy) v_u_512, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+            if v_u_512.Text:match("%S") then
+                local v519 = v_u_512.Text
+                local v520
+                if v_u_154 then
+                    v520 = false
+                else
+                    v_u_154 = true
+                    local v521
+                    v520, v521 = v_u_13.invoke("Admin", "Announce", v519, v_u_121)
+                    v_u_154 = false
+                    if v521 then
+                        v_u_16.toast(v521, v520 and "gold" or "error", 4)
+                    end
+                end
+                if v520 then
+                    v_u_512.Text = ""
+                end
+            end
+        end
+        v_u_16.onClick(v518, v522)
+        v_u_512.FocusLost:Connect(function(p523)
+            -- upvalues: (copy) v_u_512, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+            if p523 and v_u_512.Text:match("%S") then
+                local v524 = v_u_512.Text
+                local v525
+                if v_u_154 then
+                    v525 = false
+                else
+                    v_u_154 = true
+                    local v526
+                    v525, v526 = v_u_13.invoke("Admin", "Announce", v524, v_u_121)
+                    v_u_154 = false
+                    if v526 then
+                        v_u_16.toast(v526, v525 and "gold" or "error", 4)
+                    end
+                end
+                if v525 then
+                    v_u_512.Text = ""
+                end
+            end
+        end)
+        v_u_131("\240\159\141\128 SERVER LUCK (" .. v_u_10.ServerLuck.Minutes .. " MIN)")
+        local v527 = v_u_136(6, 46)
+        for _, v528 in ipairs(v_u_108) do
+            if v528 > (v_u_10.AdminLuckMax or 32) then
+                continue
+            end
+            v153(v527, "x" .. v528, v_u_14.Gold, "Luck", v528, true)
+        end
+        v153(v527, "END", v_u_14.Red, "EndLuck", nil, false)
+        v_u_131("\226\156\168 CASTS & BOOSTS")
+        local v529 = v_u_136(2, 46)
+        v153(v529, "\226\156\168 SECRET CAST FOR ALL", v_u_14.Purple, "SecretCast", nil, true)
+        v153(v529, "\240\159\142\176 JACKPOT FOR ALL", v_u_14.Gold, "Jackpot", nil, true)
+        for _, v530 in ipairs(v_u_10.ServerBoosts or {}) do
+            v153(v529, v530.Icon .. " " .. string.upper(v530.Title) .. " " .. v530.Minutes .. "m", v_u_14.Blue, "Boost", v530.Key, true)
+        end
+        v_u_131("\240\159\166\150 YOUR NEXT CAST (just you)")
+        local v531 = v_u_136(1, 50)
+        local v532 = v_u_14.button(v531, "\240\159\166\150 INFINITE KAIJU DIVINE", v_u_14.Green, {
+            ["Name"] = "KaijuDivine",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Square"] = true
+        })
+        v_u_16.onClick(v532, function()
+            -- upvalues: (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+            if not v_u_154 then
+                v_u_154 = true
+                local v533, v534 = v_u_13.invoke("Admin", "KaijuDivine", nil, v_u_121)
+                v_u_154 = false
+                if v534 then
+                    v_u_16.toast(v534, v533 and "gold" or "error", 4)
+                end
+            end
+        end)
+        v_u_131("\240\159\142\175 WHO GETS IT (tap names for just them)")
+        local v_u_535 = {}
+        local v_u_536 = Instance.new("ScrollingFrame")
+        v_u_536.Name = "Players"
+        v_u_536.BackgroundTransparency = 1
+        v_u_536.BorderSizePixel = 0
+        v_u_536.Size = UDim2.fromScale(1, 1)
+        v_u_536.CanvasSize = UDim2.new()
+        v_u_536.AutomaticCanvasSize = Enum.AutomaticSize.X
+        v_u_536.ScrollingDirection = Enum.ScrollingDirection.X
+        v_u_536.ScrollBarThickness = 5
+        v_u_536.ScrollBarImageColor3 = Color3.fromRGB(255, 214, 64)
+        v_u_536.ZIndex = 4
+        v_u_126 = v_u_126 + 1
+        local v537 = Instance.new("Frame")
+        v537.BackgroundTransparency = 1
+        v537.Size = UDim2.new(1, 0, 0, 56)
+        v537.Name = "Row" .. v_u_126
+        v537.LayoutOrder = v_u_126
+        v537.ZIndex = 3
+        v537.Parent = v_u_123
+        v_u_536.Parent = v537
+        local v538 = Instance.new("UIListLayout")
+        v538.FillDirection = Enum.FillDirection.Horizontal
+        v538.SortOrder = Enum.SortOrder.LayoutOrder
+        v538.Padding = UDim.new(0, 6)
+        v538.Parent = v_u_536
+        local v_u_539 = {}
+        local function v_u_546() -- name: paintWho
+            -- upvalues: (copy) v_u_539, (copy) v_u_535, (ref) v_u_14
+            for v540, v541 in pairs(v_u_539) do
+                local v542
+                if v_u_535[v540] == true then
+                    v542 = true
+                elseif v540 == 0 then
+                    local v543 = next(v_u_535) ~= nil
+                    v542 = not v543
+                else
+                    v542 = false
+                end
+                local v544 = v542 and v_u_14.Green or v_u_14.Gray
+                local v545 = v541:FindFirstChildOfClass("UIGradient")
+                if not v545 then
+                    continue
+                end
+                v545.Color = ColorSequence.new(v544[1], v544[2])
+            end
+        end
+        local function v_u_557() -- name: fillWho
+            -- upvalues: (copy) v_u_539, (copy) v_u_535, (ref) v_u_1, (ref) v_u_14, (copy) v_u_536, (ref) v_u_16, (copy) v_u_546
+            for _, v547 in pairs(v_u_539) do
+                v547:Destroy()
+            end
+            local v548 = v_u_539
+            table.clear(v548)
+            for v549 in pairs(v_u_535) do
+                if v_u_1:GetPlayerByUserId(v549) then
+                    continue
+                end
+                v_u_535[v549] = nil
+            end
+            local v550 = {
+                { 0, "\240\159\145\165 EVERYONE" }
+            }
+            for _, v551 in ipairs(v_u_1:GetPlayers()) do
+                local v552 = { v551.UserId, v551.DisplayName }
+                table.insert(v550, v552)
+            end
+            for v553, v_u_554 in ipairs(v550) do
+                local v555 = v_u_14.button(v_u_536, v_u_554[2], v_u_14.Gray, {
+                    ["Name"] = nil,
+                    ["Size"] = nil,
+                    ["ZIndex"] = 5,
+                    ["TextStroke"] = 2,
+                    ["Name"] = "P" .. v_u_554[1],
+                    ["Size"] = UDim2.new(0, 150, 1, -10)
+                })
+                v555.LayoutOrder = v553
+                v_u_539[v_u_554[1]] = v555
+                v_u_16.onClick(v555, function()
+                    -- upvalues: (copy) v_u_554, (ref) v_u_535, (ref) v_u_546
+                    if v_u_554[1] == 0 then
+                        local v556 = v_u_535
+                        table.clear(v556)
+                    else
+                        v_u_535[v_u_554[1]] = not v_u_535[v_u_554[1]] or nil
+                    end
+                    v_u_546()
+                end)
+            end
+            v_u_546()
+        end
+        v_u_557()
+        v_u_1.PlayerAdded:Connect(v_u_557)
+        v_u_1.PlayerRemoving:Connect(function()
+            -- upvalues: (copy) v_u_557
+            task.delay(0.2, v_u_557)
+        end)
+        local function v575(p558, p_u_559, p560, p_u_561) -- name: giveButton
+            -- upvalues: (ref) v_u_14, (ref) v_u_16, (copy) v_u_535, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (copy) v_u_137, (ref) v_u_12
+            local v_u_562, v_u_563 = v_u_14.button(p558, p_u_559, p560, {
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5
+            })
+            v_u_562.LayoutOrder = #p558:GetChildren()
+            v_u_16.onClick(v_u_562, function()
+                -- upvalues: (copy) p_u_561, (ref) v_u_535, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16, (ref) v_u_137, (copy) v_u_562, (copy) v_u_563, (ref) v_u_12, (copy) p_u_559
+                local v564 = p_u_561
+                local v565 = p_u_561
+                if type(v565) == "function" then
+                    v564 = p_u_561()
+                end
+                if next(v_u_535) ~= nil then
+                    local v566 = {}
+                    for v567 in pairs(v_u_535) do
+                        table.insert(v566, v567)
+                    end
+                    local v568 = {
+                        ["Targets"] = v566,
+                        ["What"] = v564
+                    }
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v569, v570 = v_u_13.invoke("Admin", "GiveTo", v568, v_u_121)
+                        v_u_154 = false
+                        if v570 then
+                            v_u_16.toast(v570, v569 and "gold" or "error", 4)
+                        end
+                    end
+                else
+                    if v_u_121 then
+                        local v571 = v_u_137[v_u_562]
+                        if not v571 or os.clock() - v571 > 3 then
+                            local v_u_572 = os.clock()
+                            v_u_137[v_u_562] = v_u_572
+                            v_u_563.Text = "TAP AGAIN: ALL SERVERS!"
+                            v_u_12.Play("Tick")
+                            task.delay(3, function()
+                                -- upvalues: (ref) v_u_137, (ref) v_u_562, (copy) v_u_572, (ref) v_u_563, (ref) p_u_559
+                                if v_u_137[v_u_562] == v_u_572 then
+                                    v_u_137[v_u_562] = nil
+                                    v_u_563.Text = p_u_559
+                                end
+                            end)
+                            return
+                        end
+                        v_u_137[v_u_562] = nil
+                        v_u_563.Text = p_u_559
+                    end
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v573, v574 = v_u_13.invoke("Admin", "Gift", v564, v_u_121)
+                        v_u_154 = false
+                        if v574 then
+                            v_u_16.toast(v574, v573 and "gold" or "error", 4)
+                        end
+                    end
+                end
+            end)
+            return v_u_562, v_u_563
+        end
+        v_u_131("\240\159\142\129 GIFTS")
+        local v576 = v_u_136(3, 46)
+        for _, v577 in ipairs(v_u_109) do
+            v575(v576, v577[2], v_u_14.Green, v577[1])
+        end
+        v575(v576, "\226\156\168 SECRET CAST", v_u_14.Purple, {
+            ["Cast"] = "Secret"
+        })
+        v575(v576, "\240\159\142\176 JACKPOT CAST", v_u_14.Gold, {
+            ["Cast"] = "Jackpot"
+        })
+        v_u_131("\240\159\170\177 BAITS (pick how many, then the bait)")
+        local v578 = v_u_136(4, 40)
+        local v_u_579 = 5
+        local v_u_580 = {}
+        for _, v_u_581 in ipairs({
+            1,
+            5,
+            25,
+            100
+        }) do
+            local v582 = v_u_14.button(v578, "x" .. v_u_581, v_u_581 == v_u_579 and v_u_14.Blue or v_u_14.Gray, {
+                ["Name"] = nil,
+                ["ZIndex"] = 4,
+                ["Name"] = "Amount" .. v_u_581
+            })
+            v582.LayoutOrder = v_u_581
+            v_u_580[v_u_581] = v582
+            v_u_16.onClick(v582, function()
+                -- upvalues: (ref) v_u_579, (copy) v_u_581, (copy) v_u_580, (ref) v_u_14
+                v_u_579 = v_u_581
+                for v583, v584 in pairs(v_u_580) do
+                    local v585 = v583 == v_u_579 and v_u_14.Blue or v_u_14.Gray
+                    local v586 = v584:FindFirstChildOfClass("UIGradient")
+                    if not v586 then
+                        continue
+                    end
+                    v586.Color = ColorSequence.new(v585[1], v585[2])
+                end
+            end)
+        end
+        local v587 = v_u_136(3, 46)
+        for _, v_u_588 in ipairs(v_u_10.Baits) do
+            if v_u_588.Infinite then
+                continue
+            end
+            v575(v587, string.upper(v_u_588.Name), v_u_588.RobuxOnly and v_u_14.Purple or v_u_14.Green, function()
+                -- upvalues: (copy) v_u_588, (ref) v_u_579
+                return {
+                    ["Bait"] = v_u_588.Id,
+                    ["N"] = v_u_579
+                }
+            end)
+        end
+        v_u_131("\240\159\142\163 RODS")
+        local v589 = v_u_136(4, 40)
+        for _, v590 in ipairs(v_u_10.Rods) do
+            v575(v589, string.upper((v590.Name:gsub(" Rod$", ""))), v_u_14.Blue, {
+                ["Rod"] = v590.Id
+            })
+        end
+        v_u_131("\240\159\167\176 ADMIN CHEST (one winner: stays till it\'s caught)")
+        local v591 = v_u_136(2, 46)
+        v153(v591, "\240\159\167\176 DROP ADMIN CHEST", v_u_14.Gold, "Chest", 1, true)
+        v153(v591, "REMOVE IT", v_u_14.Red, "ChestEnd", nil, false)
+        v_u_131("\240\159\140\138 LEVIATHAN (pick how many can catch it, then raise it)")
+        local v592 = v_u_136(3, 46)
+        local v_u_593 = {
+            1,
+            2,
+            3,
+            5,
+            10,
+            25,
+            50
+        }
+        local v_u_594 = table.find(v_u_593, v_u_10.Leviathan.Catches) or 3
+        local v595, v_u_596 = v_u_14.button(v592, "", v_u_14.Purple, {
+            ["Name"] = "LeviathanCatches",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5
+        })
+        v595.LayoutOrder = 1
+        v_u_596.Text = "CATCHES: " .. v_u_593[v_u_594] .. "  (tap to change)"
+        v_u_16.onClick(v595, function()
+            -- upvalues: (ref) v_u_594, (copy) v_u_593, (copy) v_u_596
+            v_u_594 = v_u_594 % #v_u_593 + 1
+            v_u_596.Text = "CATCHES: " .. v_u_593[v_u_594] .. "  (tap to change)"
+        end)
+        v153(v592, "\240\159\140\138 RAISE THE LEVIATHAN", v_u_14.Blue, "Leviathan", function()
+            -- upvalues: (copy) v_u_593, (ref) v_u_594
+            return v_u_593[v_u_594]
+        end, true)
+        v153(v592, "SEND IT AWAY", v_u_14.Red, "LeviathanEnd", nil, false)
+        if v_u_10.AnomalyLeviathan then
+            v_u_131("ANOMALY LEVIATHAN (pick how many can catch it, then raise it)")
+            local v597 = v_u_136(3, 46)
+            local v_u_598 = table.find(v_u_593, v_u_10.AnomalyLeviathan.Catches) or 3
+            local v599, v_u_600 = v_u_14.button(v597, "", v_u_14.Purple, {
+                ["Name"] = "AnomalyLeviathanCatches",
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5
+            })
+            v599.LayoutOrder = 1
+            v_u_600.Text = "CATCHES: " .. v_u_593[v_u_598] .. "  (tap to change)"
+            v_u_16.onClick(v599, function()
+                -- upvalues: (ref) v_u_598, (copy) v_u_593, (copy) v_u_600
+                v_u_598 = v_u_598 % #v_u_593 + 1
+                v_u_600.Text = "CATCHES: " .. v_u_593[v_u_598] .. "  (tap to change)"
+            end)
+            v153(v597, "RAISE THE ANOMALY LEVIATHAN", v_u_14.Purple, "AnomalyLeviathan", function()
+                -- upvalues: (copy) v_u_593, (ref) v_u_598
+                return v_u_593[v_u_598]
+            end, true)
+            v153(v597, "SEND IT AWAY", v_u_14.Red, "AnomalyLeviathanEnd", nil, false)
+        end
+        if v_u_10.PirateLeviathan then
+            v_u_131("PIRATE BONE LEVIATHAN (pick how many, then raise it)")
+            local v601 = v_u_136(3, 46)
+            local v_u_602 = table.find(v_u_593, v_u_10.PirateLeviathan.Catches) or 1
+            local v603, v_u_604 = v_u_14.button(v601, "", v_u_14.Purple, {
+                ["Name"] = "PirateLeviathanCatches",
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5
+            })
+            v603.LayoutOrder = 1
+            v_u_604.Text = "CATCHES: " .. v_u_593[v_u_602] .. "  (tap to change)"
+            v_u_16.onClick(v603, function()
+                -- upvalues: (ref) v_u_602, (copy) v_u_593, (copy) v_u_604
+                v_u_602 = v_u_602 % #v_u_593 + 1
+                v_u_604.Text = "CATCHES: " .. v_u_593[v_u_602] .. "  (tap to change)"
+            end)
+            v153(v601, "RAISE THE PIRATE BONE LEVIATHAN", v_u_14.Gold, "PirateLeviathan", function()
+                -- upvalues: (copy) v_u_593, (ref) v_u_602
+                return v_u_593[v_u_602]
+            end, true)
+            v153(v601, "SEND IT AWAY", v_u_14.Red, "PirateLeviathanEnd", nil, false)
+        end
+        if v_u_10.InkLeviathan then
+            v_u_131("INK LEVIATHAN (pick how many, then raise it)")
+            local v605 = v_u_136(3, 46)
+            local v_u_606 = table.find(v_u_593, v_u_10.InkLeviathan.Catches) or 1
+            local v607, v_u_608 = v_u_14.button(v605, "", v_u_14.Purple, {
+                ["Name"] = "InkLeviathanCatches",
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5
+            })
+            v607.LayoutOrder = 1
+            v_u_608.Text = "CATCHES: " .. v_u_593[v_u_606] .. "  (tap to change)"
+            v_u_16.onClick(v607, function()
+                -- upvalues: (ref) v_u_606, (copy) v_u_593, (copy) v_u_608
+                v_u_606 = v_u_606 % #v_u_593 + 1
+                v_u_608.Text = "CATCHES: " .. v_u_593[v_u_606] .. "  (tap to change)"
+            end)
+            v153(v605, "RAISE THE INK LEVIATHAN", v_u_14.Purple, "InkLeviathan", function()
+                -- upvalues: (copy) v_u_593, (ref) v_u_606
+                return v_u_593[v_u_606]
+            end, true)
+            v153(v605, "SEND IT AWAY", v_u_14.Red, "InkLeviathanEnd", nil, false)
+        end
+        if v_u_10.AnomalyFinale then
+            v_u_131("ANOMALY FINALE (type how many fish feed it, then start it)")
+            v_u_126 = v_u_126 + 1
+            local v609 = Instance.new("Frame")
+            v609.BackgroundTransparency = 1
+            v609.Size = UDim2.new(1, 0, 0, 50)
+            v609.Name = "Row" .. v_u_126
+            v609.LayoutOrder = v_u_126
+            v609.ZIndex = 3
+            v609.Parent = v_u_123
+            local v_u_610 = Instance.new("TextBox")
+            v_u_610.Name = "FinaleFish"
+            v_u_610.Size = UDim2.new(0.34, -8, 1, 0)
+            v_u_610.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+            v_u_610.BorderSizePixel = 0
+            v_u_610.Text = ""
+            v_u_610.PlaceholderText = "How many fish"
+            v_u_610.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+            v_u_610.TextColor3 = Color3.new(1, 1, 1)
+            v_u_610.FontFace = v_u_14.FontBold
+            v_u_610.TextScaled = true
+            v_u_610.ClearTextOnFocus = false
+            v_u_610.ZIndex = 4
+            v_u_14.stroke(v_u_610, 2, Color3.fromRGB(16, 20, 28), true).LineJoinMode = Enum.LineJoinMode.Miter
+            local v611 = Instance.new("UIPadding")
+            local v612 = UDim.new(0.06, 0)
+            local v613 = UDim.new(0.06, 0)
+            v611.PaddingLeft = v612
+            v611.PaddingRight = v613
+            local v614 = UDim.new(0.2, 0)
+            local v615 = UDim.new(0.2, 0)
+            v611.PaddingTop = v614
+            v611.PaddingBottom = v615
+            v611.Parent = v_u_610
+            v_u_610.Parent = v609
+            local v_u_616, v_u_617 = v_u_14.button(v609, "START THE ANOMALY FINALE", v_u_14.Purple, {
+                ["Name"] = "FinaleStart",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Size"] = UDim2.new(0.66, 0, 1, 0),
+                ["Position"] = UDim2.fromScale(0.34, 0)
+            })
+            v_u_16.onClick(v_u_616, function()
+                -- upvalues: (copy) v_u_610, (ref) v_u_16, (ref) v_u_121, (copy) v_u_137, (copy) v_u_616, (copy) v_u_617, (ref) v_u_12, (ref) v_u_154, (ref) v_u_13
+                local v618 = v_u_610.Text:gsub("%D", "")
+                local v619 = tonumber(v618)
+                if v619 and v619 >= 1 then
+                    if v_u_121 then
+                        local v620 = v_u_137[v_u_616]
+                        if not v620 or os.clock() - v620 > 3 then
+                            local v_u_621 = os.clock()
+                            v_u_137[v_u_616] = v_u_621
+                            v_u_617.Text = "TAP AGAIN: ALL SERVERS!"
+                            v_u_12.Play("Tick")
+                            task.delay(3, function()
+                                -- upvalues: (ref) v_u_137, (ref) v_u_616, (copy) v_u_621, (ref) v_u_617
+                                if v_u_137[v_u_616] == v_u_621 then
+                                    v_u_137[v_u_616] = nil
+                                    v_u_617.Text = "START THE ANOMALY FINALE"
+                                end
+                            end)
+                            return
+                        end
+                        v_u_137[v_u_616] = nil
+                        v_u_617.Text = "START THE ANOMALY FINALE"
+                    end
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v622, v623 = v_u_13.invoke("Admin", "Finale", v619, v_u_121)
+                        v_u_154 = false
+                        if v623 then
+                            v_u_16.toast(v623, v622 and "gold" or "error", 4)
+                        end
+                    end
+                else
+                    v_u_16.toast("Type how many fish feed it first.", "error", 3)
+                    return
+                end
+            end)
+            local v624 = v_u_136(2, 46)
+            for v625, v_u_626 in ipairs({
+                { "BURST IT NOW", v_u_14.Gold, "FinaleBurst" },
+                { "END IT (NO REWARDS)", v_u_14.Red, "FinaleEnd" }
+            }) do
+                local v627 = v_u_14.button(v624, v_u_626[1], v_u_626[2], {
+                    ["Name"] = nil,
+                    ["ZIndex"] = 4,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Name"] = v_u_626[3]
+                })
+                v627.LayoutOrder = v625
+                v_u_16.onClick(v627, function()
+                    -- upvalues: (copy) v_u_626, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+                    local v628 = v_u_626[3]
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v629, v630 = v_u_13.invoke("Admin", v628, nil, v_u_121)
+                        v_u_154 = false
+                        if v630 then
+                            v_u_16.toast(v630, v629 and "gold" or "error", 4)
+                        end
+                    end
+                end)
+            end
+        end
+        if v_u_10.GhostFinale then
+            v_u_131("GHOST SHIP FINALE (type how many fish, then start it)")
+            v_u_126 = v_u_126 + 1
+            local v631 = Instance.new("Frame")
+            v631.BackgroundTransparency = 1
+            v631.Size = UDim2.new(1, 0, 0, 50)
+            v631.Name = "Row" .. v_u_126
+            v631.LayoutOrder = v_u_126
+            v631.ZIndex = 3
+            v631.Parent = v_u_123
+            local v_u_632 = Instance.new("TextBox")
+            v_u_632.Name = "GhostFish"
+            v_u_632.Size = UDim2.new(0.34, -8, 1, 0)
+            v_u_632.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+            v_u_632.BorderSizePixel = 0
+            v_u_632.Text = ""
+            v_u_632.PlaceholderText = "How many fish"
+            v_u_632.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+            v_u_632.TextColor3 = Color3.new(1, 1, 1)
+            v_u_632.FontFace = v_u_14.FontBold
+            v_u_632.TextScaled = true
+            v_u_632.ClearTextOnFocus = false
+            v_u_632.ZIndex = 4
+            v_u_14.stroke(v_u_632, 2, Color3.fromRGB(16, 20, 28), true).LineJoinMode = Enum.LineJoinMode.Miter
+            local v633 = Instance.new("UIPadding")
+            local v634 = UDim.new(0.06, 0)
+            local v635 = UDim.new(0.06, 0)
+            v633.PaddingLeft = v634
+            v633.PaddingRight = v635
+            local v636 = UDim.new(0.2, 0)
+            local v637 = UDim.new(0.2, 0)
+            v633.PaddingTop = v636
+            v633.PaddingBottom = v637
+            v633.Parent = v_u_632
+            v_u_632.Parent = v631
+            local v_u_638, v_u_639 = v_u_14.button(v631, "START THE GHOST SHIP FINALE", v_u_14.Green, {
+                ["Name"] = "GhostStart",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Size"] = UDim2.new(0.66, 0, 1, 0),
+                ["Position"] = UDim2.fromScale(0.34, 0)
+            })
+            v_u_16.onClick(v_u_638, function()
+                -- upvalues: (copy) v_u_632, (ref) v_u_16, (ref) v_u_121, (copy) v_u_137, (copy) v_u_638, (copy) v_u_639, (ref) v_u_12, (ref) v_u_154, (ref) v_u_13
+                local v640 = v_u_632.Text:gsub("%D", "")
+                local v641 = tonumber(v640)
+                if v641 and v641 >= 1 then
+                    if v_u_121 then
+                        local v642 = v_u_137[v_u_638]
+                        if not v642 or os.clock() - v642 > 3 then
+                            local v_u_643 = os.clock()
+                            v_u_137[v_u_638] = v_u_643
+                            v_u_639.Text = "TAP AGAIN: ALL SERVERS!"
+                            v_u_12.Play("Tick")
+                            task.delay(3, function()
+                                -- upvalues: (ref) v_u_137, (ref) v_u_638, (copy) v_u_643, (ref) v_u_639
+                                if v_u_137[v_u_638] == v_u_643 then
+                                    v_u_137[v_u_638] = nil
+                                    v_u_639.Text = "START THE GHOST SHIP FINALE"
+                                end
+                            end)
+                            return
+                        end
+                        v_u_137[v_u_638] = nil
+                        v_u_639.Text = "START THE GHOST SHIP FINALE"
+                    end
+                    local v644 = {
+                        ["Goal"] = nil,
+                        ["Kind"] = "GhostShip",
+                        ["Goal"] = v641
+                    }
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v645, v646 = v_u_13.invoke("Admin", "Finale", v644, v_u_121)
+                        v_u_154 = false
+                        if v646 then
+                            v_u_16.toast(v646, v645 and "gold" or "error", 4)
+                        end
+                    end
+                else
+                    v_u_16.toast("Type how many fish first.", "error", 3)
+                    return
+                end
+            end)
+            local v647 = v_u_136(2, 46)
+            for v648, v_u_649 in ipairs({
+                { "BURST IT NOW", v_u_14.Gold, "FinaleBurst" },
+                { "END IT (NO REWARDS)", v_u_14.Red, "FinaleEnd" }
+            }) do
+                local v650 = v_u_14.button(v647, v_u_649[1], v_u_649[2], {
+                    ["Name"] = nil,
+                    ["ZIndex"] = 4,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Name"] = "Ghost" .. v_u_649[3]
+                })
+                v650.LayoutOrder = v648
+                v_u_16.onClick(v650, function()
+                    -- upvalues: (copy) v_u_649, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+                    local v651 = v_u_649[3]
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v652, v653 = v_u_13.invoke("Admin", v651, nil, v_u_121)
+                        v_u_154 = false
+                        if v653 then
+                            v_u_16.toast(v653, v652 and "gold" or "error", 4)
+                        end
+                    end
+                end)
+            end
+        end
+        if v_u_10.ToonFinale then
+            v_u_131("TOON KAIJU FINALE (type how many fish, then start it)")
+            v_u_126 = v_u_126 + 1
+            local v654 = Instance.new("Frame")
+            v654.BackgroundTransparency = 1
+            v654.Size = UDim2.new(1, 0, 0, 50)
+            v654.Name = "Row" .. v_u_126
+            v654.LayoutOrder = v_u_126
+            v654.ZIndex = 3
+            v654.Parent = v_u_123
+            local v_u_655 = Instance.new("TextBox")
+            v_u_655.Name = "ToonFish"
+            v_u_655.Size = UDim2.new(0.34, -8, 1, 0)
+            v_u_655.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+            v_u_655.BorderSizePixel = 0
+            v_u_655.Text = ""
+            v_u_655.PlaceholderText = "How many fish"
+            v_u_655.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+            v_u_655.TextColor3 = Color3.new(1, 1, 1)
+            v_u_655.FontFace = v_u_14.FontBold
+            v_u_655.TextScaled = true
+            v_u_655.ClearTextOnFocus = false
+            v_u_655.ZIndex = 4
+            v_u_14.stroke(v_u_655, 2, Color3.fromRGB(16, 20, 28), true).LineJoinMode = Enum.LineJoinMode.Miter
+            local v656 = Instance.new("UIPadding")
+            local v657 = UDim.new(0.06, 0)
+            local v658 = UDim.new(0.06, 0)
+            v656.PaddingLeft = v657
+            v656.PaddingRight = v658
+            local v659 = UDim.new(0.2, 0)
+            local v660 = UDim.new(0.2, 0)
+            v656.PaddingTop = v659
+            v656.PaddingBottom = v660
+            v656.Parent = v_u_655
+            v_u_655.Parent = v654
+            local v_u_661, v_u_662 = v_u_14.button(v654, "START THE TOON KAIJU FINALE", v_u_14.Green, {
+                ["Name"] = "ToonStart",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Square"] = true,
+                ["Size"] = UDim2.new(0.66, 0, 1, 0),
+                ["Position"] = UDim2.fromScale(0.34, 0)
+            })
+            v_u_16.onClick(v_u_661, function()
+                -- upvalues: (copy) v_u_655, (ref) v_u_16, (ref) v_u_121, (copy) v_u_137, (copy) v_u_661, (copy) v_u_662, (ref) v_u_12, (ref) v_u_154, (ref) v_u_13
+                local v663 = v_u_655.Text:gsub("%D", "")
+                local v664 = tonumber(v663)
+                if v664 and v664 >= 1 then
+                    if v_u_121 then
+                        local v665 = v_u_137[v_u_661]
+                        if not v665 or os.clock() - v665 > 3 then
+                            local v_u_666 = os.clock()
+                            v_u_137[v_u_661] = v_u_666
+                            v_u_662.Text = "TAP AGAIN: ALL SERVERS!"
+                            v_u_12.Play("Tick")
+                            task.delay(3, function()
+                                -- upvalues: (ref) v_u_137, (ref) v_u_661, (copy) v_u_666, (ref) v_u_662
+                                if v_u_137[v_u_661] == v_u_666 then
+                                    v_u_137[v_u_661] = nil
+                                    v_u_662.Text = "START THE TOON KAIJU FINALE"
+                                end
+                            end)
+                            return
+                        end
+                        v_u_137[v_u_661] = nil
+                        v_u_662.Text = "START THE TOON KAIJU FINALE"
+                    end
+                    local v667 = {
+                        ["Goal"] = nil,
+                        ["Kind"] = "ToonKaiju",
+                        ["Goal"] = v664
+                    }
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v668, v669 = v_u_13.invoke("Admin", "Finale", v667, v_u_121)
+                        v_u_154 = false
+                        if v669 then
+                            v_u_16.toast(v669, v668 and "gold" or "error", 4)
+                        end
+                    end
+                else
+                    v_u_16.toast("Type how many fish first.", "error", 3)
+                    return
+                end
+            end)
+            local v670 = v_u_136(2, 46)
+            for v671, v_u_672 in ipairs({
+                { "K.O. IT NOW (GIVES REWARDS)", v_u_14.Gold, "FinaleBurst" },
+                { "END IT (NO REWARDS)", v_u_14.Red, "FinaleEnd" }
+            }) do
+                local v673 = v_u_14.button(v670, v_u_672[1], v_u_672[2], {
+                    ["Name"] = nil,
+                    ["ZIndex"] = 4,
+                    ["TextStroke"] = 2.5,
+                    ["Square"] = true,
+                    ["Name"] = "Toon" .. v_u_672[3]
+                })
+                v673.LayoutOrder = v671
+                v_u_16.onClick(v673, function()
+                    -- upvalues: (copy) v_u_672, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+                    local v674 = v_u_672[3]
+                    if not v_u_154 then
+                        v_u_154 = true
+                        local v675, v676 = v_u_13.invoke("Admin", v674, nil, v_u_121)
+                        v_u_154 = false
+                        if v676 then
+                            v_u_16.toast(v676, v675 and "gold" or "error", 4)
+                        end
+                    end
+                end)
+            end
+        end
+        v_u_131("\240\159\140\141 COMMUNITY GOAL (type its amount, pick its reward, start)")
+        v_u_126 = v_u_126 + 1
+        local v677 = Instance.new("Frame")
+        v677.BackgroundTransparency = 1
+        v677.Size = UDim2.new(1, 0, 0, 50)
+        v677.Name = "Row" .. v_u_126
+        v677.LayoutOrder = v_u_126
+        v677.ZIndex = 3
+        v677.Parent = v_u_123
+        local v_u_678 = Instance.new("TextBox")
+        v_u_678.Name = "GoalNumber"
+        v_u_678.Size = UDim2.new(0.3, -8, 1, 0)
+        v_u_678.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+        v_u_678.Text = ""
+        v_u_678.PlaceholderText = "Goal amount"
+        v_u_678.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+        v_u_678.TextColor3 = Color3.new(1, 1, 1)
+        v_u_678.FontFace = v_u_14.FontBold
+        v_u_678.TextScaled = true
+        v_u_678.ClearTextOnFocus = false
+        v_u_678.ZIndex = 4
+        v_u_14.corner(v_u_678, UDim.new(0.25, 0))
+        v_u_14.stroke(v_u_678, 2, Color3.fromRGB(16, 20, 28), true)
+        local v679 = Instance.new("UIPadding")
+        local v680 = UDim.new(0.06, 0)
+        local v681 = UDim.new(0.06, 0)
+        v679.PaddingLeft = v680
+        v679.PaddingRight = v681
+        local v682 = UDim.new(0.2, 0)
+        local v683 = UDim.new(0.2, 0)
+        v679.PaddingTop = v682
+        v679.PaddingBottom = v683
+        v679.Parent = v_u_678
+        v_u_678.Parent = v677
+        local v_u_684 = 7
+        local v685, v_u_686 = v_u_14.button(v677, "", v_u_14.Green, {
+            ["Name"] = "Reward",
+            ["Size"] = nil,
+            ["Position"] = nil,
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5,
+            ["Size"] = UDim2.new(0.7, 0, 1, 0),
+            ["Position"] = UDim2.fromScale(0.3, 0)
+        })
+        v_u_16.onClick(v685, function()
+            -- upvalues: (ref) v_u_684, (ref) v_u_109, (copy) v_u_686
+            v_u_684 = v_u_684 % #v_u_109 + 1
+            v_u_686.Text = "REWARD: " .. v_u_109[v_u_684][2] .. "  (tap to change)"
+        end)
+        v_u_686.Text = "REWARD: " .. v_u_109[v_u_684][2] .. "  (tap to change)"
+        local v687 = v_u_136(2, 46)
+        local v_u_688 = v_u_684
+        for v689, v_u_690 in ipairs({
+            { "Casts", "\240\159\142\163 START CASTS GOAL" },
+            { "Likes", "\240\159\145\141 START LIKES GOAL" }
+        }) do
+            local v691 = v_u_14.button(v687, v_u_690[2], v_u_14.Purple, {
+                ["Name"] = nil,
+                ["ZIndex"] = 4,
+                ["TextStroke"] = 2.5,
+                ["Name"] = "Start" .. v_u_690[1]
+            })
+            v691.LayoutOrder = v689
+            v_u_16.onClick(v691, function()
+                -- upvalues: (copy) v_u_678, (ref) v_u_16, (copy) v_u_690, (ref) v_u_109, (ref) v_u_688, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121
+                local v692 = v_u_678.Text:gsub("%D", "")
+                local v693 = tonumber(v692)
+                if not v693 or v693 < 1 then
+                    v_u_16.toast("Type the amount in the box first.", "error", 3)
+                    v693 = nil
+                end
+                if v693 then
+                    local v694 = {
+                        ["Kind"] = v_u_690[1],
+                        ["Target"] = v693,
+                        ["Reward"] = v_u_109[v_u_688][1]
+                    }
+                    if v_u_154 then
+                        return
+                    end
+                    v_u_154 = true
+                    local v695, v696 = v_u_13.invoke("Admin", "Goal", v694, v_u_121)
+                    v_u_154 = false
+                    if v696 then
+                        v_u_16.toast(v696, v695 and "gold" or "error", 4)
+                    end
+                end
+            end)
+        end
+        local v697 = v_u_14.button(v687, "\226\156\143\239\184\143 SET COUNT NOW", v_u_14.Blue, {
+            ["Name"] = "SetLikes",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5
+        })
+        v697.LayoutOrder = 3
+        v_u_16.onClick(v697, function()
+            -- upvalues: (copy) v_u_678, (ref) v_u_16, (ref) v_u_154, (ref) v_u_13, (ref) v_u_121
+            local v698 = v_u_678.Text:gsub("%D", "")
+            local v699 = tonumber(v698)
+            if not v699 or v699 < 1 then
+                v_u_16.toast("Type the amount in the box first.", "error", 3)
+                v699 = nil
+            end
+            if v699 then
+                if v_u_154 then
+                    return
+                end
+                v_u_154 = true
+                local v700, v701 = v_u_13.invoke("Admin", "GoalSet", v699, v_u_121)
+                v_u_154 = false
+                if v701 then
+                    v_u_16.toast(v701, v700 and "gold" or "error", 4)
+                end
+            end
+        end)
+        local v702 = v_u_14.button(v687, "\240\159\155\145 END GOAL", v_u_14.Red, {
+            ["Name"] = "EndGoal",
+            ["ZIndex"] = 4,
+            ["TextStroke"] = 2.5
+        })
+        v702.LayoutOrder = 4
+        v_u_16.onClick(v702, function()
+            -- upvalues: (ref) v_u_154, (ref) v_u_13, (ref) v_u_121, (ref) v_u_16
+            if not v_u_154 then
+                v_u_154 = true
+                local v703, v704 = v_u_13.invoke("Admin", "GoalEnd", nil, v_u_121)
+                v_u_154 = false
+                if v704 then
+                    v_u_16.toast(v704, v703 and "gold" or "error", 4)
+                end
+            end
+        end)
+        v_u_131("\240\159\142\137 HYPE")
+        local v705 = v_u_136(2, 46)
+        v153(v705, "\226\143\179 COUNTDOWN 10s", v_u_14.Red, "Countdown", 10, false)
+        v153(v705, "\240\159\142\137 PARTY 20s", v_u_14.Purple, "Party", 20, false)
+        local v_u_706 = {}
+        local function v719() -- name: addEventButtons
+            -- upvalues: (copy) v_u_706, (copy) v_u_131, (copy) v_u_136, (ref) v_u_10, (ref) v_u_14, (ref) v_u_16, (ref) v_u_121, (ref) v_u_12, (ref) v_u_154, (ref) v_u_13
+            if not next(v_u_706) and workspace:GetAttribute("EventsOn") == true then
+                v_u_131("\240\159\140\169\239\184\143 EVENTS (only you can start them)")
+                local v707 = v_u_136(2, 46)
+                for _, v_u_708 in ipairs(v_u_10.Events) do
+                    local v709 = v_u_708.Storm == "Kaiju" and v_u_14.Green or (v_u_708.Storm == "Egg" and v_u_14.Gold or v_u_708.Storm == "Shiny" and { Color3.fromRGB(130, 255, 222), Color3.fromRGB(20, 186, 146) } or (v_u_708.PanelColors or v_u_14.Blue))
+                    local v710, v711 = v_u_14.button(v707, "Start " .. (v_u_708.Icon == "" and "" or (v_u_708.Icon .. " " or "")) .. v_u_708.Name, v709, {
+                        ["ZIndex"] = 4
+                    })
+                    local v_u_712 = {
+                        ["e"] = v_u_708,
+                        ["label"] = v711
+                    }
+                    v_u_706[v_u_708.Id] = v_u_712
+                    v_u_16.onClick(v710, function()
+                        -- upvalues: (ref) v_u_121, (copy) v_u_712, (ref) v_u_12, (copy) v_u_708, (ref) v_u_154, (ref) v_u_13, (ref) v_u_16
+                        if v_u_121 and (not v_u_712.armed or os.clock() - v_u_712.armed > 3) then
+                            v_u_712.armed = os.clock()
+                            v_u_12.Play("Tick")
+                            return
+                        else
+                            v_u_712.armed = nil
+                            local v713 = v_u_708
+                            local v714
+                            if workspace:GetAttribute("EventsOn") == true then
+                                v714 = (workspace:GetAttribute(v713.Id .. "Ends") or 0) > workspace:GetServerTimeNow()
+                            else
+                                v714 = false
+                            end
+                            local v715 = v714 and "StopEvent" or "StartEvent"
+                            local v716 = v_u_708.Id
+                            if not v_u_154 then
+                                v_u_154 = true
+                                local v717, v718 = v_u_13.invoke("Admin", v715, v716, v_u_121)
+                                v_u_154 = false
+                                if v718 then
+                                    v_u_16.toast(v718, v717 and "gold" or "error", 4)
+                                end
+                            end
+                        end
+                    end)
+                end
+            end
+        end
+        v719()
+        workspace:GetAttributeChangedSignal("EventsOn"):Connect(v719)
+        task.spawn(function()
+            -- upvalues: (copy) v_u_110, (ref) v_u_16, (copy) v_u_220, (ref) v_u_1, (ref) v_u_121, (ref) v_u_120, (ref) v_u_107, (copy) v_u_706
+            while true do
+                while true do
+                    if not v_u_110.Parent then
+                        return
+                    end
+                    if v_u_16.isOpen("Admin") then
+                        break
+                    end
+                    task.wait(0.1)
+                end
+                local v720 = (workspace:GetAttribute("ServerLuckEnds") or 0) - workspace:GetServerTimeNow()
+                local v721 = workspace:GetAttribute("ServerLuck") or 1
+                local v722
+                if v720 > 0 and v721 > 1 then
+                    local v723 = string.format
+                    local v724 = v720 / 60
+                    local v725 = math.floor(v724)
+                    local v726 = v720 % 60
+                    v722 = v723("<font color=\"#7CFF3C\">x%d</font> for %d:%02d", v721, v725, (math.floor(v726))) or "off"
+                else
+                    v722 = "off"
+                end
+                v_u_220.Text = string.format("Server Luck here: %s   \226\128\162   %d in this server   \226\128\162   %s", v722, #v_u_1:GetPlayers(), v_u_121 and "<font color=\"#F08CFF\">\240\159\140\141 ALL SERVERS</font>" or "<font color=\"#7FD3FF\">\240\159\143\160 THIS SERVER</font>")
+                if v_u_120 then
+                    v_u_120.Color = v_u_107(os.clock() * 0.4)
+                end
+                for _, v727 in pairs(v_u_706) do
+                    if not v727.label then
+                        continue
+                    end
+                    local v728 = (workspace:GetAttribute(v727.e.Id .. "Ends") or 0) - workspace:GetServerTimeNow()
+                    if v727.armed and os.clock() - v727.armed <= 3 then
+                        v727.label.Text = "TAP AGAIN: ALL SERVERS!"
+                    else
+                        local v729 = (v727.e.Icon == "" and "" or (v727.e.Icon .. " " or "")) .. v727.e.Name
+                        local v730 = v727.label
+                        local v731 = v727.e
+                        local v732
+                        if workspace:GetAttribute("EventsOn") == true then
+                            v732 = (workspace:GetAttribute(v731.Id .. "Ends") or 0) > workspace:GetServerTimeNow()
+                        else
+                            v732 = false
+                        end
+                        local v733
+                        if v732 then
+                            local v734 = string.format
+                            local v735 = v728 / 60
+                            local v736 = math.floor(v735)
+                            local v737 = v728 % 60
+                            v733 = v734("Stop %s (%d:%02d)", v729, v736, (math.floor(v737)))
+                            if v733 then
+                                v730.Text = v733
+                            else
+                                v733 = "Start " .. v729
+                                v730.Text = v733
+                            end
+                        else
+                            v733 = "Start " .. v729
+                            v730.Text = v733
+                        end
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
     end
 end
-return v23
+local v_u_739 = {
+    ["Leviathan"] = { "RoarBig", "BigSplash" },
+    ["AnomalyLeviathan"] = { "RoarBig", "Screech", "BigSplash" },
+    ["PirateLeviathan"] = { "Boom", "RoarBig", "BigSplash" },
+    ["InkLeviathan"] = { "Boom", "RoarBig", "BigSplash" },
+    ["Announce"] = { "Reveal" },
+    ["Luck"] = { "LuckTier", "Sparkle" },
+    ["Gift"] = { "CoinShower", "WinSmall" },
+    ["Cast"] = { "Jackpot" },
+    ["Boost"] = { "Upgrade", "Sparkle" }
+}
+local v_u_740 = Color3.fromRGB(255, 205, 60)
+local v_u_741 = Color3.fromRGB(255, 244, 218)
+local v_u_742 = Color3.fromRGB(46, 26, 4)
+local v_u_743 = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 249, 214)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 216, 77)), ColorSequenceKeypoint.new(1, Color3.fromRGB(240, 160, 28)) })
+local v_u_744 = {
+    v_u_740,
+    v_u_740,
+    Color3.fromRGB(255, 232, 140),
+    Color3.fromRGB(255, 232, 140),
+    Color3.fromRGB(255, 180, 40),
+    Color3.fromRGB(255, 250, 240),
+    Color3.fromRGB(255, 250, 240),
+    Color3.fromRGB(255, 112, 190),
+    Color3.fromRGB(96, 204, 255),
+    Color3.fromRGB(120, 240, 160),
+    Color3.fromRGB(190, 145, 255)
+}
+local function v_u_746(p745) -- name: noEmoji
+    return p745:gsub("[\240-\244][\128-\191][\128-\191][\128-\191]", ""):gsub("\226[\140-\159][\128-\191]", ""):gsub("\226[\172-\175][\128-\191]", ""):gsub("\239\184\143", ""):gsub("\226\128\141", ""):gsub("%s%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+end
+local function v_u_752(p747, p748) -- name: fxLabel
+    -- upvalues: (copy) v_u_14, (copy) v_u_742
+    local v749 = Instance.new("TextLabel")
+    v749.Name = p748.Name or "Words"
+    v749.BackgroundTransparency = 1
+    v749.AnchorPoint = p748.AnchorPoint or Vector2.new(0.5, 0)
+    v749.Position = p748.Position or UDim2.fromScale(0.5, 0)
+    v749.Size = p748.Size or UDim2.fromScale(1, 1)
+    v749.FontFace = p748.Font or v_u_14.Font
+    v749.Text = ""
+    v749.RichText = true
+    v749.TextColor3 = p748.Color or Color3.new(1, 1, 1)
+    v749.TextWrapped = true
+    v749.TextScaled = true
+    v749.TextXAlignment = p748.XAlign or Enum.TextXAlignment.Center
+    v749.TextYAlignment = p748.YAlign or Enum.TextYAlignment.Center
+    v749.ZIndex = p748.ZIndex or 5
+    local v750 = Instance.new("UITextSizeConstraint")
+    v750.MaxTextSize = p748.Max or 36
+    v750.MinTextSize = p748.Min or 6
+    v750.Parent = v749
+    if p748.Stroke then
+        local v751 = Instance.new("UIStroke")
+        v751.Thickness = p748.Stroke
+        v751.Color = p748.StrokeColor or v_u_742
+        v751.LineJoinMode = Enum.LineJoinMode.Round
+        v751.Parent = v749
+    end
+    v749.Parent = p747
+    return v749
+end
+local function v_u_761(p753, p754) -- name: goldLabel
+    -- upvalues: (copy) v_u_752, (copy) v_u_743, (copy) v_u_7
+    local v_u_755 = v_u_752(p753, p754)
+    local v756 = Instance.new("UIGradient")
+    v756.Rotation = 90
+    v756.Color = v_u_743
+    v756.Parent = v_u_755
+    local v_u_757 = v_u_752(v_u_755, {
+        ["Name"] = "Shine",
+        ["Font"] = nil,
+        ["Max"] = nil,
+        ["Min"] = nil,
+        ["Wrap"] = nil,
+        ["XAlign"] = nil,
+        ["YAlign"] = nil,
+        ["AnchorPoint"] = nil,
+        ["Position"] = nil,
+        ["Size"] = nil,
+        ["ZIndex"] = nil,
+        ["Font"] = p754.Font,
+        ["Max"] = p754.Max,
+        ["Min"] = p754.Min,
+        ["Wrap"] = p754.Wrap,
+        ["XAlign"] = p754.XAlign,
+        ["YAlign"] = p754.YAlign,
+        ["AnchorPoint"] = Vector2.zero,
+        ["Position"] = UDim2.new(),
+        ["Size"] = UDim2.fromScale(1, 1),
+        ["ZIndex"] = v_u_755.ZIndex + 1
+    })
+    local v_u_758 = Instance.new("UIGradient")
+    v_u_758.Rotation = 18
+    v_u_758.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.4, 1),
+        NumberSequenceKeypoint.new(0.5, 0.2),
+        NumberSequenceKeypoint.new(0.6, 1),
+        NumberSequenceKeypoint.new(1, 1)
+    })
+    v_u_758.Offset = Vector2.new(-1, 0)
+    v_u_758.Parent = v_u_757
+    return v_u_755, function(p759) -- name: set
+        -- upvalues: (copy) v_u_755, (copy) v_u_757
+        v_u_755.Text = p759
+        v_u_757.Text = p759
+    end, function(p760) -- name: shine
+        -- upvalues: (copy) v_u_758, (ref) v_u_7
+        v_u_758.Offset = Vector2.new(-1, 0)
+        v_u_7:Create(v_u_758, TweenInfo.new(p760 or 0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            ["Offset"] = Vector2.new(1, 0)
+        }):Play()
+    end
+end
+local function v_u_982() -- name: setupAdminBanners
+    -- upvalues: (copy) v_u_2, (copy) v_u_19, (copy) v_u_740, (copy) v_u_744, (copy) v_u_761, (copy) v_u_752, (copy) v_u_14, (copy) v_u_741, (copy) v_u_8, (copy) v_u_16, (copy) v_u_7, (copy) v_u_12, (copy) v_u_9, (copy) v_u_746, (copy) v_u_739
+    local v762 = v_u_2:WaitForChild("Remotes"):WaitForChild("AdminBanner", 30)
+    if v762 then
+        task.spawn(function()
+            -- upvalues: (ref) v_u_2, (ref) v_u_19
+            local v763 = v_u_2.Remotes:WaitForChild("MyLocale", 30)
+            if v763 then
+                local v764, v765 = pcall(function()
+                    return game:GetService("LocalizationService").RobloxLocaleId
+                end)
+                if not v764 or (v765 == "" or not v765) then
+                    v765 = v_u_19.LocaleId
+                end
+                v763:FireServer(v765)
+            end
+        end)
+        local v_u_766 = Instance.new("ScreenGui")
+        v_u_766.Name = "AdminBannerGui"
+        v_u_766.DisplayOrder = 70
+        v_u_766.IgnoreGuiInset = true
+        v_u_766.ResetOnSpawn = false
+        v_u_766.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        v_u_766.Parent = v_u_19.PlayerGui
+        local v_u_767 = {}
+        for _, v768 in ipairs({
+            { UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.2), 90 },
+            { UDim2.fromScale(0, 0.8), UDim2.fromScale(1, 0.2), -90 },
+            { UDim2.fromScale(0, 0), UDim2.fromScale(0.14, 1), 0 },
+            { UDim2.fromScale(0.86, 0), UDim2.fromScale(0.14, 1), 180 }
+        }) do
+            local v769 = Instance.new("Frame")
+            v769.Name = "Edge"
+            v769.BorderSizePixel = 0
+            v769.BackgroundColor3 = v_u_740
+            v769.BackgroundTransparency = 1
+            local v770 = v768[1]
+            local v771 = v768[2]
+            v769.Position = v770
+            v769.Size = v771
+            v769.ZIndex = 1
+            local v772 = Instance.new("UIGradient")
+            v772.Rotation = v768[3]
+            v772.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.55), NumberSequenceKeypoint.new(1, 1) })
+            v772.Parent = v769
+            v769.Parent = v_u_766
+            table.insert(v_u_767, v769)
+        end
+        local v_u_773 = Instance.new("Frame")
+        v_u_773.Name = "Confetti"
+        v_u_773.BackgroundTransparency = 1
+        v_u_773.Size = UDim2.fromScale(1, 1)
+        v_u_773.ZIndex = 2
+        v_u_773.Parent = v_u_766
+        local v_u_774 = {}
+        local function v_u_796(p775, p776, p777) -- name: cannon
+            -- upvalues: (copy) v_u_766, (copy) v_u_774, (ref) v_u_744, (copy) v_u_773
+            local v778 = v_u_766.AbsoluteSize
+            local v779 = workspace.CurrentCamera.ViewportSize
+            local v780 = v779.X / 1280
+            local v781 = v779.Y / 720
+            local v782 = math.min(v780, v781)
+            local v783 = math.clamp(v782, 0.45, 1.3)
+            local v784 = os.clock()
+            local v785 = 240 - #v_u_774
+            for _ = 1, math.min(p776, v785) do
+                local v786 = Instance.new("Frame")
+                v786.Name = "Bit"
+                v786.BorderSizePixel = 0
+                v786.AnchorPoint = Vector2.new(0.5, 0.5)
+                v786.BackgroundColor3 = v_u_744[math.random(#v_u_744)]
+                v786.ZIndex = 2
+                local v787 = (7 + math.random() * 5) * v783
+                local v788 = (12 + math.random() * 8) * v783
+                local v789 = p775 < 0 and v778.X * 0.03 or v778.X * 0.97
+                local v790 = v778.Y + 10 * v783
+                local v791 = 14 + math.random() * 34
+                local v792 = math.rad(v791)
+                local v793 = (1150 + math.random() * 700) * v783 * (p777 or 1)
+                v786.Size = UDim2.fromOffset(v787, v788)
+                v786.Position = UDim2.fromOffset(v789, v790)
+                v786.Parent = v_u_773
+                local v794 = v_u_774
+                local v795 = {
+                    ["f"] = v786,
+                    ["x"] = v789,
+                    ["y"] = v790,
+                    ["vx"] = -p775 * math.sin(v792) * v793,
+                    ["vy"] = -math.cos(v792) * v793,
+                    ["w"] = v787,
+                    ["h"] = v788,
+                    ["rot"] = math.random(0, 359),
+                    ["spin"] = (math.random() * 2 - 1) * 400,
+                    ["flip"] = 5 + math.random() * 7,
+                    ["phase"] = math.random() * 6.3,
+                    ["born"] = v784 - math.random() * 0.06,
+                    ["life"] = 2.8 + math.random() * 1.2
+                }
+                table.insert(v794, v795)
+            end
+        end
+        local v_u_797 = Instance.new("Frame")
+        v_u_797.Name = "Banner"
+        v_u_797.BackgroundTransparency = 1
+        v_u_797.AnchorPoint = Vector2.new(0.5, 0)
+        v_u_797.Position = UDim2.new(0.5, 0, 0, 112)
+        v_u_797.Size = UDim2.fromOffset(760, 150)
+        v_u_797.Visible = false
+        v_u_797.ZIndex = 5
+        v_u_797.Parent = v_u_766
+        local v_u_798 = Instance.new("UIScale")
+        v_u_798.Parent = v_u_797
+        local v_u_799 = Instance.new("CanvasGroup")
+        v_u_799.Name = "Words"
+        v_u_799.BackgroundTransparency = 1
+        v_u_799.Size = UDim2.fromScale(1, 1)
+        v_u_799.GroupTransparency = 1
+        v_u_799.ZIndex = 5
+        v_u_799.Parent = v_u_797
+        local v_u_800, v_u_801, v_u_802 = v_u_761(v_u_799, {
+            ["Name"] = "Title",
+            ["Max"] = 36,
+            ["Min"] = 12,
+            ["Stroke"] = 3,
+            ["Size"] = nil,
+            ["Size"] = UDim2.new(1, -20, 0, 44)
+        })
+        local v_u_803 = Instance.new("UIScale")
+        v_u_803.Parent = v_u_800
+        local v_u_804 = Instance.new("Frame")
+        v_u_804.Name = "Rule"
+        v_u_804.AnchorPoint = Vector2.new(0.5, 0)
+        v_u_804.BorderSizePixel = 0
+        v_u_804.BackgroundColor3 = Color3.new(1, 1, 1)
+        v_u_804.Size = UDim2.fromOffset(0, 3)
+        v_u_804.ZIndex = 5
+        local v805 = Instance.new("UIGradient")
+        v805.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, v_u_740), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 246, 200)), ColorSequenceKeypoint.new(1, v_u_740) })
+        v805.Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.25, 0.05),
+            NumberSequenceKeypoint.new(0.75, 0.05),
+            NumberSequenceKeypoint.new(1, 1)
+        })
+        v805.Parent = v_u_804
+        v_u_804.Parent = v_u_799
+        local v_u_806 = v_u_752(v_u_799, {
+            ["Name"] = "Line",
+            ["Font"] = nil,
+            ["Color"] = nil,
+            ["Stroke"] = 2,
+            ["Max"] = 19,
+            ["Wrap"] = true,
+            ["YAlign"] = nil,
+            ["Size"] = nil,
+            ["Font"] = v_u_14.FontBold,
+            ["Color"] = v_u_741,
+            ["YAlign"] = Enum.TextYAlignment.Top,
+            ["Size"] = UDim2.new(1, -60, 0, 46)
+        })
+        local v_u_807 = Instance.new("Frame")
+        v_u_807.Name = "Countdown"
+        v_u_807.BackgroundTransparency = 1
+        v_u_807.AnchorPoint = Vector2.new(0.5, 0)
+        v_u_807.Size = UDim2.fromOffset(104, 104)
+        v_u_807.Visible = false
+        v_u_807.ZIndex = 5
+        v_u_807.Parent = v_u_766
+        local v_u_808 = Instance.new("UIScale")
+        v_u_808.Parent = v_u_807
+        local v_u_809 = Instance.new("Frame")
+        v_u_809.Name = "Face"
+        v_u_809.BackgroundTransparency = 1
+        v_u_809.AnchorPoint = Vector2.new(0.5, 0.5)
+        v_u_809.Position = UDim2.fromScale(0.5, 0.5)
+        v_u_809.Size = UDim2.fromScale(1, 1)
+        v_u_809.ZIndex = 5
+        v_u_809.Parent = v_u_807
+        local v_u_810 = Instance.new("UIScale")
+        v_u_810.Parent = v_u_809
+        local function v815(p811, p812) -- name: disc
+            -- upvalues: (ref) v_u_14, (ref) v_u_740, (copy) v_u_809
+            local v813 = Instance.new("Frame")
+            v813.Name = p811
+            v813.AnchorPoint = Vector2.new(0.5, 0.5)
+            v813.Position = UDim2.fromScale(0.5, 0.5)
+            v813.Size = UDim2.fromScale(0.82, 0.82)
+            v813.BackgroundColor3 = Color3.fromRGB(26, 17, 6)
+            v813.BackgroundTransparency = p812 and 0.28 or 1
+            v813.ZIndex = 5
+            v_u_14.corner(v813, UDim.new(0.5, 0))
+            local v814 = Instance.new("UIStroke")
+            v814.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            v814.Thickness = 3
+            v814.Color = v_u_740
+            v814.Parent = v813
+            v813.Parent = v_u_809
+            return v813, v814
+        end
+        v815("Plate", true)
+        local v_u_816, v_u_817 = v815("Ripple", false)
+        local v818, v_u_819, v_u_820 = v_u_761(v_u_809, {
+            ["Name"] = "Count",
+            ["Max"] = 50,
+            ["Stroke"] = 3,
+            ["AnchorPoint"] = nil,
+            ["Position"] = nil,
+            ["Size"] = nil,
+            ["ZIndex"] = 6,
+            ["AnchorPoint"] = Vector2.new(0.5, 0.5),
+            ["Position"] = UDim2.fromScale(0.5, 0.53),
+            ["Size"] = UDim2.fromScale(0.62, 0.5)
+        })
+        local v_u_821 = Instance.new("UIScale")
+        v_u_821.Parent = v818
+        workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() -- name: fit
+            -- upvalues: (copy) v_u_798, (copy) v_u_808, (copy) v_u_807
+            local v822 = workspace.CurrentCamera.ViewportSize
+            local v823 = v822.X / 1280
+            local v824 = v822.Y / 720
+            local v825 = math.min(v823, v824)
+            local v826 = math.clamp(v825, 0.45, 1.15)
+            v_u_798.Scale = v826
+            v_u_808.Scale = v826
+            v_u_807.Position = UDim2.new(0.5, 0, 0, 112 + 108 * v826)
+        end)
+        local v827 = workspace.CurrentCamera.ViewportSize
+        local v828 = v827.X / 1280
+        local v829 = v827.Y / 720
+        local v830 = math.min(v828, v829)
+        local v831 = math.clamp(v830, 0.45, 1.15)
+        v_u_798.Scale = v831
+        v_u_808.Scale = v831
+        v_u_807.Position = UDim2.new(0.5, 0, 0, 112 + 108 * v831)
+        local v_u_955 = -10
+        local v_u_945 = 0
+        local v_u_834 = 0
+        local v_u_835 = 0
+        local v_u_836 = -1
+        v_u_8.RenderStepped:Connect(function(p837)
+            -- upvalues: (ref) v_u_955, (ref) v_u_945, (ref) v_u_835, (ref) v_u_834, (ref) v_u_836, (copy) v_u_767, (copy) v_u_774, (copy) v_u_766
+            local v838 = os.clock()
+            local v839 = v838 - v_u_955
+            local v840 = v839 >= 1.3 and 0 or v_u_945 * (v839 < 0.12 and v839 / 0.12 or (1 - (v839 - 0.12) / 1.18) ^ 1.5)
+            if v838 < v_u_835 + 0.8 then
+                local v841 = (v838 - v_u_834) / 0.6
+                local v842 = math.clamp(v841, 0, 1)
+                local v843 = (v_u_835 + 0.8 - v838) / 0.8
+                local v844 = math.clamp(v843, 0, 1)
+                local v845 = (v838 - v_u_834) * 3.4
+                local v846 = (math.sin(v845) * 0.22 + 0.5) * math.min(v842, v844)
+                v840 = math.max(v840, v846)
+            end
+            local v847 = math.clamp(v840, 0, 1)
+            local v848 = v847 - v_u_836
+            if math.abs(v848) > 0.004 then
+                v_u_836 = v847
+                for _, v849 in ipairs(v_u_767) do
+                    v849.BackgroundTransparency = 1 - v847 * 0.65
+                end
+            end
+            if #v_u_774 > 0 then
+                local v850 = v_u_766.AbsoluteSize
+                local v851 = workspace.CurrentCamera.ViewportSize
+                local v852 = v851.X / 1280
+                local v853 = v851.Y / 720
+                local v854 = math.min(v852, v853)
+                local v855 = math.clamp(v854, 0.45, 1.3)
+                for v856 = #v_u_774, 1, -1 do
+                    local v857 = v_u_774[v856]
+                    local v858 = v838 - v857.born
+                    local v859 = -(v857.vy < 0 and 3.2 or 5.2) * p837
+                    local v860 = math.exp(v859)
+                    v857.vy = (v857.vy + 1300 * v855 * p837) * v860
+                    v857.vx = v857.vx * v860
+                    local v861 = v857.x
+                    local v862 = v857.vx
+                    local v863 = v858 * 3.6 + v857.phase
+                    v857.x = v861 + (v862 + math.sin(v863) * 38 * v855) * p837
+                    v857.y = v857.y + v857.vy * p837
+                    v857.rot = v857.rot + v857.spin * p837
+                    local v864 = v857.f
+                    v864.Position = UDim2.fromOffset(v857.x, v857.y)
+                    v864.Rotation = v857.rot
+                    local v865 = UDim2.fromOffset
+                    local v866 = v857.w
+                    local v867 = v858 * v857.flip + v857.phase
+                    local v868 = math.cos(v867)
+                    local v869 = math.abs(v868)
+                    v864.Size = v865(v866 * math.max(0.18, v869), v857.h)
+                    local v870 = (v857.life - v858) / 0.5
+                    v864.BackgroundTransparency = 1 - math.clamp(v870, 0, 1)
+                    if v857.life > v858 and v857.y <= v850.Y + 30 then
+                        continue
+                    end
+                    v864:Destroy()
+                    table.remove(v_u_774, v856)
+                end
+            end
+        end)
+        local v_u_871 = 0
+        local v_u_872 = nil
+        local function v_u_882(p873) -- name: showBanner
+            -- upvalues: (ref) v_u_16, (ref) v_u_871, (ref) v_u_872, (copy) v_u_800, (copy) v_u_801, (copy) v_u_804, (copy) v_u_806, (copy) v_u_797, (copy) v_u_799, (copy) v_u_803, (ref) v_u_7, (copy) v_u_802
+            local v874 = p873.title or ""
+            local v875 = p873.line or ""
+            local v876 = v874 .. ((v874 == "" or v875 == "") and "" or ": ") .. v875
+            if v_u_16.menuUp() then
+                v_u_16.toast(v876, "gold", p873.seconds or 6)
+            else
+                v_u_871 = v_u_871 + 1
+                local v_u_877 = v_u_871
+                v_u_872 = {
+                    ["text"] = v876,
+                    ["ends"] = os.clock() + (p873.seconds or 6)
+                }
+                local v878
+                if p873.wrap == true and utf8.len(p873.title or "") ~= nil then
+                    v878 = utf8.len(p873.title) > 34
+                else
+                    v878 = false
+                end
+                local v879 = v878 and 68 or 44
+                v_u_800.Size = UDim2.new(1, -20, 0, v879)
+                v_u_801(p873.title or "")
+                v_u_804.Position = UDim2.new(0.5, 0, 0, v879 + 6)
+                v_u_806.Position = UDim2.new(0.5, 0, 0, v879 + 17)
+                v_u_806.Text = p873.line or ""
+                v_u_806.Visible = (p873.line or "") ~= ""
+                v_u_797.Visible = true
+                v_u_799.GroupTransparency = 1
+                v_u_797.Position = UDim2.new(0.5, 0, 0, 100)
+                v_u_803.Scale = 1.22
+                v_u_804.Size = UDim2.fromOffset(0, 3)
+                v_u_7:Create(v_u_799, TweenInfo.new(0.28, Enum.EasingStyle.Quad), {
+                    ["GroupTransparency"] = 0
+                }):Play()
+                v_u_7:Create(v_u_797, TweenInfo.new(0.45, Enum.EasingStyle.Quint), {
+                    ["Position"] = UDim2.new(0.5, 0, 0, 112)
+                }):Play()
+                require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_803, 0.5, 1, Enum.EasingStyle.Back)
+                v_u_7:Create(v_u_804, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.1), {
+                    ["Size"] = UDim2.fromOffset(340, 3)
+                }):Play()
+                task.delay(0.2, function()
+                    -- upvalues: (ref) v_u_871, (copy) v_u_877, (ref) v_u_802
+                    if v_u_871 == v_u_877 then
+                        v_u_802(0.8)
+                    end
+                end)
+                local v880 = p873.seconds or 6
+                if v880 > 4 then
+                    task.delay(v880 * 0.55, function()
+                        -- upvalues: (ref) v_u_871, (copy) v_u_877, (ref) v_u_802
+                        if v_u_871 == v_u_877 then
+                            v_u_802(0.8)
+                        end
+                    end)
+                end
+                task.delay(v880, function()
+                    -- upvalues: (ref) v_u_871, (copy) v_u_877, (ref) v_u_872, (ref) v_u_7, (ref) v_u_799, (ref) v_u_797
+                    if v_u_871 == v_u_877 then
+                        v_u_872 = nil
+                        v_u_7:Create(v_u_799, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {
+                            ["GroupTransparency"] = 1
+                        }):Play()
+                        local v881 = v_u_7:Create(v_u_797, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {
+                            ["Position"] = UDim2.new(0.5, 0, 0, 102)
+                        })
+                        v881:Play()
+                        v881.Completed:Wait()
+                        if v_u_871 == v_u_877 then
+                            v_u_797.Visible = false
+                        end
+                    end
+                end)
+            end
+        end
+        v_u_8.Heartbeat:Connect(function()
+            -- upvalues: (ref) v_u_872, (copy) v_u_797, (ref) v_u_16, (ref) v_u_871
+            local v883 = v_u_872
+            if v883 and (v_u_797.Visible and v_u_16.menuUp()) then
+                v_u_872 = nil
+                v_u_871 = v_u_871 + 1
+                v_u_797.Visible = false
+                local v884 = v883.ends - os.clock()
+                if v884 > 0.6 then
+                    v_u_16.toast(v883.text, "gold", v884)
+                end
+            end
+        end)
+        local v_u_947 = 0
+        local v_u_886 = 0
+        local function v_u_896(p_u_887) -- name: party
+            -- upvalues: (ref) v_u_886, (ref) v_u_955, (ref) v_u_945, (ref) v_u_835, (ref) v_u_834, (copy) v_u_796
+            v_u_886 = v_u_886 + 1
+            local v_u_888 = v_u_886
+            v_u_955 = os.clock()
+            v_u_945 = 1
+            local v889 = os.clock()
+            if v_u_835 < v889 then
+                v_u_834 = v889
+            end
+            local v890 = v_u_835
+            local v891 = v889 + p_u_887
+            v_u_835 = math.max(v890, v891)
+            v_u_796(-1, 30, 1.2)
+            v_u_796(1, 30, 1.2)
+            task.spawn(function()
+                -- upvalues: (copy) p_u_887, (ref) v_u_886, (copy) v_u_888, (ref) v_u_796
+                local v892 = os.clock()
+                local v893 = 0
+                while true do
+                    local v894 = p_u_887
+                    if os.clock() - v892 >= math.min(v894, 14) - 1 then
+                        break
+                    end
+                    task.wait(2.8)
+                    if v_u_886 ~= v_u_888 then
+                        return
+                    end
+                    v893 = v893 + 1
+                    local v_u_895 = v893 % 2 == 0 and -1 or 1
+                    v_u_796(v_u_895, 18)
+                    task.delay(0.25, function()
+                        -- upvalues: (ref) v_u_886, (ref) v_u_888, (ref) v_u_796, (copy) v_u_895
+                        if v_u_886 == v_u_888 then
+                            v_u_796(-v_u_895, 18)
+                        end
+                    end)
+                end
+            end)
+        end
+        v762.OnClientEvent:Connect(function(p897)
+            -- upvalues: (ref) v_u_19, (copy) v_u_896, (ref) v_u_12, (ref) v_u_746, (ref) v_u_16, (ref) v_u_9, (copy) v_u_882, (ref) v_u_947, (copy) v_u_807, (copy) v_u_810, (copy) v_u_819, (copy) v_u_821, (copy) v_u_816, (copy) v_u_817, (ref) v_u_7, (ref) v_u_955, (ref) v_u_945, (copy) v_u_820, (copy) v_u_796, (ref) v_u_739
+            -- control flow flattened: this region could not be structured without a goto (unsupported in Luau), so it was lowered to the state-machine dispatch loop below to keep the output runnable.
+            local v934, v935, v936, v937, v938, v939, v940, v941, v942, v_u_943, v944, v946, v948, v949, v950, v951, v952, v953, v954, v956, v957, v958, v959, v960, v961, v962, v_u_963, v964, v965, v966, v967, v968, v_u_969, v970, v971, v972
+            local v934, v935, v936, v937, v938, v939, v940, v941, v942, v_u_943, v944, v_u_945, v946, v_u_947, v948, v949, v950, v951, v952, v953, v954, v_u_955, v956, v957, v958, v959, v960, v961, v962, v_u_963, v964, v965, v966, v967, v968, v_u_969, v970, v971, v972
+            local v973 = 6
+            while true do
+                if v973 == 1 then
+                    if v_u_19:GetAttribute("World") ~= 2 then
+                        return
+                    end
+                    v973 = 3
+                elseif v973 == 2 then
+                    if p897.Auto == true then
+                        v973 = 5
+                    else
+                        v973 = 4
+                    end
+                elseif v973 == 3 then
+                    if p897.Auto == true then
+                        v938, v967 = pcall(function()
+                            return require(script.Parent.AutoAbuse).quiet()
+                        end)
+                        if v938 and v967 == true then
+                            return
+                        end
+                    end
+                    if p897.Kind == "Party" and p897.Bare == true then
+                        v958 = v_u_896
+                        v939 = p897.Seconds
+                        v949 = tonumber(v939) or 20
+                        v958((math.clamp(v949, 5, 60)))
+                        v_u_12.Play("WinBig")
+                        v_u_12.Play("CoinShower")
+                        return
+                    elseif p897.Small == true then
+                        v950 = v_u_746
+                        v959 = p897.Title
+                        v968 = v950(type(v959) == "string" and (p897.Title or "") or "")
+                        v948 = p897.Text
+                        v935 = type(v948) == "string" and (p897.Text or "") or ""
+                        v_u_16.toast(v968 .. (v935 == "" and "" or ("  " .. v935 or "")), "gold", 3.5, "LegendCaught")
+                        return
+                    else
+                        v936 = p897.Kind
+                        v957 = p897.Title
+                        v966 = type(v957) == "string" and (p897.Title or "") or ""
+                        v937 = p897.Text
+                        v951 = type(v937) == "string" and (p897.Text or "") or ""
+                        v_u_969 = v966 .. (v951 == "" and "" or ("  " .. v951 or ""))
+                        v946 = function()
+                            -- upvalues: (ref) v_u_9, (copy) v_u_969
+                            local v974 = v_u_9:FindFirstChild("TextChannels")
+                            if v974 then
+                                v974 = v974:FindFirstChild("RBXGeneral")
+                            end
+                            if v974 then
+                                v974:DisplaySystemMessage("<font color=\"#FFD23C\">" .. v_u_969 .. "</font>")
+                            end
+                        end
+                        pcall(v946)
+                        if v936 == "Goal" then
+                            return
+                        elseif v936 == "Announce" then
+                            v960 = v_u_746(v966)
+                            v940 = v_u_882
+                            v961 = {
+                                ["title"] = nil,
+                                ["line"] = nil,
+                                ["wrap"] = true,
+                                ["seconds"] = nil,
+                                ["title"] = v_u_746(v951),
+                                ["line"] = v960 == "" and "" or ("Announcement from " .. v960 or "")
+                            }
+                            v965 = p897.Seconds
+                            v962 = tonumber(v965) or 8
+                            v961.seconds = math.clamp(v962, 2, 12)
+                            v940(v961)
+                            v_u_12.Play("Reveal")
+                            return
+                        elseif v936 == "Countdown" then
+                            v941 = p897.Seconds
+                            v942 = tonumber(v941) or 10
+                            v_u_943 = math.clamp(v942, 3, 30)
+                            v_u_882({
+                                ["title"] = v_u_746(v966),
+                                ["line"] = v_u_746(v951),
+                                ["seconds"] = v_u_943 + 2.5
+                            })
+                            v_u_947 = v_u_947 + 1
+                            v_u_963 = v_u_947
+                            task.spawn(function()
+                                -- upvalues: (ref) v_u_807, (ref) v_u_810, (ref) v_u_819, (ref) v_u_821, (ref) v_u_816, (ref) v_u_817, (ref) v_u_7, (copy) v_u_943, (ref) v_u_947, (copy) v_u_963, (ref) v_u_12, (ref) v_u_955, (ref) v_u_945, (ref) v_u_820, (ref) v_u_796
+                                v_u_807.Visible = true
+                                v_u_810.Scale = 0
+                                require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_810, 0.35, 1, Enum.EasingStyle.Back)
+                                local function v979(p975, p976) -- name: tick
+                                    -- upvalues: (ref) v_u_819, (ref) v_u_821, (ref) v_u_816, (ref) v_u_817, (ref) v_u_7
+                                    v_u_819(p975)
+                                    v_u_821.Scale = p976 and 0.5 or 1.4
+                                    require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_821, p976 and 0.45 or 0.3, 1, Enum.EasingStyle.Back)
+                                    v_u_816.Size = UDim2.fromScale(0.82, 0.82)
+                                    v_u_817.Transparency = 0
+                                    local v977 = p976 and 0.8 or 0.6
+                                    local v978 = p976 and 1.6 or 1.25
+                                    v_u_7:Create(v_u_816, TweenInfo.new(v977, Enum.EasingStyle.Quad), {
+                                        ["Size"] = UDim2.fromScale(v978, v978)
+                                    }):Play()
+                                    v_u_7:Create(v_u_817, TweenInfo.new(v977, Enum.EasingStyle.Quad), {
+                                        ["Transparency"] = 1
+                                    }):Play()
+                                end
+                                for v980 = v_u_943, 1, -1 do
+                                    if v_u_947 ~= v_u_963 then
+                                        return
+                                    end
+                                    v979(tostring(v980), false)
+                                    v_u_12.Play(v980 <= 3 and "MeterTick" or "Tick")
+                                    if v980 <= 3 then
+                                        v_u_955 = os.clock()
+                                        v_u_945 = 0.45
+                                    end
+                                    task.wait(1)
+                                end
+                                if v_u_947 == v_u_963 then
+                                    v979("GO!", true)
+                                    v_u_820(0.6)
+                                    v_u_955 = os.clock()
+                                    v_u_945 = 1
+                                    v_u_796(-1, 32, 1.2)
+                                    v_u_796(1, 32, 1.2)
+                                    v_u_12.Play("Boom")
+                                    v_u_12.Play("WinBig")
+                                    task.wait(1.7)
+                                    if v_u_947 == v_u_963 then
+                                        require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_810, 0.25, 0, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+                                        task.wait(0.25)
+                                        if v_u_947 == v_u_963 then
+                                            v_u_807.Visible = false
+                                        end
+                                    end
+                                else
+                                    return
+                                end
+                            end)
+                            return
+                        elseif v936 == "Party" then
+                            v_u_882({
+                                ["title"] = nil,
+                                ["line"] = nil,
+                                ["seconds"] = 7,
+                                ["title"] = v_u_746(v966),
+                                ["line"] = v_u_746(v951)
+                            })
+                            v956 = v_u_896
+                            v952 = p897.Seconds
+                            v970 = tonumber(v952) or 20
+                            v956((math.clamp(v970, 5, 60)))
+                            v_u_12.Play("WinBig")
+                            v_u_12.Play("CoinShower")
+                        else
+                            v953 = v_u_882
+                            v944 = {
+                                ["title"] = v_u_746(v966),
+                                ["line"] = v_u_746(v951)
+                            }
+                            v971 = p897.Seconds
+                            v954 = tonumber(v971) or 6
+                            v944.seconds = math.clamp(v954, 2, 12)
+                            v953(v944)
+                            for _, v981 in ipairs(v_u_739[v936] or { "Reveal" }) do
+                                v_u_12.Play(v981)
+                            end
+                            v_u_955 = os.clock()
+                            v_u_945 = 0.8
+                            v_u_796(-1, 14)
+                            v_u_796(1, 14)
+                        end
+                    end
+                    break
+                elseif v973 == 4 then
+                    v972 = p897.Kind
+                    if type(v972) == "string" and string.find(p897.Kind, "Leviathan$") ~= nil then
+                        v973 = 5
+                    else
+                        v973 = 3
+                    end
+                elseif v973 == 5 then
+                    v934, v964 = pcall(function()
+                        return require(script.Parent.World).away()
+                    end)
+                    if v934 and v964 == true then
+                        return
+                    end
+                    v973 = 3
+                else
+                    if type(p897) ~= "table" then
+                        return
+                    end
+                    if p897.Kind == "LegendLeviathan" then
+                        v973 = 1
+                    else
+                        v973 = 2
+                    end
+                end
+            end
+        end)
+    end
+end
+local function v_u_988(p983) -- name: commas
+    local v984 = p983 + 0.5
+    local v985 = math.floor(v984)
+    local v986 = tostring(v985)
+    repeat
+        local v987
+        v986, v987 = v986:gsub("^(%d+)(%d%d%d)", "%1,%2")
+    until v987 == 0
+    return v986
+end
+local function v_u_1103() -- name: setupGoal
+    -- upvalues: (copy) v_u_19, (copy) v_u_761, (copy) v_u_14, (copy) v_u_740, (copy) v_u_752, (copy) v_u_741, (copy) v_u_988, (copy) v_u_7, (copy) v_u_12, (copy) v_u_8, (copy) v_u_16
+    local v_u_989 = Instance.new("ScreenGui")
+    v_u_989.Name = "GoalGui"
+    v_u_989.DisplayOrder = 11
+    v_u_989.IgnoreGuiInset = true
+    v_u_989.ResetOnSpawn = false
+    v_u_989.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    v_u_989.Enabled = false
+    v_u_989.Parent = v_u_19.PlayerGui
+    local v_u_990 = Instance.new("Frame")
+    v_u_990.Name = "Goal"
+    v_u_990.BackgroundTransparency = 1
+    v_u_990.AnchorPoint = Vector2.new(1, 0)
+    v_u_990.Size = UDim2.fromOffset(236, 66)
+    v_u_990.Parent = v_u_989
+    local v_u_991 = Instance.new("UIScale")
+    v_u_991.Parent = v_u_990
+    local v_u_992 = Instance.new("CanvasGroup")
+    v_u_992.Name = "Card"
+    v_u_992.BackgroundTransparency = 1
+    v_u_992.Size = UDim2.fromScale(1, 1)
+    v_u_992.GroupTransparency = 1
+    v_u_992.Parent = v_u_990
+    local v993, v_u_994, v_u_995 = v_u_761(v_u_992, {
+        ["Name"] = "Title",
+        ["Max"] = 17,
+        ["Stroke"] = 2,
+        ["Size"] = nil,
+        ["Size"] = UDim2.new(1, -8, 0, 19)
+    })
+    local v_u_996 = Instance.new("UIScale")
+    v_u_996.Parent = v993
+    local v997 = Instance.new("Frame")
+    v997.Name = "Meter"
+    v997.AnchorPoint = Vector2.new(0.5, 0)
+    v997.Position = UDim2.new(0.5, 0, 0, 22)
+    v997.Size = UDim2.new(1, -6, 0, 21)
+    v997.BackgroundColor3 = Color3.fromRGB(18, 13, 6)
+    v997.BackgroundTransparency = 0.25
+    v997.ZIndex = 2
+    v_u_14.corner(v997, UDim.new(0.5, 0))
+    v_u_14.stroke(v997, 1.6, v_u_740, true)
+    v997.Parent = v_u_992
+    local v_u_998 = Instance.new("Frame")
+    v_u_998.Name = "Fill"
+    v_u_998.BorderSizePixel = 0
+    v_u_998.BackgroundColor3 = Color3.new(1, 1, 1)
+    v_u_998.Size = UDim2.fromScale(0, 1)
+    v_u_998.ZIndex = 3
+    v_u_14.corner(v_u_998, UDim.new(0.5, 0))
+    local v999 = Instance.new("UIGradient")
+    v999.Rotation = 90
+    v999.Color = ColorSequence.new(Color3.fromRGB(255, 238, 150), Color3.fromRGB(240, 160, 28))
+    v999.Parent = v_u_998
+    v_u_998.Parent = v997
+    local v1000 = Instance.new("Frame")
+    v1000.Name = "Glint"
+    v1000.BorderSizePixel = 0
+    v1000.BackgroundColor3 = Color3.new(1, 1, 1)
+    v1000.Size = UDim2.fromScale(1, 1)
+    v1000.ZIndex = 4
+    v_u_14.corner(v1000, UDim.new(0.5, 0))
+    local v_u_1001 = Instance.new("UIGradient")
+    v_u_1001.Rotation = 15
+    v_u_1001.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.4, 1),
+        NumberSequenceKeypoint.new(0.5, 0.35),
+        NumberSequenceKeypoint.new(0.6, 1),
+        NumberSequenceKeypoint.new(1, 1)
+    })
+    v_u_1001.Offset = Vector2.new(-1, 0)
+    v_u_1001.Parent = v1000
+    v1000.Parent = v_u_998
+    local v_u_1002 = v_u_752(v997, {
+        ["Name"] = "Count",
+        ["Font"] = nil,
+        ["Stroke"] = 1.6,
+        ["Max"] = 14,
+        ["AnchorPoint"] = nil,
+        ["Position"] = nil,
+        ["Size"] = nil,
+        ["ZIndex"] = 5,
+        ["Font"] = v_u_14.FontBold,
+        ["AnchorPoint"] = Vector2.new(0.5, 0.5),
+        ["Position"] = UDim2.fromScale(0.5, 0.5),
+        ["Size"] = UDim2.new(1, -16, 1, -4)
+    })
+    local v_u_1003 = v_u_752(v_u_992, {
+        ["Name"] = "Reward",
+        ["Font"] = nil,
+        ["Color"] = nil,
+        ["Stroke"] = 1.6,
+        ["Max"] = 13,
+        ["Position"] = nil,
+        ["Size"] = nil,
+        ["Font"] = v_u_14.FontBold,
+        ["Color"] = v_u_741,
+        ["Position"] = UDim2.new(0.5, 0, 0, 47),
+        ["Size"] = UDim2.new(1, -8, 0, 17)
+    })
+    local v_u_1004 = Instance.new("NumberValue")
+    local v_u_1005 = nil
+    local v_u_1006 = false
+    local v_u_1007 = false
+    local v_u_1008 = false
+    local v_u_1009 = false
+    local v_u_1010 = "goal"
+    local v_u_1011 = false
+    local v_u_1012 = 0
+    local v_u_1013 = 0
+    local v_u_1014 = os.clock()
+    local function v1021() -- name: drawCount
+        -- upvalues: (copy) v_u_1002, (ref) v_u_988, (copy) v_u_1004
+        local v1015 = workspace
+        local v1016 = tonumber(v1015:GetAttribute("GoalTarget")) or 1
+        local v1017 = math.max(1, v1016)
+        local v1018 = v_u_1002
+        local v1019 = v_u_988
+        local v1020 = v_u_1004.Value
+        v1018.Text = v1019((math.min(v1020, v1017))) .. " / " .. v_u_988(v1017) .. (workspace:GetAttribute("GoalKind") == "Likes" and " LIKES" or " CASTS")
+    end
+    v_u_1004.Changed:Connect(v1021)
+    local function v_u_1031() -- name: drawWords
+        -- upvalues: (copy) v_u_994, (copy) v_u_1003, (ref) v_u_1010, (copy) v_u_1002, (ref) v_u_988, (copy) v_u_1004
+        local v1022 = string.upper
+        local v1023 = workspace:GetAttribute("GoalReward") or "a reward"
+        local v1024 = v1022((tostring(v1023)))
+        if workspace:GetAttribute("GoalDone") == true then
+            v_u_994("GOAL COMPLETE!")
+            v_u_1003.Text = "<font color=\"#FFD23C\">EVERYONE GOT</font>  " .. v1024
+        elseif v_u_1010 == "intro" then
+            v_u_994("NEW COMMUNITY GOAL!")
+            v_u_1003.Text = "<font color=\"#FFD23C\">EVERYONE GETS</font>  " .. v1024
+        else
+            v_u_994("COMMUNITY GOAL")
+            v_u_1003.Text = "<font color=\"#FFD23C\">REWARD</font>  " .. v1024
+        end
+        local v1025 = workspace
+        local v1026 = tonumber(v1025:GetAttribute("GoalTarget")) or 1
+        local v1027 = math.max(1, v1026)
+        local v1028 = v_u_1002
+        local v1029 = v_u_988
+        local v1030 = v_u_1004.Value
+        v1028.Text = v1029((math.min(v1030, v1027))) .. " / " .. v_u_988(v1027) .. (workspace:GetAttribute("GoalKind") == "Likes" and " LIKES" or " CASTS")
+    end
+    local function v_u_1051() -- name: dockSpot
+        -- upvalues: (copy) v_u_989, (ref) v_u_19
+        local v1032 = workspace.CurrentCamera.ViewportSize
+        local v1033 = v1032.X / 1280
+        local v1034 = v1032.Y / 720
+        local v1035 = math.min(v1033, v1034)
+        local v1036 = math.clamp(v1035, 0.45, 1.3)
+        local v1037 = v_u_989.AbsolutePosition
+        local v1038 = v_u_989.AbsoluteSize.X - 14 * v1036
+        local v1039 = 64
+        local function v1040()
+            -- upvalues: (ref) v_u_19
+            return v_u_19.PlayerGui.HUD.Hud.Right.Buttons
+        end
+        local v1041, v1042 = pcall(v1040)
+        local v1043 = v1041 and v1042 and v1042 or nil
+        local v1044
+        if v1043 then
+            v1044 = v1043:FindFirstChild("SettingsButton")
+        else
+            v1044 = v1043
+        end
+        if v1044 and (v1044.Visible and v1044.AbsoluteSize.X > 0) then
+            v1038 = v1044.AbsolutePosition.X + v1044.AbsoluteSize.X - v1037.X
+            v1039 = v1044.AbsolutePosition.Y + v1044.AbsoluteSize.Y - v1037.Y + 8 * v1036
+        end
+        if v1043 then
+            v1043 = v1043:FindFirstChild("Buttons")
+        end
+        local v1045 = nil
+        for _, v1046 in ipairs(v1043 and v1043:GetChildren() or {}) do
+            if not v1046:IsA("GuiButton") or (not v1046.Visible or v1045 and v1046.AbsolutePosition.Y >= v1045.AbsolutePosition.Y) then
+                continue
+            end
+            v1045 = v1046
+        end
+        if v1045 and v1045.AbsolutePosition.Y - v1037.Y < v1039 + 72 * v1036 then
+            v1038 = v1045.AbsolutePosition.X - v1037.X - 10 * v1036
+        end
+        local v1047 = UDim2.fromOffset
+        local v1048 = v1038 + 0.5
+        local v1049 = math.floor(v1048)
+        local v1050 = v1039 + 0.5
+        return v1047(v1049, (math.floor(v1050))), v1036
+    end
+    local function v_u_1054() -- name: goAway
+        -- upvalues: (ref) v_u_1013, (ref) v_u_1006, (ref) v_u_1007, (ref) v_u_7, (copy) v_u_992
+        v_u_1013 = v_u_1013 + 1
+        local v1052 = v_u_1013
+        v_u_1006 = true
+        v_u_1007 = true
+        local v1053 = v_u_7:Create(v_u_992, TweenInfo.new(0.45, Enum.EasingStyle.Quad), {
+            ["GroupTransparency"] = 1
+        })
+        v1053:Play()
+        v1053.Completed:Wait()
+        if v_u_1013 == v1052 then
+            v_u_1007 = false
+        end
+    end
+    local function v_u_1067(p1055) -- name: begin
+        -- upvalues: (ref) v_u_1013, (ref) v_u_1006, (ref) v_u_1007, (ref) v_u_1011, (copy) v_u_992, (copy) v_u_996, (ref) v_u_1010, (ref) v_u_1008, (ref) v_u_1009, (copy) v_u_990, (copy) v_u_991, (ref) v_u_7, (copy) v_u_995, (ref) v_u_12, (copy) v_u_1031, (copy) v_u_1051
+        v_u_1013 = v_u_1013 + 1
+        local v_u_1056 = v_u_1013
+        v_u_1006 = false
+        v_u_1007 = false
+        v_u_1011 = false
+        v_u_992.GroupTransparency = 1
+        v_u_996.Scale = 1
+        if p1055 then
+            v_u_1010 = "intro"
+            v_u_1008 = false
+            v_u_1009 = true
+            local v1057 = workspace.CurrentCamera.ViewportSize
+            local v1058 = v1057.X / 1280
+            local v1059 = v1057.Y / 720
+            local v1060 = math.min(v1058, v1059)
+            local v1061 = math.clamp(v1060, 0.45, 1.3)
+            v_u_990.AnchorPoint = Vector2.new(0.5, 0)
+            v_u_990.Position = UDim2.new(0.5, 0, 0, 112)
+            v_u_991.Scale = v1061
+            v_u_7:Create(v_u_992, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {
+                ["GroupTransparency"] = 0
+            }):Play()
+            require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_991, 0.55, v1061 * 1.4, Enum.EasingStyle.Back)
+            task.delay(0.3, function()
+                -- upvalues: (ref) v_u_1013, (copy) v_u_1056, (ref) v_u_995
+                if v_u_1013 == v_u_1056 then
+                    v_u_995(0.8)
+                end
+            end)
+            v_u_12.Play("Reveal")
+            v_u_12.Play("Sparkle")
+            task.delay(3.4, function()
+                -- upvalues: (ref) v_u_1013, (copy) v_u_1056, (ref) v_u_1010, (ref) v_u_1031, (ref) v_u_1051, (ref) v_u_7, (ref) v_u_990, (ref) v_u_991, (ref) v_u_1009, (ref) v_u_1008
+                if v_u_1013 == v_u_1056 then
+                    v_u_1010 = "goal"
+                    v_u_1031()
+                    local v1062, v1063 = v_u_1051()
+                    local v1064 = TweenInfo.new(0.8, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut)
+                    v_u_7:Create(v_u_990, v1064, {
+                        ["AnchorPoint"] = Vector2.new(1, 0),
+                        ["Position"] = v1062
+                    }):Play()
+                    require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_991, v1064.Time, v1063, v1064.EasingStyle, v1064.EasingDirection)
+                    task.wait(v1064.Time)
+                    if v_u_1013 == v_u_1056 then
+                        v_u_1009 = false
+                        v_u_1008 = true
+                    end
+                end
+            end)
+        else
+            v_u_1010 = "goal"
+            local v1065, v1066 = v_u_1051()
+            v_u_990.AnchorPoint = Vector2.new(1, 0)
+            v_u_990.Position = v1065
+            v_u_991.Scale = v1066
+            v_u_1008 = true
+            v_u_1009 = false
+            v_u_7:Create(v_u_992, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {
+                ["GroupTransparency"] = 0
+            }):Play()
+        end
+        v_u_1031()
+    end
+    local function v_u_1083(p1068) -- name: update
+        -- upvalues: (copy) v_u_1004, (copy) v_u_998, (ref) v_u_7, (ref) v_u_1012, (copy) v_u_1001, (copy) v_u_1002, (ref) v_u_988, (ref) v_u_1011, (copy) v_u_1031, (copy) v_u_995, (copy) v_u_996, (ref) v_u_12, (ref) v_u_1013, (copy) v_u_1054
+        local v1069 = workspace
+        local v1070 = tonumber(v1069:GetAttribute("GoalCount")) or 0
+        local v1071 = workspace:GetAttribute("GoalDone") == true
+        local v1072
+        if v1071 then
+            v1072 = 1
+        else
+            local v1073 = workspace
+            local v1074 = tonumber(v1073:GetAttribute("GoalTarget")) or 1
+            local v1075 = v1070 / math.max(1, v1074)
+            v1072 = math.clamp(v1075, 0, 1)
+        end
+        if p1068 then
+            v_u_1004.Value = v1070
+            v_u_998.Size = UDim2.fromScale(v1072, 1)
+        else
+            v_u_7:Create(v_u_1004, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                ["Value"] = v1070
+            }):Play()
+            v_u_7:Create(v_u_998, TweenInfo.new(0.6, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                ["Size"] = UDim2.fromScale(v1072, 1)
+            }):Play()
+            if v_u_1012 < v1070 then
+                v_u_1001.Offset = Vector2.new(-1, 0)
+                v_u_7:Create(v_u_1001, TweenInfo.new(0.75, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                    ["Offset"] = Vector2.new(1, 0)
+                }):Play()
+            end
+        end
+        v_u_1012 = v1070
+        local v1076 = workspace
+        local v1077 = tonumber(v1076:GetAttribute("GoalTarget")) or 1
+        local v1078 = math.max(1, v1077)
+        local v1079 = v_u_1002
+        local v1080 = v_u_988
+        local v1081 = v_u_1004.Value
+        v1079.Text = v1080((math.min(v1081, v1078))) .. " / " .. v_u_988(v1078) .. (workspace:GetAttribute("GoalKind") == "Likes" and " LIKES" or " CASTS")
+        if v1071 and not v_u_1011 then
+            v_u_1011 = true
+            v_u_1031()
+            if not p1068 then
+                v_u_995(0.8)
+                v_u_996.Scale = 1.3
+                require(game:GetService("ReplicatedStorage"):WaitForChild("UIMotion")).ScaleTo(v_u_996, 0.5, 1, Enum.EasingStyle.Back)
+                v_u_12.Play("LevelUp")
+            end
+            local v_u_1082 = v_u_1013
+            task.delay(p1068 and 8 or 15, function()
+                -- upvalues: (ref) v_u_1013, (copy) v_u_1082, (ref) v_u_1054
+                if v_u_1013 == v_u_1082 then
+                    v_u_1054()
+                end
+            end)
+        end
+    end
+    local function v1089() -- name: refresh
+        -- upvalues: (ref) v_u_1005, (copy) v_u_1014, (copy) v_u_1067, (copy) v_u_1083, (ref) v_u_1006, (copy) v_u_1054
+        local v1084 = workspace:GetAttribute("GoalId")
+        if v1084 == v_u_1005 then
+            if v1084 and not v_u_1006 then
+                v_u_1083(false)
+            end
+            return
+        else
+            v_u_1005 = v1084
+            if v1084 then
+                local v1085 = workspace
+                local v1086 = tonumber(v1085:GetAttribute("GoalStart"))
+                local v1087
+                if v1086 then
+                    v1087 = workspace:GetServerTimeNow() - v1086 < 30
+                else
+                    v1087 = os.clock() - v_u_1014 > 4
+                end
+                local v1088 = v_u_1067
+                if v1087 then
+                    v1087 = workspace:GetAttribute("GoalDone") ~= true
+                end
+                v1088(v1087)
+                v_u_1083(true)
+            elseif not v_u_1006 then
+                task.spawn(v_u_1054)
+            end
+        end
+    end
+    local v_u_1090 = v_u_1007
+    local v_u_1091 = v_u_1006
+    local v_u_1092 = v_u_1005
+    local v_u_1093 = v_u_1009
+    local v_u_1094 = v_u_1008
+    for _, v1095 in ipairs({
+        "GoalId",
+        "GoalKind",
+        "GoalTarget",
+        "GoalCount",
+        "GoalReward",
+        "GoalDone"
+    }) do
+        workspace:GetAttributeChangedSignal(v1095):Connect(v1089)
+    end
+    v1089()
+    v_u_8.Heartbeat:Connect(function()
+        -- upvalues: (ref) v_u_19, (ref) v_u_1092, (ref) v_u_1091, (ref) v_u_1090, (copy) v_u_989, (ref) v_u_16
+        local v1096 = v_u_19.PlayerGui:FindFirstChild("HUD")
+        local v1097 = v_u_989
+        local v1098 = (v_u_1092 ~= nil and not v_u_1091 or v_u_1090) and not v_u_16.cinematic
+        if v1098 then
+            v1098 = v1096 == nil and true or v1096.Enabled
+        end
+        v1097.Enabled = v1098
+    end)
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() -- name: redock
+        -- upvalues: (ref) v_u_1094, (ref) v_u_1093, (copy) v_u_1051, (copy) v_u_990, (copy) v_u_991
+        if v_u_1094 and not v_u_1093 then
+            local v1099, v1100 = v_u_1051()
+            v_u_990.Position = v1099
+            v_u_991.Scale = v1100
+        end
+    end)
+    task.spawn(function()
+        -- upvalues: (ref) v_u_1094, (ref) v_u_1093, (copy) v_u_1051, (copy) v_u_990, (copy) v_u_991
+        while true do
+            repeat
+                task.wait(1)
+            until v_u_1094 and not v_u_1093
+            local v1101, v1102 = v_u_1051()
+            v_u_990.Position = v1101
+            v_u_991.Scale = v1102
+        end
+    end)
+end
+local v1104 = {
+    ["Scale"] = 4.2,
+    ["HeadOut"] = 62,
+    ["Z"] = 31,
+    ["WaterLine"] = 3.6,
+    ["Turns"] = nil,
+    ["Rise"] = 4,
+    ["Sink"] = 3.5,
+    ["Turns"] = {
+        ["Neck2"] = { 0, 5 },
+        ["Neck3"] = { -4, 7 },
+        ["Head"] = { -8, 8 },
+        ["Tail"] = { 0, 22 },
+        ["Tail3"] = { 0, -44 },
+        ["Tail5"] = { 0, 40 }
+    }
+}
+local v_u_1105 = {
+    {
+        ["Key"] = "Leviathan",
+        ["Cfg"] = nil,
+        ["Look"] = nil,
+        ["Sign"] = "\240\159\140\138 LEVIATHAN",
+        ["SignColor"] = nil,
+        ["SignEdge"] = nil,
+        ["Cfg"] = v_u_10.Leviathan,
+        ["Look"] = v1104,
+        ["SignColor"] = Color3.fromRGB(150, 245, 250),
+        ["SignEdge"] = Color3.fromRGB(8, 22, 30)
+    }
+}
+if v_u_10.AnomalyLeviathan then
+    local v1106 = {
+        ["Key"] = "AnomalyLeviathan",
+        ["Cfg"] = nil,
+        ["Look"] = nil,
+        ["Sign"] = "ANOMALY LEVIATHAN",
+        ["SignColor"] = nil,
+        ["SignEdge"] = nil,
+        ["Rings"] = nil,
+        ["Glitch"] = true,
+        ["Cfg"] = v_u_10.AnomalyLeviathan,
+        ["Look"] = {
+            ["Scale"] = 4.8,
+            ["HeadOut"] = 62,
+            ["Z"] = 31,
+            ["WaterLine"] = 3.6,
+            ["Turns"] = nil,
+            ["Rise"] = 4.5,
+            ["Sink"] = 3.5,
+            ["Turns"] = v1104.Turns
+        },
+        ["SignColor"] = Color3.fromRGB(236, 110, 255),
+        ["SignEdge"] = Color3.fromRGB(12, 6, 20),
+        ["Rings"] = { Color3.fromRGB(232, 150, 255), Color3.fromRGB(150, 236, 255) }
+    }
+    table.insert(v_u_1105, v1106)
+end
+if v_u_10.PirateLeviathan then
+    local v1107 = {
+        ["Key"] = "PirateLeviathan",
+        ["Cfg"] = nil,
+        ["Look"] = nil,
+        ["Alt"] = nil,
+        ["Sign"] = "PIRATE BONE LEVIATHAN",
+        ["SignColor"] = nil,
+        ["SignEdge"] = nil,
+        ["Rings"] = nil,
+        ["Boom"] = true,
+        ["Cfg"] = v_u_10.PirateLeviathan
+    }
+    local v1108 = {
+        ["Scale"] = 4.2,
+        ["HeadOut"] = 62,
+        ["Z"] = 31,
+        ["WaterLine"] = 3.6,
+        ["Turns"] = nil,
+        ["Rise"] = 4,
+        ["Sink"] = 3.5,
+        ["Turns"] = {
+            ["Neck2"] = { 0, 5 },
+            ["Neck3"] = { -4, 7 },
+            ["Head"] = { -8, 8 },
+            ["Tail"] = { 0, 12 },
+            ["Tail3"] = { 0, -26 },
+            ["Tail5"] = { 0, 24 }
+        }
+    }
+    v1107.Look = v1108
+    local v1109 = {
+        ["Scale"] = 3.8,
+        ["HeadOut"] = 100,
+        ["Z"] = 60,
+        ["WaterLine"] = 3.6,
+        ["Turns"] = nil,
+        ["Rise"] = 4,
+        ["Sink"] = 3.5,
+        ["Turns"] = {
+            ["Neck2"] = { 0, -6 },
+            ["Neck3"] = { -4, -8 },
+            ["Head"] = { -8, -14 },
+            ["Tail"] = { 0, -10 },
+            ["Tail3"] = { 0, 22 },
+            ["Tail5"] = { 0, -20 }
+        }
+    }
+    v1107.Alt = v1109
+    v1107.SignColor = Color3.fromRGB(255, 210, 96)
+    v1107.SignEdge = Color3.fromRGB(34, 16, 8)
+    v1107.Rings = { Color3.fromRGB(255, 226, 150), Color3.fromRGB(240, 236, 222) }
+    table.insert(v_u_1105, v1107)
+end
+if v_u_10.InkLeviathan then
+    local v1110 = {
+        ["Key"] = "InkLeviathan",
+        ["Cfg"] = nil,
+        ["Look"] = nil,
+        ["Alt"] = nil,
+        ["Sign"] = "INK LEVIATHAN",
+        ["SignColor"] = nil,
+        ["SignEdge"] = nil,
+        ["Rings"] = nil,
+        ["Boom"] = true,
+        ["Cfg"] = v_u_10.InkLeviathan
+    }
+    local v1111 = {
+        ["Scale"] = 4.2,
+        ["HeadOut"] = 62,
+        ["Z"] = 31,
+        ["WaterLine"] = 3.6,
+        ["Turns"] = nil,
+        ["Rise"] = 4,
+        ["Sink"] = 3.5,
+        ["Turns"] = {
+            ["Neck2"] = { 0, 5 },
+            ["Neck3"] = { -4, 7 },
+            ["Head"] = { -8, 8 },
+            ["Tail"] = { 0, 12 },
+            ["Tail3"] = { 0, -26 },
+            ["Tail5"] = { 0, 24 }
+        }
+    }
+    v1110.Look = v1111
+    local v1112 = {
+        ["Scale"] = 3.8,
+        ["HeadOut"] = 160,
+        ["Z"] = 16,
+        ["WaterLine"] = 3.6,
+        ["Turns"] = nil,
+        ["Rise"] = 4,
+        ["Sink"] = 3.5,
+        ["Turns"] = {
+            ["Neck2"] = { 0, 6 },
+            ["Neck3"] = { -4, 8 },
+            ["Head"] = { -8, 14 },
+            ["Tail"] = { 0, 10 },
+            ["Tail3"] = { 0, -22 },
+            ["Tail5"] = { 0, 20 }
+        }
+    }
+    v1110.Alt = v1112
+    v1110.SignColor = Color3.fromRGB(205, 160, 255)
+    v1110.SignEdge = Color3.fromRGB(20, 10, 40)
+    v1110.Rings = { Color3.fromRGB(222, 196, 255), Color3.fromRGB(255, 255, 255) }
+    table.insert(v_u_1105, v1110)
+end
+if v_u_10.LegendLeviathan then
+    local v1113 = {
+        ["Key"] = "LegendLeviathan",
+        ["Cfg"] = nil,
+        ["Look"] = nil,
+        ["Two"] = true,
+        ["Sign"] = "LEGEND LEVIATHAN",
+        ["SignColor"] = nil,
+        ["SignEdge"] = nil,
+        ["Rings"] = nil,
+        ["Cfg"] = v_u_10.LegendLeviathan,
+        ["Look"] = v1104,
+        ["SignColor"] = Color3.fromRGB(242, 242, 238),
+        ["SignEdge"] = Color3.fromRGB(10, 10, 12),
+        ["Rings"] = { Color3.fromRGB(245, 245, 245), Color3.fromRGB(160, 160, 166) }
+    }
+    table.insert(v_u_1105, v1113)
+end
+local function v_u_1264(p_u_1114) -- name: setupLeviathan
+    -- upvalues: (copy) v_u_1105, (copy) v_u_2, (copy) v_u_10, (copy) v_u_19, (copy) v_u_12, (copy) v_u_8
+    local v_u_1115 = require(script.Parent.Motion)
+    local v_u_1116 = require(script.Parent.Effects)
+    local v_u_1117 = p_u_1114.Look
+    local v_u_1118 = p_u_1114.Key
+    local v_u_1119 = nil
+    local v_u_1120 = nil
+    local v_u_1121 = nil
+    local v_u_1122 = nil
+    local v_u_1123 = nil
+    local v_u_1124 = nil
+    local v_u_1125 = nil
+    local v_u_1126 = nil
+    local v_u_1127 = nil
+    local v_u_1128 = 0
+    local v_u_1129 = -1
+    local v_u_1130 = 0
+    local v_u_1131 = nil
+    local v_u_1132 = nil
+    local v_u_1133 = {}
+    local v_u_1134 = 0
+    local v_u_1135 = require(script.Parent.LeviathanChase)
+    local v_u_1136 = 0
+    local v_u_1137 = false
+    local v_u_1138 = nil
+    local v_u_1139 = nil
+    local v_u_1140
+    if p_u_1114.Glitch then
+        v_u_1140 = v_u_1135.newGlitch() or nil
+    else
+        v_u_1140 = nil
+    end
+    local v_u_1141 = false
+    local function v_u_1145() -- name: lookNow
+        -- upvalues: (copy) p_u_1114, (ref) v_u_1105
+        if p_u_1114.Alt then
+            local v1142 = table.find(v_u_1105, p_u_1114) or 0
+            for v1143, v1144 in ipairs(v_u_1105) do
+                if v1144 == p_u_1114 or v1144.Alt and v1143 >= v1142 or (v1144.Two == true ~= (p_u_1114.Two == true) or workspace:GetAttribute(v1144.Key) ~= true) then
+                    continue
+                end
+                return p_u_1114.Alt
+            end
+        end
+        return p_u_1114.Look
+    end
+    local function v_u_1146() -- name: clear
+        -- upvalues: (ref) v_u_1119, (ref) v_u_1125, (ref) v_u_1120, (ref) v_u_1124, (ref) v_u_1138, (ref) v_u_1139, (ref) v_u_1131, (ref) v_u_1132, (ref) v_u_1133
+        if v_u_1119 then
+            v_u_1119:Destroy()
+        end
+        if v_u_1125 then
+            v_u_1125:Destroy()
+        end
+        v_u_1119 = nil
+        v_u_1120 = nil
+        v_u_1124 = nil
+        v_u_1125 = nil
+        v_u_1138 = nil
+        v_u_1139 = nil
+        v_u_1131 = nil
+        v_u_1132 = nil
+        v_u_1133 = {}
+    end
+    local function v_u_1187(p1147) -- name: build
+        -- upvalues: (copy) v_u_1146, (ref) v_u_1117, (copy) v_u_1145, (ref) v_u_2, (copy) p_u_1114, (copy) v_u_1118, (ref) v_u_10, (ref) v_u_1121, (ref) v_u_1122, (ref) v_u_1123, (ref) v_u_1120, (copy) v_u_1115, (ref) v_u_1124, (ref) v_u_1133, (ref) v_u_1119, (ref) v_u_1128, (ref) v_u_1129, (ref) v_u_1125, (ref) v_u_1126, (ref) v_u_1127, (ref) v_u_19, (ref) v_u_1138, (ref) v_u_1139
+        v_u_1146()
+        v_u_1117 = v_u_1145()
+        local v1148 = v_u_2:FindFirstChild("CreatureMeshes")
+        local v1149 = not (v1148 and v1148:FindFirstChild(p_u_1114.Cfg.Beast)) and v_u_2:FindFirstChild("Creatures")
+        if v1149 then
+            v1149 = v_u_2.Creatures:FindFirstChild(p_u_1114.Cfg.Beast)
+        end
+        if not v1149 then
+            return
+        end
+        local v1150 = v_u_1117.Scale
+        local v1151, v1152 = v1149:GetBoundingBox()
+        local v1153 = -(v1151.Position.Z - v1152.Z / 2)
+        local v1154 = v1149:Clone()
+        v1154.Name = v_u_1118 .. "Lane"
+        v1154:ScaleTo(v1150)
+        for _, v1155 in ipairs(v1154:GetDescendants()) do
+            if not (v1155:IsA("Motor6D") and v_u_1117.Turns[v1155.Name]) then
+                continue
+            end
+            local v1156 = v_u_1117.Turns[v1155.Name]
+            local v1157 = v1155.C0
+            local v1158 = CFrame.Angles
+            local v1159 = v1156[1]
+            local v1160 = math.rad(v1159)
+            local v1161 = v1156[2]
+            v1155.C0 = v1157 * v1158(v1160, math.rad(v1161), 0)
+        end
+        local v1162 = p_u_1114.Two and (v_u_10.Legend and v_u_10.Legend.LedgeX) or (v_u_10.Legend and v_u_10.Legend.MainLedgeX or v_u_10.LedgeX)
+        local v1163 = v1162 + v_u_1117.HeadOut + v1153 * v1150
+        v_u_1121 = CFrame.new(v1163, v_u_10.WaterY - v_u_1117.WaterLine * v1150, v_u_1117.Z) * CFrame.Angles(0, 1.5707963267948966, 0)
+        v_u_1122 = (v1152.Y - v_u_1117.WaterLine + 4) * v1150
+        local v1164 = v1152.Z * v1150
+        v_u_1123 = {
+            ["x0"] = v1162 + v_u_1117.HeadOut - 20,
+            ["x1"] = v1162 + v_u_1117.HeadOut + v1164 + 20,
+            ["y0"] = v_u_10.WaterY - 20,
+            ["y1"] = v_u_10.WaterY + (v1152.Y - v_u_1117.WaterLine) * v1150 + 20,
+            ["z0"] = v_u_10.LaneZ0 - 12,
+            ["z1"] = v_u_10.LaneZ1 + 12
+        }
+        local v1165
+        if p1147 then
+            local v1166 = v_u_1122
+            v1165 = v_u_1121 - Vector3.new(0, v1166, 0)
+            if not v1165 then
+                v1165 = v_u_1121
+            end
+        else
+            v1165 = v_u_1121
+        end
+        v1154:PivotTo(v1165)
+        v_u_1120 = v_u_1115.rig(v1154)
+        v_u_1124 = {}
+        for _, v1167 in ipairs(v1154:GetDescendants()) do
+            if not v1167:IsA("BasePart") or v1167.Transparency >= 1 then
+                continue
+            end
+            local v1168 = v_u_1124
+            table.insert(v1168, v1167)
+        end
+        for _, v1169 in ipairs(v1154:GetDescendants()) do
+            if not v1169:IsA("Motor6D") or (not v1169.Part1 or v1169.Name ~= "Torso" and (v1169.Name ~= "Tail2" and (v1169.Name ~= "Tail4" and v1169.Name ~= "Tail6"))) then
+                continue
+            end
+            local v1170 = v_u_1133
+            local v1171 = v1169.Part1
+            table.insert(v1170, v1171)
+        end
+        v1154.Parent = workspace
+        v_u_1119 = v1154
+        v_u_1128 = 0
+        v_u_1129 = -1
+        local v1172 = nil
+        for _, v1173 in ipairs(v1154:GetDescendants()) do
+            if not v1173:IsA("Motor6D") or v1173.Name ~= "Head" then
+                continue
+            end
+            v1172 = v1173.Part1
+        end
+        if v1172 then
+            v_u_1125 = Instance.new("BillboardGui")
+            v_u_1125.Name = v_u_1118 .. "Sign"
+            v_u_1125.Adornee = v1172
+            v_u_1125.Size = UDim2.fromScale(70, 17)
+            local v1174 = v_u_1125
+            local v1175 = 11 * v1150
+            v1174.StudsOffsetWorldSpace = Vector3.new(0, v1175, 0)
+            v_u_1125.MaxDistance = 4000
+            v_u_1125.LightInfluence = 0
+            v_u_1125.ResetOnSpawn = false
+            local function v1180(p1176, p1177, p1178) -- name: label
+                -- upvalues: (ref) p_u_1114, (ref) v_u_1125
+                local v1179 = Instance.new("TextLabel")
+                v1179.BackgroundTransparency = 1
+                v1179.Position = UDim2.fromScale(0, p1176)
+                v1179.Size = UDim2.fromScale(1, p1177)
+                v1179.Font = Enum.Font.GothamBlack
+                v1179.TextScaled = true
+                v1179.TextColor3 = p1178
+                v1179.TextStrokeTransparency = 0
+                v1179.TextStrokeColor3 = p_u_1114.SignEdge
+                v1179.Parent = v_u_1125
+                return v1179
+            end
+            v_u_1126 = v1180(0, 0.58, p_u_1114.SignColor)
+            v_u_1126.Text = p_u_1114.Sign
+            v_u_1127 = v1180(0.6, 0.4, Color3.new(1, 1, 1))
+            v_u_1125.Parent = v_u_19:WaitForChild("PlayerGui")
+        end
+        if p_u_1114.Glitch and v1172 then
+            v_u_1138 = v1172
+            v_u_1139 = {}
+            local v1181 = { Color3.fromRGB(224, 72, 255), Color3.fromRGB(72, 226, 255), Color3.fromRGB(12, 8, 18) }
+            for v1182 = 1, 6 do
+                local v1183 = Instance.new("Part")
+                v1183.Name = "Pixel"
+                v1183.Anchored = true
+                v1183.CanCollide = false
+                v1183.CanQuery = false
+                v1183.CanTouch = false
+                v1183.CastShadow = false
+                v1183.Color = v1181[(v1182 - 1) % #v1181 + 1]
+                for _, v1184 in ipairs({
+                    "TopSurface",
+                    "BottomSurface",
+                    "LeftSurface",
+                    "RightSurface",
+                    "FrontSurface",
+                    "BackSurface"
+                }) do
+                    v1183[v1184] = Enum.SurfaceType.Studs
+                end
+                v1183.Size = Vector3.new(1, 1, 1) * (v1182 % 2 == 0 and 1.1 or 0.8) * v1150
+                v1183.CFrame = v1172.CFrame
+                v1183.Parent = v1154
+                local v1185 = v_u_1139
+                table.insert(v1185, v1183)
+                local v1186 = v_u_1124
+                table.insert(v1186, v1183)
+            end
+        end
+    end
+    local function v1190() -- name: sync
+        -- upvalues: (copy) v_u_1118, (ref) v_u_1119, (ref) v_u_1131, (ref) v_u_1117, (copy) v_u_1187, (ref) v_u_1130, (copy) p_u_1114, (ref) v_u_19, (ref) v_u_12, (ref) v_u_1132
+        local v1188 = workspace:GetAttribute(v_u_1118) == true
+        if v1188 and (not v_u_1119 or v_u_1131) then
+            local v1189 = workspace:GetServerTimeNow() - (workspace:GetAttribute(v_u_1118 .. "Rose") or workspace:GetServerTimeNow()) < v_u_1117.Rise + 1
+            v_u_1187(v1189)
+            v_u_1130 = os.clock()
+            if not v1189 then
+                v_u_1130 = v_u_1130 - v_u_1117.Rise
+                return
+            end
+            if not p_u_1114.Two or v_u_19:GetAttribute("World") == 2 then
+                v_u_12.Play("Rumble", {
+                    ["volume"] = 1.2
+                })
+                task.delay(0.9, function()
+                    -- upvalues: (ref) v_u_1119, (ref) v_u_12, (ref) p_u_1114
+                    if v_u_1119 then
+                        v_u_12.Play("BigSplash")
+                        v_u_12.Play("RoarBig", {
+                            ["pitch"] = p_u_1114.Glitch and 0.55 or 0.7
+                        })
+                        if p_u_1114.Glitch then
+                            v_u_12.Play("Screech", {
+                                ["pitch"] = 0.6,
+                                ["volume"] = 0.8
+                            })
+                        end
+                        if p_u_1114.Boom then
+                            v_u_12.Play("Boom", {
+                                ["volume"] = 0.8
+                            })
+                        end
+                    end
+                end)
+                return
+            end
+        elseif not v1188 and (v_u_1119 and not v_u_1131) then
+            v_u_1131 = os.clock()
+            v_u_1132 = v_u_1119:GetPivot()
+            if not p_u_1114.Two or v_u_19:GetAttribute("World") == 2 then
+                v_u_12.Play("Plunge")
+                v_u_12.Play("BigSplash")
+            end
+        end
+    end
+    workspace:GetAttributeChangedSignal(v_u_1118):Connect(v1190)
+    v1190()
+    if p_u_1114.Alt then
+        local function v1191() -- name: moveAside
+            -- upvalues: (ref) v_u_1119, (ref) v_u_1131, (ref) v_u_1117, (copy) v_u_1145, (ref) v_u_1132, (ref) v_u_1141, (ref) v_u_12
+            if v_u_1119 and (not v_u_1131 and v_u_1117 ~= v_u_1145()) then
+                v_u_1131 = os.clock()
+                v_u_1132 = v_u_1119:GetPivot()
+                v_u_1141 = true
+                v_u_12.Play("Plunge")
+            end
+        end
+        local v1192 = table.find(v_u_1105, p_u_1114) or 0
+        for v1193, v1194 in ipairs(v_u_1105) do
+            if v1194 == p_u_1114 or v1194.Alt and v1193 >= v1192 or v1194.Two == true ~= (p_u_1114.Two == true) then
+                continue
+            end
+            workspace:GetAttributeChangedSignal(v1194.Key):Connect(v1191)
+        end
+    end
+    v_u_8.RenderStepped:Connect(function(p1195)
+        -- upvalues: (ref) v_u_1119, (ref) v_u_1120, (ref) v_u_1130, (ref) v_u_1131, (ref) v_u_1117, (ref) v_u_1132, (ref) v_u_1122, (copy) v_u_1146, (ref) v_u_1141, (copy) v_u_1118, (copy) v_u_1187, (ref) v_u_12, (ref) v_u_1121, (copy) v_u_1135, (ref) v_u_1137, (ref) v_u_1136, (copy) v_u_1140, (ref) v_u_1128, (ref) v_u_1124, (copy) v_u_1115, (ref) v_u_1139, (ref) v_u_1138, (ref) v_u_1134, (ref) v_u_1133, (ref) v_u_10, (copy) v_u_1116, (copy) p_u_1114, (ref) v_u_1123, (ref) v_u_19, (ref) v_u_1129, (ref) v_u_1125, (ref) v_u_1127
+        if v_u_1119 and v_u_1120 then
+            local v1196 = os.clock()
+            local v1197 = v1196 - v_u_1130
+            local v1198 = CFrame.new
+            local v1199 = v1197 * 0.55
+            local v1200 = v1198(0, math.sin(v1199) * 1.4, 0)
+            local v1201 = CFrame.Angles
+            local v1202 = v1197 * 0.23
+            local v1203 = math.sin(v1202) * 0.025
+            local v1204 = v1197 * 0.4
+            local v1205 = v1200 * v1201(0, v1203, math.sin(v1204) * 0.012)
+            local v1206
+            if v_u_1131 then
+                local v1207 = (v1196 - v_u_1131) / v_u_1117.Sink
+                local v1208 = math.clamp(v1207, 0, 1)
+                local v1209 = v_u_1132
+                local v1210 = v_u_1122 * v1208 * v1208
+                v1206 = v1209 - Vector3.new(0, v1210, 0)
+                if v1208 >= 1 then
+                    v_u_1146()
+                    if v_u_1141 then
+                        v_u_1141 = false
+                        if workspace:GetAttribute(v_u_1118) == true then
+                            v_u_1187(true)
+                            v_u_1130 = os.clock()
+                            v_u_12.Play("BigSplash")
+                            v_u_12.Play("RoarBig", {
+                                ["pitch"] = 0.7
+                            })
+                        end
+                    end
+                    return
+                end
+            else
+                local v1211 = v1197 / v_u_1117.Rise
+                local v1212 = v_u_1121
+                local v1213 = v_u_1122 * (1 - (1 - (1 - math.clamp(v1211, 0, 1)) ^ 3))
+                v1206 = (v1212 - Vector3.new(0, v1213, 0)) * v1205
+            end
+            local v1214 = v_u_1135.isChasing(v_u_1118)
+            if v1214 ~= v_u_1137 then
+                v_u_1137 = v1214
+                if v1214 and not v_u_1131 then
+                    v_u_12.Play("Plunge")
+                    v_u_12.Play("BigSplash", {
+                        ["volume"] = 0.8
+                    })
+                end
+            end
+            local v1215 = v_u_1136 + (v1214 and p1195 / 1.2 or -p1195 / v_u_1117.Rise)
+            v_u_1136 = math.clamp(v1215, 0, 1)
+            if v_u_1136 > 0 then
+                local v1216 = v_u_1122 * v_u_1136 * v_u_1136 * (3 - v_u_1136 * 2)
+                v1206 = v1206 - Vector3.new(0, v1216, 0)
+            end
+            if v_u_1140 and (not v_u_1131 and v_u_1136 < 1) then
+                local v1217, v1218 = v_u_1135.glitchStep(v_u_1140, v1196, v_u_1117.Scale)
+                v1206 = v1206 * v1217
+                if v1218 and (v_u_1128 < 0.5 and #v_u_1124 > 0) then
+                    v_u_1135.pixels(v_u_1124[math.random(#v_u_1124)].Position, 3, 0.9 * v_u_1117.Scale, 2 * v_u_1117.Scale)
+                end
+            end
+            v_u_1120.root.CFrame = v1206
+            v_u_1115.pose(v_u_1120, v1196, 0.2)
+            if v_u_1139 and v_u_1138 then
+                local v1219 = v_u_1138.Position
+                local v1220 = 7.5 * v_u_1117.Scale
+                local v1221 = v1219 + Vector3.new(0, v1220, 0)
+                for v1222, v1223 in ipairs(v_u_1139) do
+                    local v1224 = v1197 * 0.7 + v1222 * (6.283185307179586 / #v_u_1139)
+                    local v1225 = 4 * v_u_1117.Scale
+                    local v1226 = CFrame.new
+                    local v1227 = math.cos(v1224) * v1225
+                    local v1228 = v1197 * 1.3 + v1222
+                    local v1229 = math.sin(v1228) * 0.6 * v_u_1117.Scale
+                    local v1230 = math.sin(v1224) * v1225
+                    v1223.CFrame = v1226(v1221 + Vector3.new(v1227, v1229, v1230)) * CFrame.Angles(v1197 * 0.9 + v1222, v1197 * 0.6 + v1222, 0)
+                end
+            end
+            if v_u_1134 <= v1196 and (#v_u_1133 > 0 and v_u_1136 < 1) then
+                local v1231 = v_u_1131 or (v1197 < v_u_1117.Rise and true or v_u_1136 > 0)
+                v_u_1134 = v1196 + (v1231 and 0.12 or 0.7)
+                local v1232 = v_u_1133[math.random(#v_u_1133)]
+                local v1233 = v1232.Position.X
+                local v1234 = v_u_10.WaterY + 0.1
+                local v1235 = v1232.Position.Z
+                local v1236 = Vector3.new(v1233, v1234, v1235)
+                v_u_1116.ripple(v1236, (v1231 and 24 or 16) + math.random() * 10, v1231 and 1.6 or 2.4, p_u_1114.Rings and p_u_1114.Rings[math.random(#p_u_1114.Rings)] or nil)
+                if v1231 and math.random() < 0.35 then
+                    v_u_1116.splash(v1236, 3.5)
+                end
+            end
+            local v1237 = workspace.CurrentCamera.CFrame.Position
+            local v1238
+            if v1237.X > v_u_1123.x0 and (v1237.X < v_u_1123.x1 and (v1237.Y > v_u_1123.y0 and (v1237.Y < v_u_1123.y1 and v1237.Z > v_u_1123.z0))) then
+                v1238 = v1237.Z < v_u_1123.z1
+            else
+                v1238 = false
+            end
+            local v1239 = v_u_19:GetAttribute(v_u_1118 .. "Catch") == true and 1 or (v1238 and 0.8 or 0)
+            local v1240 = v_u_1128
+            local v1241 = v1239 - v_u_1128
+            local v1242 = p1195 * 7
+            v_u_1128 = v1240 + v1241 * math.min(1, v1242)
+            local v1243 = v_u_1128 - v1239
+            if math.abs(v1243) < 0.01 then
+                v_u_1128 = v1239
+            end
+            local v1244 = v_u_1128 - v_u_1129
+            if math.abs(v1244) > 0.01 then
+                v_u_1129 = v_u_1128
+                for _, v1245 in ipairs(v_u_1124) do
+                    v1245.LocalTransparencyModifier = v_u_1128
+                end
+            end
+            if v_u_1125 then
+                local v1246 = v_u_1125
+                local v1247 = not v_u_1131
+                if v1247 then
+                    if v1239 < 1 then
+                        v1247 = v_u_1136 < 0.3
+                    else
+                        v1247 = false
+                    end
+                end
+                v1246.Enabled = v1247
+                local v1248 = workspace:GetAttribute(v_u_1118 .. "Left") or 0
+                local v1249 = workspace:GetAttribute(v_u_1118 .. "Total") or 0
+                local v1250 = (workspace:GetAttribute(v_u_1118 .. "Ends") or 0) - workspace:GetServerTimeNow()
+                local v1251 = math.max(0, v1250)
+                local v1252 = workspace:GetAttribute(v_u_1118 .. "By")
+                if type(v1252) == "string" and v1252 ~= "" then
+                    local v1253 = v_u_1127
+                    local v1254 = string.format
+                    local v1255 = string.upper(v1252)
+                    local v1256 = v1251 / 60
+                    local v1257 = math.floor(v1256)
+                    local v1258 = v1251 % 60
+                    v1253.Text = v1254("RAISED BY %s  \226\128\162  %d:%02d", v1255, v1257, (math.floor(v1258)))
+                    return
+                end
+                local v1259 = v_u_1127
+                local v1260 = string.format
+                local v1261 = v1251 / 60
+                local v1262 = math.floor(v1261)
+                local v1263 = v1251 % 60
+                v1259.Text = v1260("%d OF %d CAN STILL CATCH IT  \226\128\162  %d:%02d", v1248, v1249, v1262, (math.floor(v1263)))
+            end
+        end
+    end)
+end
+local v_u_1265 = nil
+local v_u_1266 = false
+local function v_u_1273(p1267) -- name: checkGroupPop
+    -- upvalues: (copy) v_u_10, (ref) v_u_1265, (ref) v_u_1266
+    local v1268 = 0
+    for v1269, v1271 in pairs(p1267.OwnedRods or {}) do
+        if v1271 then
+            local v1271 = v_u_10.RodById[v1269]
+        end
+        if not v1271 or v1271.Exclusive then
+            continue
+        end
+        v1268 = v1268 + 1
+    end
+    if v_u_1265 and (v_u_1265 < v1268 and (v1268 // 5 > v_u_1265 // 5 and (v_u_10.GroupId ~= 0 and not p1267.GroupClaimed))) then
+        local v1272 = p1267.GroupPops
+        if (tonumber(v1272) or 0) == 0 then
+            v_u_1266 = true
+        end
+    end
+    v_u_1265 = v1268
+end
+local function v_u_1277() -- name: groupPopLoop
+    -- upvalues: (copy) v_u_19, (copy) v_u_16, (ref) v_u_1266, (ref) v_u_21, (copy) v_u_13
+    while true do
+        repeat
+            task.wait(1)
+            local v1274 = v_u_19.Character
+            local v1275 = v_u_16.Current ~= nil or v_u_16.cinematic or (v_u_19:GetAttribute("Tutorial") ~= 0 or v1274 and v1274:GetAttribute("Casting") or (v_u_16.autoFishing() or require(script.Parent.World).away()))
+        until (v_u_1266 or v_u_19:GetAttribute("GroupPopDue") == true) and not v1275
+        v_u_1266 = false
+        if not v_u_21 or v_u_21.GroupClaimed then
+            continue
+        end
+        local v1276 = v_u_21.GroupPops
+        if (tonumber(v1276) or 0) >= 2 then
+            continue
+        end
+        task.spawn(v_u_13.invoke, "Claim", "GroupPop")
+        v_u_16.open("Group")
+    end
+end
+local v_u_1278 = false
+local v_u_1279 = nil
+local function v_u_1293() -- name: setupOffline
+    -- upvalues: (copy) v_u_16, (ref) v_u_1279, (copy) v_u_13, (copy) v_u_12, (copy) v_u_11, (copy) v_u_10, (copy) v_u_4, (copy) v_u_15, (copy) v_u_19
+    local v1280 = v_u_16.Panels.Offline
+    if v1280 then
+        v1280 = v_u_16.Panels.Offline:FindFirstChild("Panel")
+    end
+    if v1280 then
+        v_u_1279 = v1280.AmountLabel
+        v_u_16.onClick(v1280.ClaimButton, function()
+            -- upvalues: (ref) v_u_13, (ref) v_u_12, (ref) v_u_16, (ref) v_u_11
+            local v1281, v1282 = v_u_13.invoke("Claim", "Offline")
+            if v1281 then
+                v_u_12.Play("Coin")
+                v_u_16.toast("+" .. v_u_11.cash(v1282 or 0), "gold")
+            end
+            v_u_16.close("Offline")
+        end)
+        local v_u_1283 = v1280:FindFirstChild("Claim5Button")
+        if v_u_1283 then
+            local v_u_1284 = v_u_10.Products.OfflineX5
+            if not v_u_1284 or v_u_1284 == 0 then
+                v_u_1283.Visible = false
+                return
+            end
+            task.spawn(function()
+                -- upvalues: (ref) v_u_4, (copy) v_u_1284, (copy) v_u_1283
+                local v1285 = v_u_4.GetProductInfo
+                local v1286 = v_u_4
+                local v1287 = v_u_1284
+                local v1288 = Enum.InfoType.Product
+                local v1289, v1290 = pcall(v1285, v1286, v1287, v1288)
+                if v1289 and (v1290 and v_u_1283:FindFirstChild("PriceLabel")) then
+                    local v1291 = v_u_1283.PriceLabel
+                    local v1292 = v1290.PriceInRobux
+                    v1291.Text = "\238\128\130 " .. tostring(v1292)
+                end
+            end)
+            v_u_16.onClick(v_u_1283, function()
+                -- upvalues: (ref) v_u_15, (ref) v_u_4, (ref) v_u_19, (copy) v_u_1284
+                v_u_15.robloxWindow()
+                v_u_4:PromptProductPurchase(v_u_19, v_u_1284)
+            end)
+        end
+    end
+end
+local function v_u_1294() -- name: checkOffline
+    -- upvalues: (ref) v_u_21, (ref) v_u_1279, (copy) v_u_11, (ref) v_u_1278, (copy) v_u_16
+    if v_u_21 and (v_u_21.Offline or 0) > 0 then
+        v_u_1279.Text = v_u_11.cash(v_u_21.Offline)
+        if not v_u_1278 then
+            v_u_1278 = true
+            v_u_16.open("Offline")
+            return
+        end
+    elseif v_u_16.isOpen("Offline") then
+        v_u_16.close("Offline")
+    end
+end
+local v_u_1295 = {
+    ["Music"] = 1,
+    ["SFX"] = 1,
+    ["ShowOthers"] = true,
+    ["ShowMine"] = true,
+    ["Trades"] = true,
+    ["AutoSell"] = ""
+}
+local v_u_1296 = {}
+local v_u_1297 = {}
+local v_u_1298 = false
+local function v_u_1301(p1299) -- name: drawSlider
+    -- upvalues: (copy) v_u_1295
+    local v1300 = v_u_1295[p1299.key]
+    p1299.fill.Size = UDim2.new(math.max(0.02, v1300), 0, p1299.fill.Size.Y.Scale, p1299.fill.Size.Y.Offset)
+    p1299.knob.Position = UDim2.new(v1300, 0, p1299.knob.Position.Y.Scale, p1299.knob.Position.Y.Offset)
+end
+local function v_u_1305(p1302) -- name: drawToggle
+    -- upvalues: (copy) v_u_1295
+    if p1302.paint then
+        p1302.paint()
+    else
+        local v1303 = v_u_1295[p1302.key]
+        p1302.knob.Position = UDim2.new(v1303 and 0.52 or 0.06, 0, p1302.knob.Position.Y.Scale, p1302.knob.Position.Y.Offset)
+        local v1304 = p1302.knob:FindFirstChildOfClass("UIGradient")
+        if v1304 then
+            v1304.Color = v1303 and ColorSequence.new(Color3.fromRGB(196, 255, 0), Color3.fromRGB(14, 254, 10)) or ColorSequence.new(Color3.fromRGB(255, 90, 90), Color3.fromRGB(205, 20, 20))
+        end
+    end
+end
+local function v_u_1383() -- name: setupSettings
+    -- upvalues: (copy) v_u_16, (copy) v_u_12, (copy) v_u_13, (copy) v_u_1295, (copy) v_u_1301, (copy) v_u_19, (copy) v_u_5, (copy) v_u_6, (copy) v_u_1296, (copy) v_u_10, (copy) v_u_1305, (copy) v_u_18, (copy) v_u_1297, (copy) v_u_14, (copy) v_u_22
+    local v1306 = v_u_16.Panels.Settings
+    if v1306 then
+        v1306 = v_u_16.Panels.Settings:FindFirstChild("Panel")
+    end
+    if v1306 then
+        local v_u_1307 = v1306.SettingsList
+        local v_u_1308 = nil
+        local function v_u_1310() -- name: letGo
+            -- upvalues: (ref) v_u_1308, (copy) v_u_1307, (ref) v_u_12, (ref) v_u_13, (ref) v_u_1295
+            local v1309 = v_u_1308
+            if v1309 then
+                v_u_1308 = nil
+                if v_u_1307:IsA("ScrollingFrame") then
+                    v_u_1307.ScrollingEnabled = true
+                end
+                if v1309.s.key == "SFX" then
+                    v_u_12.Play("Pop")
+                end
+                v_u_13.fire("SetSetting", v1309.s.key, v_u_1295[v1309.s.key])
+            end
+        end
+        local v_u_1311 = v_u_1308
+        for _, v1312 in ipairs({
+            { "MusicRow", "Music" },
+            { "SFXRow", "SFX" }
+        }) do
+            local v1313 = v_u_1307:FindFirstChild(v1312[1])
+            local v_u_1314 = v1313
+            if v_u_1314 then
+                v_u_1314 = v1313:FindFirstChild("SliderTrack")
+            end
+            if not v_u_1314 then
+                continue
+            end
+            local v_u_1315 = {
+                ["key"] = v1312[2],
+                ["track"] = v_u_1314,
+                ["fill"] = v_u_1314.SliderFill,
+                ["knob"] = v_u_1314.SliderKnob
+            }
+            v_u_1315.knob.AnchorPoint = Vector2.new(0.5, v_u_1315.knob.AnchorPoint.Y)
+            function v_u_1315.set(p1316) -- name: set
+                -- upvalues: (ref) v_u_1295, (copy) v_u_1315, (copy) v_u_1314, (ref) v_u_1301, (ref) v_u_19
+                local v1317 = v_u_1295
+                local v1318 = v_u_1315.key
+                local v1319 = p1316 - v_u_1314.AbsolutePosition.X
+                local v1320 = v_u_1314.AbsoluteSize.X
+                local v1321 = v1319 / math.max(1, v1320)
+                v1317[v1318] = math.clamp(v1321, 0, 1)
+                v_u_1301(v_u_1315)
+                v_u_19:SetAttribute("SfxVolume", v_u_1295.SFX)
+                v_u_19:SetAttribute("MusicVolume", v_u_1295.Music)
+            end
+            local function v1326(p_u_1322) -- name: begin
+                -- upvalues: (ref) v_u_1311, (copy) v_u_1315, (copy) v_u_1307, (copy) v_u_1310
+                local v1323 = p_u_1322.UserInputType
+                if (v1323 == Enum.UserInputType.MouseButton1 or v1323 == Enum.UserInputType.Touch) and not v_u_1311 then
+                    v_u_1311 = {
+                        ["s"] = v_u_1315,
+                        ["input"] = p_u_1322
+                    }
+                    if v_u_1307:IsA("ScrollingFrame") then
+                        v_u_1307.ScrollingEnabled = false
+                    end
+                    v_u_1315.set(p_u_1322.Position.X)
+                    local v_u_1324 = nil
+                    v_u_1324 = p_u_1322.Changed:Connect(function()
+                        -- upvalues: (copy) p_u_1322, (ref) v_u_1324, (ref) v_u_1311, (ref) v_u_1310
+                        local v1325 = p_u_1322.UserInputState
+                        if v1325 == Enum.UserInputState.End or v1325 == Enum.UserInputState.Cancel then
+                            v_u_1324:Disconnect()
+                            if v_u_1311 and v_u_1311.input == p_u_1322 then
+                                v_u_1310()
+                            end
+                        end
+                    end)
+                end
+            end
+            local v_u_1327 = v_u_16.hit(v_u_1314)
+            if v_u_1327 ~= v_u_1314 then
+                v_u_1327.Size = UDim2.fromScale(1, 3.2)
+                v_u_1327.Position = UDim2.fromScale(0, -1.1)
+            end
+            v_u_1327.InputBegan:Connect(v1326)
+            v_u_1314.InputBegan:Connect(v1326)
+            v_u_1315.knob.InputBegan:Connect(v1326)
+            if v_u_1327 ~= v_u_1314 and v_u_1327:IsA("GuiButton") then
+                v_u_1327.NextSelectionLeft = v_u_1327
+                v_u_1327.NextSelectionRight = v_u_1327
+                v_u_5.InputBegan:Connect(function(p1328)
+                    -- upvalues: (ref) v_u_6, (copy) v_u_1327, (ref) v_u_1295, (copy) v_u_1315, (ref) v_u_1301, (ref) v_u_19, (ref) v_u_12, (ref) v_u_13
+                    if v_u_6.SelectedObject == v_u_1327 then
+                        local v1329 = p1328.KeyCode == Enum.KeyCode.DPadRight and 0.1 or (p1328.KeyCode == Enum.KeyCode.DPadLeft and -0.1 or nil)
+                        if v1329 then
+                            local v1330 = v_u_1295
+                            local v1331 = v_u_1315.key
+                            local v1332 = ((v_u_1295[v_u_1315.key] or 0.5) + v1329) * 10 + 0.5
+                            local v1333 = math.floor(v1332) / 10
+                            v1330[v1331] = math.clamp(v1333, 0, 1)
+                            v_u_1301(v_u_1315)
+                            v_u_19:SetAttribute("SfxVolume", v_u_1295.SFX)
+                            v_u_19:SetAttribute("MusicVolume", v_u_1295.Music)
+                            if v_u_1315.key == "SFX" then
+                                v_u_12.Play("Pop")
+                            end
+                            v_u_13.fire("SetSetting", v_u_1315.key, v_u_1295[v_u_1315.key])
+                        end
+                    end
+                end)
+            end
+            local v1334 = v_u_1296
+            table.insert(v1334, v_u_1315)
+        end
+        v_u_5.InputChanged:Connect(function(p1335)
+            -- upvalues: (ref) v_u_1311
+            local v1336 = v_u_1311
+            if v1336 then
+                local v1337 = p1335.UserInputType
+                if v1337 == Enum.UserInputType.MouseMovement and v1336.input.UserInputType == Enum.UserInputType.MouseButton1 or v1337 == Enum.UserInputType.Touch and p1335 == v1336.input then
+                    v1336.s.set(p1335.Position.X)
+                end
+            end
+        end)
+        v_u_5.InputEnded:Connect(function(p1338)
+            -- upvalues: (ref) v_u_1311, (copy) v_u_1310
+            local v1339 = v_u_1311
+            if v1339 and (p1338 == v1339.input or p1338.UserInputType == Enum.UserInputType.MouseButton1 and v1339.input.UserInputType == Enum.UserInputType.MouseButton1) then
+                v_u_1310()
+            end
+        end)
+        local v1340 = v_u_1307:FindFirstChild("ViewYourPetsRow")
+        if v1340 and (v_u_10.TradingOn and (v_u_10.TradingOn() and not v_u_1307:FindFirstChild("TradesRow"))) then
+            local v1341 = v1340:Clone()
+            v1341.Name = "TradesRow"
+            v1341.LayoutOrder = v1340.LayoutOrder + 1
+            v1341.Parent = v_u_1307
+        end
+        for _, v1342 in ipairs({
+            { "ViewOthersPetsRow", "ShowOthers", "View Others\' " .. v_u_10.CreatureWordPlural },
+            { "ViewYourPetsRow", "ShowMine", "View Your " .. v_u_10.CreatureWordPlural },
+            { "TradesRow", "Trades", "Trade Requests" }
+        }) do
+            local v1343 = v_u_1307:FindFirstChild(v1342[1])
+            local v1344
+            if v1343 then
+                v1344 = v1343:FindFirstChild("Toggle")
+            else
+                v1344 = v1343
+            end
+            if not v1344 then
+                continue
+            end
+            v1343.Title.Text = v1342[3]
+            local v_u_1345 = {
+                ["key"] = v1342[2],
+                ["knob"] = v1344.Knob
+            }
+            v_u_16.onClick(v1344, function()
+                -- upvalues: (ref) v_u_1295, (copy) v_u_1345, (ref) v_u_1305, (ref) v_u_18, (ref) v_u_13
+                v_u_1295[v_u_1345.key] = not v_u_1295[v_u_1345.key]
+                v_u_1305(v_u_1345)
+                v_u_18.applySettings(v_u_1295)
+                v_u_13.fire("SetSetting", v_u_1345.key, v_u_1295[v_u_1345.key])
+            end)
+            local v1346 = v_u_1297
+            table.insert(v1346, v_u_1345)
+        end
+        local v1347 = v_u_1307:FindFirstChild("ViewYourPetsRow")
+        if v1347 and (v_u_10.AutoSellLevels and not v_u_1307:FindFirstChild("AutoSellRow")) then
+            local v1348 = v1347:Clone()
+            v1348.Name = "AutoSellRow"
+            v1348.LayoutOrder = v1347.LayoutOrder + 2
+            local v1349 = v1348:FindFirstChild("Toggle")
+            if v1349 then
+                v1349:Destroy()
+            end
+            v1348.Title.Text = "Auto Sell"
+            v1348.Title.Size = UDim2.fromScale(0.25, 0.43)
+            local v_u_1350 = v_u_10.AutoSellLevels
+            local v1351 = v_u_14.button(v1348, "<", v_u_14.Blue, {
+                ["Name"] = "AutoSellLess",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 3,
+                ["Square"] = true,
+                ["Size"] = UDim2.fromScale(0.09, 0.6),
+                ["Position"] = UDim2.fromScale(0.3, 0.2)
+            })
+            local v1352 = v_u_14.button(v1348, ">", v_u_14.Blue, {
+                ["Name"] = "AutoSellMore",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 3,
+                ["Square"] = true,
+                ["Size"] = UDim2.fromScale(0.09, 0.6),
+                ["Position"] = UDim2.fromScale(0.86, 0.2)
+            })
+            local v_u_1353 = v_u_14.text(v1348, "", {
+                ["Name"] = "AutoSellValue",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 3,
+                ["Size"] = UDim2.fromScale(0.44, 0.5),
+                ["Position"] = UDim2.fromScale(0.405, 0.25)
+            })
+            local function v1355() -- name: paint
+                -- upvalues: (ref) v_u_1295, (ref) v_u_10, (copy) v_u_1353
+                local v1354
+                if v_u_1295.AutoSell == "" then
+                    v1354 = false
+                else
+                    v1354 = v_u_10.RarityById[v_u_1295.AutoSell]
+                end
+                v_u_1353.Text = v1354 and "UP TO " .. v_u_10.RarityText(v1354, string.upper(v1354.Id)) or "OFF"
+            end
+            local function v_u_1362(p1356) -- name: step
+                -- upvalues: (copy) v_u_1350, (ref) v_u_1295, (ref) v_u_10, (copy) v_u_1353, (ref) v_u_12, (ref) v_u_13, (ref) v_u_16
+                local v1357 = (table.find(v_u_1350, v_u_1295.AutoSell) or 0) + p1356
+                local v1358 = #v_u_1350
+                local v1359 = math.clamp(v1357, 0, v1358)
+                v_u_1295.AutoSell = v1359 > 0 and (v_u_1350[v1359] or "") or ""
+                local v1360
+                if v_u_1295.AutoSell == "" then
+                    v1360 = false
+                else
+                    v1360 = v_u_10.RarityById[v_u_1295.AutoSell]
+                end
+                v_u_1353.Text = v1360 and "UP TO " .. v_u_10.RarityText(v1360, string.upper(v1360.Id)) or "OFF"
+                v_u_12.Play("Click")
+                v_u_13.fire("SetSetting", "AutoSell", v_u_1295.AutoSell)
+                local v1361
+                if v1359 > 0 then
+                    v1361 = v_u_10.RarityById[v_u_1350[v1359]]
+                else
+                    v1361 = false
+                end
+                v_u_16.toast(v1361 and ("Auto Sell: catches showing " .. string.upper(v1361.Id) .. " or commoner are sold as they come in. Never shinies, Kaiju, Omnipotent, " .. (v_u_10.TraitById.Phantom and "Phantom, " or "") .. "Infinite, legends, locked ones or your only one of a Sea Beast." or "Auto Sell off: you keep every catch.") or "Auto Sell off: you keep every catch.", "info", 5, "autosell")
+            end
+            v_u_16.onClick(v1351, function()
+                -- upvalues: (copy) v_u_1362
+                v_u_1362(-1)
+            end)
+            v_u_16.onClick(v1352, function()
+                -- upvalues: (copy) v_u_1362
+                v_u_1362(1)
+            end)
+            local v1363
+            if v_u_1295.AutoSell == "" then
+                v1363 = false
+            else
+                v1363 = v_u_10.RarityById[v_u_1295.AutoSell]
+            end
+            v_u_1353.Text = v1363 and "UP TO " .. v_u_10.RarityText(v1363, string.upper(v1363.Id)) or "OFF"
+            local v1364 = v_u_1297
+            table.insert(v1364, {
+                ["paint"] = v1355
+            })
+            v1348.Parent = v_u_1307
+        end
+        local v1365 = v_u_1307:FindFirstChild("ViewYourPetsRow")
+        if v1365 and not v_u_1307:FindFirstChild("CodesRow") then
+            local v1366 = v1365:Clone()
+            v1366.Name = "CodesRow"
+            v1366.LayoutOrder = 99
+            local v1367 = v1366:FindFirstChild("Toggle")
+            if v1367 then
+                v1367:Destroy()
+            end
+            v1366.Title.Text = "Codes"
+            v1366.Title.Size = UDim2.fromScale(0.2, 0.43)
+            local v_u_1368 = Instance.new("TextBox")
+            v_u_1368.Name = "CodeBox"
+            v_u_1368.AnchorPoint = Vector2.new(0, 0.5)
+            v_u_1368.Position = UDim2.fromScale(0.23, 0.5)
+            v_u_1368.Size = UDim2.fromScale(0.46, 0.58)
+            v_u_1368.BackgroundColor3 = Color3.fromRGB(30, 41, 58)
+            v_u_1368.Text = ""
+            v_u_1368.PlaceholderText = "Enter code"
+            v_u_1368.PlaceholderColor3 = Color3.fromRGB(140, 150, 175)
+            v_u_1368.TextColor3 = Color3.new(1, 1, 1)
+            v_u_1368.FontFace = v_u_14.FontBold
+            v_u_1368.TextScaled = true
+            v_u_1368.ClearTextOnFocus = false
+            v_u_1368.ZIndex = 3
+            v_u_14.corner(v_u_1368, UDim.new(0.25, 0))
+            v_u_14.stroke(v_u_1368, 2, Color3.fromRGB(16, 20, 28), true)
+            local v1369 = Instance.new("UIPadding")
+            local v1370 = UDim.new(0.05, 0)
+            local v1371 = UDim.new(0.05, 0)
+            v1369.PaddingLeft = v1370
+            v1369.PaddingRight = v1371
+            local v1372 = UDim.new(0.18, 0)
+            local v1373 = UDim.new(0.18, 0)
+            v1369.PaddingTop = v1372
+            v1369.PaddingBottom = v1373
+            v1369.Parent = v_u_1368
+            v_u_1368.Parent = v1366
+            local v1374 = v_u_14.button(v1366, "REDEEM", v_u_22, {
+                ["Name"] = "Redeem",
+                ["Size"] = nil,
+                ["Position"] = nil,
+                ["ZIndex"] = 3,
+                ["Size"] = UDim2.fromScale(0.26, 0.6),
+                ["Position"] = UDim2.fromScale(0.715, 0.2)
+            })
+            local v_u_1375 = false
+            local function v_u_1379() -- name: redeem
+                -- upvalues: (copy) v_u_1368, (ref) v_u_1375, (ref) v_u_13, (ref) v_u_12, (ref) v_u_16
+                local v1376 = v_u_1368.Text:gsub("%s", "")
+                if v_u_1375 or v1376 == "" then
+                    return
+                else
+                    v_u_1375 = true
+                    local v1377, v1378 = v_u_13.invoke("RedeemCode", v1376)
+                    v_u_1375 = false
+                    if v1377 then
+                        v_u_1368.Text = ""
+                        v_u_12.Play("Coin")
+                        v_u_16.toast(v1378 or "Code redeemed!", "gold", 4)
+                    else
+                        v_u_16.toast(v1378 or "That code doesn\'t work.", "error")
+                    end
+                end
+            end
+            v_u_16.onClick(v1374, v_u_1379)
+            v_u_1368.FocusLost:Connect(function(p1380)
+                -- upvalues: (copy) v_u_1379
+                if p1380 then
+                    v_u_1379()
+                end
+            end)
+            v1366.Parent = v_u_1307
+        end
+        v_u_16.onOpen("Settings", function()
+            -- upvalues: (ref) v_u_1296, (ref) v_u_1301, (ref) v_u_1297, (ref) v_u_1305
+            for _, v1381 in ipairs(v_u_1296) do
+                v_u_1301(v1381)
+            end
+            for _, v1382 in ipairs(v_u_1297) do
+                v_u_1305(v1382)
+            end
+        end)
+    end
+end
+local function v_u_1391(p1384) -- name: loadSettings
+    -- upvalues: (ref) v_u_1298, (copy) v_u_1295, (copy) v_u_19, (copy) v_u_1296, (copy) v_u_1301, (copy) v_u_1297, (copy) v_u_1305
+    if not v_u_1298 and p1384 then
+        v_u_1298 = true
+        for v1385, v1386 in pairs(p1384) do
+            if v_u_1295[v1385] == nil then
+                continue
+            end
+            local v1387 = type(v1386)
+            local v1388 = v_u_1295[v1385]
+            if v1387 ~= type(v1388) then
+                continue
+            end
+            v_u_1295[v1385] = v1386
+        end
+        v_u_19:SetAttribute("SfxVolume", v_u_1295.SFX)
+        v_u_19:SetAttribute("MusicVolume", v_u_1295.Music)
+        for _, v1389 in ipairs(v_u_1296) do
+            v_u_1301(v1389)
+        end
+        for _, v1390 in ipairs(v_u_1297) do
+            v_u_1305(v1390)
+        end
+    end
+end
+function v20.init() -- name: init
+    -- upvalues: (copy) v_u_66, (copy) v_u_94, (copy) v_u_101, (copy) v_u_738, (copy) v_u_982, (copy) v_u_1103, (copy) v_u_8, (copy) v_u_1105, (copy) v_u_1264, (copy) v_u_1293, (copy) v_u_1383, (copy) v_u_19, (copy) v_u_10, (copy) v_u_16, (copy) v_u_13, (ref) v_u_21, (copy) v_u_1391, (copy) v_u_48, (ref) v_u_67, (copy) v_u_17, (copy) v_u_23, (copy) v_u_22, (copy) v_u_1273, (copy) v_u_1294, (copy) v_u_1277
+    v_u_66()
+    v_u_94()
+    v_u_101()
+    v_u_738()
+    v_u_982()
+    v_u_1103()
+    v_u_8.RenderStepped:Connect(function()
+        local v1392 = workspace:FindFirstChild("AdminChest")
+        local v1393
+        if v1392 then
+            v1393 = v1392:GetAttribute("Rest")
+        else
+            v1393 = v1392
+        end
+        if typeof(v1393) == "CFrame" then
+            local v1394 = os.clock()
+            local v1395 = CFrame.new
+            local v1396 = v1394 * 1.6
+            local v1397 = v1393 * v1395(0, math.sin(v1396) * 0.45, 0)
+            local v1398 = CFrame.Angles
+            local v1399 = v1394 * 1.1
+            local v1400 = math.sin(v1399) * 0.07
+            local v1401 = v1394 * 0.35
+            local v1402 = math.sin(v1401) * 0.25
+            local v1403 = v1394 * 1.4 + 1
+            v1392:PivotTo(v1397 * v1398(v1400, v1402, math.sin(v1403) * 0.09))
+        end
+    end)
+    for _, v1404 in ipairs(v_u_1105) do
+        v_u_1264(v1404)
+    end
+    v_u_1293()
+    v_u_1383()
+    local v_u_1405 = {}
+    v_u_19:GetAttributeChangedSignal("LuckMaxed"):Connect(function()
+        -- upvalues: (ref) v_u_19, (ref) v_u_10, (copy) v_u_1405, (ref) v_u_16
+        local v1406 = v_u_19:GetAttribute("LuckMaxed")
+        local v_u_1407
+        if type(v1406) == "string" then
+            v_u_1407 = v_u_10.BiomeById[v1406]
+        else
+            v_u_1407 = false
+        end
+        if v_u_1407 and not v_u_1405[v1406] then
+            v_u_1405[v1406] = true
+            task.spawn(function()
+                -- upvalues: (ref) v_u_19, (ref) v_u_16, (copy) v_u_1407
+                local v1408 = os.clock()
+                repeat
+                    task.wait(1)
+                until os.clock() - v1408 > 40 or (not v_u_19.Character or v_u_19.Character:GetAttribute("Casting") ~= true)
+                task.wait(1.5)
+                v_u_16.toast("Your luck is maxed in " .. v_u_1407.Name .. "! More luck there won\'t change rarities, only mutations and sizes.", "info", 6, "luckmax")
+            end)
+        end
+    end)
+    v_u_13.onState(function(p1409)
+        -- upvalues: (ref) v_u_21, (ref) v_u_1391, (ref) v_u_16, (ref) v_u_48, (ref) v_u_67, (ref) v_u_17, (ref) v_u_23, (ref) v_u_22, (ref) v_u_1273, (ref) v_u_1294
+        v_u_21 = p1409
+        v_u_1391(p1409.Settings)
+        if v_u_16.isOpen("Gifts") then
+            v_u_48()
+        end
+        if v_u_67 and v_u_21 then
+            if v_u_21.GroupClaimed then
+                v_u_17.set(v_u_67, "Claimed", v_u_23)
+            else
+                v_u_17.set(v_u_67, "Claim", v_u_22)
+            end
+        end
+        v_u_1273(p1409)
+        v_u_1294()
+    end)
+    task.spawn(v_u_1277)
+end
+return v20

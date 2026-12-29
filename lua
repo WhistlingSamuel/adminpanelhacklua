@@ -2491,12 +2491,6 @@ local function UpdateMovement()
         desiredSpeed = CONFIG.APPROACH_SPEED
     end
 
-    if State.Phase == "SETTING UP SHOT"
-        or State.Phase == "LINING UP SHOT"
-    then
-        desiredSpeed = math.min(desiredSpeed, CONFIG.APPROACH_SPEED)
-    end
-
     humanoid.WalkSpeed = desiredSpeed
     humanoid:Move(Unit(difference), false)
 end

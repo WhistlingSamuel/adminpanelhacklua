@@ -1133,7 +1133,10 @@ local function DistancePointToSegment(point, a, b)
 end
 
 local function GetGoalCandidates()
-    local centre = GetAttackGoal()
+    -- Aim just inside the detected field-facing goal plane, not at
+    -- the centre/back of the complete goal assembly.
+    local centre = GetGoalFrontCentre(State.AttackGoal)
+        + GetAttackDirection() * 0.8
     local side = GetGoalSide()
     local ballRadius = 0
 

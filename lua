@@ -1,17 +1,14 @@
 --==============================================================
--- CONNECTEYES AUTO FOOTBALL PLAYER V47
+-- CONNECTEYES AUTO FOOTBALL PLAYER V48
 -- COMPLETE LOCAL SCRIPT
 --
--- V47 IMPROVEMENTS:
---   1. PREDICTS SHOTS ENTERING THE ACTUAL GOAL MOUTH.
---   2. TRACKS ANGLED SHOTS FROM BOTH SIDES.
---   3. GOALKEEPER THINKS AT 40HZ FOR FASTER REACTIONS.
---   4. FASTER LATERAL SAVING TARGETS FOR ANGLED SHOTS.
---   5. FIXES THE KEEPER CLAIM REACH-MARGIN CONFIGURATION.
---   6. JUMPS ONLY WHEN THE PREDICTED BALL PATH ENTERS A SMALL 3D WINDOW.
---   7. USES A LONGER JUMP COOLDOWN AND ONE JUMP PER BALL PHASE.
---   8. KEEPER JUMPS REQUIRE A MUCH CLOSER BALL INTERSECTION.
---   9. PRESERVES ANGLE SHOOTING, DEFENSIVE CLEARANCES AND FOLLOW-THROUGH.
+-- V48 IMPROVEMENTS:
+--   1. KEEPER GUARDS OUTSIDE THE DETECTED FIELD-FACING GOAL EDGE.
+--   2. SHOT CANDIDATES USE THE DETECTED GOAL WIDTH, NOT A FIXED WIDTH.
+--   3. RESERVES BALL-TO-POST CLEARANCE WHEN SELECTING SHOT TARGETS.
+--   4. KEEPER CROSSING / SAVE POSITIONS USE THE DETECTED GOAL FRONT.
+--   5. MOVEMENT SLOWS FOR CONTROLLED FINAL APPROACHES AND KEEPER TRACKING.
+--   6. RETAINS PREDICTIVE JUMPS, WALL ROUTING AND NATURAL BALL CONTACT.
 --
 -- MOVEMENT:
 --   WalkSpeed 23.
@@ -35,7 +32,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 -- CLEANUP
 --==============================================================
 
-for version = 29, 47 do
+for version = 29, 48 do
     for _, suffix in ipairs({
         "Think",
         "Move",
@@ -83,10 +80,10 @@ end
 --==============================================================
 
 local CONFIG = {
-    VERSION = 47,
+    VERSION = 48,
 
-    GUI_NAME = "ConnectEyesFootballV47",
-    MARKER_NAME = "ConnectEyesFootballV47Markers",
+    GUI_NAME = "ConnectEyesFootballV48",
+    MARKER_NAME = "ConnectEyesFootballV48Markers",
 
     FIELD_NAME = "FootballField",
     PITCH_NAME = "Pitch",
@@ -101,6 +98,9 @@ local CONFIG = {
     GOAL_B_FALLBACK = Vector3.new(-110.7, 6.3, 96.9),
 
     WALK_SPEED = 23,
+    APPROACH_SPEED = 17,
+    KEEPER_TRACK_SPEED = 18,
+    FINAL_APPROACH_DISTANCE = 4.5,
 
     THINK_INTERVAL = 0.025,
     PLAYER_SCAN_INTERVAL = 0.14,
@@ -132,8 +132,9 @@ local CONFIG = {
     ATTACK_SIDE_STEP = 3.8,
 
     -- Goalkeeper claim area
-    KEEPER_GUARD_DEPTH = 4,
-    KEEPER_MIN_DEPTH = 2.5,
+    -- Measured from the detected field-facing edge of the goal.
+    KEEPER_GUARD_DEPTH = 3.8,
+    KEEPER_MIN_DEPTH = 2.8,
     KEEPER_MAX_LATERAL = 10,
 
     KEEPER_CLAIM_DEPTH = 34,
@@ -150,7 +151,7 @@ local CONFIG = {
     KEEPER_PREDICTION_TIME = 2.5,
     KEEPER_CROSSING_MARGIN = 0.38,
 
-    KEEPER_SAVE_DEPTH = 3.0,
+    KEEPER_SAVE_DEPTH = 2.8,
     KEEPER_SAVE_REACH_MARGIN = 0.42,
     KEEPER_REACH_MARGIN = 0.24,
 
@@ -164,8 +165,10 @@ local CONFIG = {
     KEEPER_RELEASE_DISTANCE = 76,
 
     -- Goal shooting
-    GOAL_CANDIDATES = 9,
+    GOAL_CANDIDATES = 13,
     GOAL_MOUTH_HALF_WIDTH = 8.5,
+    GOAL_POST_CLEARANCE = 1.6,
+    GOAL_SHOT_HEIGHT = 1.1,
 
     SHOT_LINE_HEIGHT = 1.4,
     SHOT_LINE_THICKNESS = 0.12,
@@ -523,24 +526,33 @@ end
 
 local function GetGoalHalfWidth(goalName)
     local info = State.GoalInfo[goalName]
-
     if not info or not info.Size then
         return CONFIG.GOAL_MOUTH_HALF_WIDTH
     end
 
+    -- Project detected GoalA / GoalB assembly bounds onto the lateral axis.
     local side = GetGoalSide()
-
     local projectedWidth =
         math.abs(side.X) * info.Size.X
         + math.abs(side.Z) * info.Size.Z
 
-    local halfWidth = projectedWidth * 0.5
+    return math.clamp(projectedWidth * 0.5, 5, 20)
+end
 
-    return math.clamp(
-        halfWidth,
-        5,
-        20
-    )
+local function GetGoalFrontCentre(goalName)
+    local centre = GetGoalCentre(goalName)
+    local info = State.GoalInfo[goalName]
+    if not info or not info.Size then
+        return centre
+    end
+
+    -- GoalInfo.Centre is the assembly centre, not its field-facing edge.
+    local direction = GetAttackDirection()
+    local halfDepth =
+        (math.abs(direction.X) * info.Size.X
+        + math.abs(direction.Z) * info.Size.Z) * 0.5
+
+    return centre + direction * halfDepth
 end
 
 --==============================================================
@@ -1123,20 +1135,29 @@ end
 local function GetGoalCandidates()
     local centre = GetAttackGoal()
     local side = GetGoalSide()
+    local ballRadius = 0
+
+    if State.Ball then
+        ballRadius = math.max(State.Ball.Size.X, State.Ball.Size.Z) * 0.5
+    end
+
+    -- Use the detected goal width and keep the entire ball clear of posts.
+    local usableHalfWidth = math.max(
+        2.5,
+        GetGoalHalfWidth(State.AttackGoal)
+            - ballRadius
+            - CONFIG.GOAL_POST_CLEARANCE
+    )
 
     local candidates = {}
-
     for index = 1, CONFIG.GOAL_CANDIDATES do
-        local alpha =
-            (index - 1) / (CONFIG.GOAL_CANDIDATES - 1)
-
-        local offset =
-            (alpha * 2 - 1)
-            * CONFIG.GOAL_MOUTH_HALF_WIDTH
+        local alpha = (index - 1) / (CONFIG.GOAL_CANDIDATES - 1)
+        local offset = (alpha * 2 - 1) * usableHalfWidth
 
         table.insert(
             candidates,
-            centre + side * offset + Vector3.new(0, 1, 0)
+            centre + side * offset
+                + Vector3.new(0, CONFIG.GOAL_SHOT_HEIGHT, 0)
         )
     end
 
@@ -1587,7 +1608,9 @@ local function IsInsideKeeperClaimArea(position)
 end
 
 local function GetKeeperGuardTarget()
-    local ownGoal = GetOwnGoal()
+    local goalFront = GetGoalFrontCentre(
+        State.AttackGoal == "A" and "B" or "A"
+    )
     local direction = GetAttackDirection()
     local side = GetGoalSide()
 
@@ -1606,7 +1629,7 @@ local function GetKeeperGuardTarget()
         CONFIG.KEEPER_MAX_LATERAL
     )
 
-    return ownGoal
+    return goalFront
         + direction * CONFIG.KEEPER_GUARD_DEPTH
         + side * lateral
 end
@@ -1622,7 +1645,9 @@ local function GetKeeperCrossing()
         return nil, nil
     end
 
-    local ownGoal = GetOwnGoal()
+    local ownGoal = GetGoalFrontCentre(
+        State.AttackGoal == "A" and "B" or "A"
+    )
     local direction = GetAttackDirection()
     local side = GetGoalSide()
 
@@ -1810,7 +1835,9 @@ local function GetKeeperSaveTarget(crossing, crossingTime)
         return nil
     end
 
-    local ownGoal = GetOwnGoal()
+    local ownGoal = GetGoalFrontCentre(
+        State.AttackGoal == "A" and "B" or "A"
+    )
     local direction = GetAttackDirection()
     local side = GetGoalSide()
 
@@ -2445,10 +2472,7 @@ local function UpdateMovement()
         return
     end
 
-    local difference = Horizontal(
-        target - root.Position
-    )
-
+    local difference = Horizontal(target - root.Position)
     local distance = difference.Magnitude
 
     if distance < 0.85 then
@@ -2456,6 +2480,21 @@ local function UpdateMovement()
         return
     end
 
+    -- Slow near the destination to avoid overshooting and twitching.
+    local desiredSpeed = CONFIG.WALK_SPEED
+    if State.Role == "KEEPER" then
+        desiredSpeed = CONFIG.KEEPER_TRACK_SPEED
+    elseif distance < CONFIG.FINAL_APPROACH_DISTANCE then
+        desiredSpeed = CONFIG.APPROACH_SPEED
+    end
+
+    if State.Phase == "SETTING UP SHOT"
+        or State.Phase == "LINING UP SHOT"
+    then
+        desiredSpeed = math.min(desiredSpeed, CONFIG.APPROACH_SPEED)
+    end
+
+    humanoid.WalkSpeed = desiredSpeed
     humanoid:Move(Unit(difference), false)
 end
 
@@ -2762,7 +2801,7 @@ local function BuildGUI()
 
         BackgroundTransparency = 1,
 
-        Text = "CONNECTEYES / FOOTBALL V47",
+        Text = "CONNECTEYES / FOOTBALL V48",
         TextColor3 = Color3.fromRGB(245, 245, 245),
 
         TextSize = 10,
@@ -3227,7 +3266,7 @@ UpdateGoalMarkers()
 -- THINK LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV47Think =
+_G.ConnectEyesFootballV48Think =
     RunService.Heartbeat:Connect(function()
         if not State.Active then
             return
@@ -3249,7 +3288,7 @@ _G.ConnectEyesFootballV47Think =
 --==============================================================
 
 RunService:BindToRenderStep(
-    "ConnectEyesFootballV47Movement",
+    "ConnectEyesFootballV48Movement",
     Enum.RenderPriority.Input.Value + 1,
     function()
         if not State.Active then
@@ -3271,9 +3310,9 @@ RunService:BindToRenderStep(
 -- STATUS LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV47Status =
+_G.ConnectEyesFootballV48Status =
     RunService.Heartbeat:Connect(function()
         UpdateStatus()
     end)
 
-print("ConnectEyes Auto Football Player V47 loaded.")
+print("ConnectEyes Auto Football Player V48 loaded.")

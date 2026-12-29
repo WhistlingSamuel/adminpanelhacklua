@@ -1,14 +1,14 @@
 --==============================================================
--- CONNECTEYES AUTO FOOTBALL PLAYER V49
+-- CONNECTEYES AUTO FOOTBALL PLAYER V50
 -- COMPLETE LOCAL SCRIPT
 --
--- V49 IMPROVEMENTS:
---   1. DETECTS LIKELY TEAMMATE PASSES AND RUNS TO THEIR PREDICTED MEETING POINT.
---   2. DOES NOT REPLACE A CLOSE-RANGE PREDICTED INTERCEPT WITH THE BALL'S OLD POSITION.
---   3. PREDICTS AERIAL BALL / PLAYER INTERSECTIONS OVER A LONGER WINDOW.
---   4. JUMP CHECKS RUN CONTINUOUSLY WITH A SHORTER COOLDOWN AND FLIGHT-PHASE RESET.
---   5. EXPANDS THE INTERCEPT HORIZON AND RETAINS DETECTED-WALL ROUTING.
---   6. RETAINS V48 GOAL GEOMETRY, SHOT CLEARANCE AND KEEPER POSITIONING.
+-- V50 IMPROVEMENTS:
+--   1. DETECTS AIRBORNE BALLS EARLIER AND PREDICTS THE PLAYER / BALL MEETING POINT.
+--   2. JUMP DECISION USES RELATIVE TRAJECTORY, NOT A STRICT CLOSING-DOT GATE.
+--   3. USES A LONGER AERIAL LOOKAHEAD AND A WIDER REALISTIC JUMP REACH WINDOW.
+--   4. SHOT SELECTION SAMPLES MORE GOAL ANGLES AND SCORES CLEARANCE / POST MARGINS.
+--   5. SHOT LANES ACCOUNT FOR OPPONENT MOVEMENT AND BALL RADIUS.
+--   6. RETAINS TEAMMATE PASS RECEPTION, WALL ROUTING AND GOALKEEPER LOGIC.
 --
 -- MOVEMENT:
 --   WalkSpeed 23.
@@ -32,7 +32,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 -- CLEANUP
 --==============================================================
 
-for version = 29, 49 do
+for version = 29, 50 do
     for _, suffix in ipairs({
         "Think",
         "Move",
@@ -80,10 +80,10 @@ end
 --==============================================================
 
 local CONFIG = {
-    VERSION = 49,
+    VERSION = 50,
 
-    GUI_NAME = "ConnectEyesFootballV49",
-    MARKER_NAME = "ConnectEyesFootballV49Markers",
+    GUI_NAME = "ConnectEyesFootballV50",
+    MARKER_NAME = "ConnectEyesFootballV50Markers",
 
     FIELD_NAME = "FootballField",
     PITCH_NAME = "Pitch",
@@ -172,9 +172,9 @@ local CONFIG = {
     KEEPER_RELEASE_DISTANCE = 76,
 
     -- Goal shooting
-    GOAL_CANDIDATES = 13,
+    GOAL_CANDIDATES = 31,
     GOAL_MOUTH_HALF_WIDTH = 8.5,
-    GOAL_POST_CLEARANCE = 1.6,
+    GOAL_POST_CLEARANCE = 1.9,
     GOAL_SHOT_HEIGHT = 1.1,
 
     SHOT_LINE_HEIGHT = 1.4,
@@ -190,15 +190,15 @@ local CONFIG = {
 
     -- Jump
     JUMP_ENABLED = true,
-    JUMP_COOLDOWN = 0.52,
-    JUMP_LOOKAHEAD = 1.05,
-    JUMP_STEP = 0.03,
+    JUMP_COOLDOWN = 0.38,
+    JUMP_LOOKAHEAD = 1.45,
+    JUMP_STEP = 0.025,
 
-    JUMP_HORIZONTAL_DISTANCE = 5.2,
-    JUMP_MIN_HEIGHT = 1.65,
-    JUMP_MAX_HEIGHT = 7.8,
+    JUMP_HORIZONTAL_DISTANCE = 6.2,
+    JUMP_MIN_HEIGHT = 0.85,
+    JUMP_MAX_HEIGHT = 9.2,
 
-    KEEPER_JUMP_DISTANCE = 5.2,
+    KEEPER_JUMP_DISTANCE = 6.2,
 
     -- GUI
     GUI_WIDTH = 225,
@@ -1245,10 +1245,10 @@ local function DistancePointToSegment(point, a, b)
 end
 
 local function GetGoalCandidates()
-    -- Aim just inside the detected field-facing goal plane, not at
-    -- the centre/back of the complete goal assembly.
+    -- Sample the complete usable mouth. More samples make the chosen
+    -- target less dependent on a coarse left / centre / right guess.
     local centre = GetGoalFrontCentre(State.AttackGoal)
-        + GetAttackDirection() * 0.8
+        + GetAttackDirection() * 1.15
     local side = GetGoalSide()
     local ballRadius = 0
 
@@ -1256,9 +1256,8 @@ local function GetGoalCandidates()
         ballRadius = math.max(State.Ball.Size.X, State.Ball.Size.Z) * 0.5
     end
 
-    -- Use the detected goal width and keep the entire ball clear of posts.
     local usableHalfWidth = math.max(
-        2.5,
+        2.2,
         GetGoalHalfWidth(State.AttackGoal)
             - ballRadius
             - CONFIG.GOAL_POST_CLEARANCE
@@ -1269,11 +1268,9 @@ local function GetGoalCandidates()
         local alpha = (index - 1) / (CONFIG.GOAL_CANDIDATES - 1)
         local offset = (alpha * 2 - 1) * usableHalfWidth
 
-        table.insert(
-            candidates,
+        table.insert(candidates,
             centre + side * offset
-                + Vector3.new(0, CONFIG.GOAL_SHOT_HEIGHT, 0)
-        )
+                + Vector3.new(0, CONFIG.GOAL_SHOT_HEIGHT, 0))
     end
 
     return candidates
@@ -1281,92 +1278,79 @@ end
 
 local function EvaluateShot(target)
     local ball = State.Ball
-
     if not ball then
         return nil
     end
 
-    local start = ball.Position + Vector3.new(
-        0,
-        CONFIG.SHOT_LINE_HEIGHT,
-        0
-    )
+    local start = ball.Position + Vector3.new(0, CONFIG.SHOT_LINE_HEIGHT, 0)
+    local finish = target + Vector3.new(0, CONFIG.SHOT_LINE_HEIGHT, 0)
+    local segment = finish - start
+    local segmentLengthSquared = segment:Dot(segment)
 
-    local finish = target + Vector3.new(
-        0,
-        CONFIG.SHOT_LINE_HEIGHT,
-        0
-    )
+    local function pointClearance(point)
+        if segmentLengthSquared < 0.001 then
+            return (point - start).Magnitude
+        end
+
+        local alpha = math.clamp((point - start):Dot(segment) / segmentLengthSquared, 0, 1)
+        return (point - (start + segment * alpha)).Magnitude
+    end
 
     local nearestClearance = math.huge
     local blocker = nil
+    local travelDistance = Distance(ball.Position, target)
+    local estimatedFlightTime = math.clamp(travelDistance / 48, 0.12, 1.15)
+    local ballRadius = math.max(ball.Size.X, ball.Size.Z) * 0.5
 
     for _, opponent in ipairs(State.Opponents) do
         if opponent.Root and opponent.Root.Parent then
-            local point = opponent.Root.Position + Vector3.new(0, 2, 0)
-
-            local clearance = DistancePointToSegment(
-                point,
-                start,
-                finish
-            )
+            local opponentVelocity = Horizontal(opponent.Root.AssemblyLinearVelocity)
+            local predictedOpponent = opponent.Root.Position
+                + opponentVelocity * math.min(estimatedFlightTime * 0.55, 0.55)
+            local point = predictedOpponent + Vector3.new(0, 2, 0)
+            local clearance = pointClearance(point)
 
             if clearance < nearestClearance then
                 nearestClearance = clearance
-                blocker = opponent.Player.Name
+                blocker = opponent.Player and opponent.Player.Name or "OPPONENT"
             end
         end
     end
 
-    local wall = FindBlockingWall(start, finish, 0.5)
-
-    local clear =
-        nearestClearance >= CONFIG.OPPONENT_LANE_DISTANCE
-        and wall == nil
+    local wall = FindBlockingWall(start, finish, ballRadius + 0.35)
+    local requiredClearance = CONFIG.OPPONENT_LANE_DISTANCE + ballRadius * 0.35
+    local clear = nearestClearance >= requiredClearance and wall == nil
 
     if wall then
         blocker = "WALL"
     end
 
-    local shotDirection = Unit(
-        Horizontal(target - ball.Position)
-    )
-
+    local shotDirection = Unit(Horizontal(target - ball.Position))
+    local directDirection = GetAttackDirection()
     local goalSide = GetGoalSide()
+    local targetOffset = math.abs(Horizontal(target - GetAttackGoal()):Dot(goalSide))
+    local angleDot = math.clamp(shotDirection:Dot(directDirection), -1, 1)
+    local angleCost = 1 - angleDot
 
-    local targetOffset = math.abs(
-        Horizontal(target - GetAttackGoal()):Dot(goalSide)
-    )
+    -- Reward a genuinely open lane. Penalise narrow lanes, posts and
+    -- extreme side angles, while still allowing a side shot when it opens
+    -- a substantially better route into the goal.
+    local clearanceReward = nearestClearance == math.huge
+        and 16
+        or math.min(nearestClearance, 18)
 
-    -- Prefer open lanes, but do not force every shot
-    -- towards the centre of the goal.
-    local score =
-        Distance(ball.Position, target) * 0.12
+    local score = travelDistance * 0.055
+        + angleCost * 3.2
+        + targetOffset * 0.035
+        - clearanceReward * 0.62
 
     if not clear then
-        score = score + 55
+        score = score + 42
     end
 
-    if nearestClearance < math.huge then
-        score = score
-            - math.min(nearestClearance, 18) * 0.8
+    if wall then
+        score = score + 35
     end
-
-    -- Slight preference for a wider angle when the lane
-    -- is clear. This allows side shots to be selected.
-    score = score - math.min(targetOffset, 8) * 0.12
-
-    -- Avoid extreme sideways angles when they add distance
-    -- without creating a better opening.
-    local directDirection = GetAttackDirection()
-
-    local angleCost = 1 - math.clamp(
-        shotDirection:Dot(directDirection),
-        -1,
-        1
-    )
-
-    score = score + angleCost * 1.8
 
     return {
         Clear = clear,
@@ -1374,6 +1358,8 @@ local function EvaluateShot(target)
         Direction = shotDirection,
         Blocker = blocker,
         Score = score,
+        Clearance = nearestClearance,
+        AngleDot = angleDot,
     }
 end
 
@@ -1386,28 +1372,23 @@ local function CalculateShot()
             Blocker = nil,
             Score = math.huge,
         }
-
         return
     end
 
     local best = nil
     local bestClear = nil
-
     local bestScore = math.huge
     local bestClearScore = math.huge
 
     for _, target in ipairs(GetGoalCandidates()) do
         local result = EvaluateShot(target)
-
         if result then
             if result.Score < bestScore then
                 bestScore = result.Score
                 best = result
             end
 
-            if result.Clear
-                and result.Score < bestClearScore
-            then
+            if result.Clear and result.Score < bestClearScore then
                 bestClearScore = result.Score
                 bestClear = result
             end
@@ -2330,9 +2311,7 @@ local function TryJump()
         return
     end
 
-    if humanoid.Health <= 0
-        or humanoid.FloorMaterial == Enum.Material.Air
-    then
+    if humanoid.Health <= 0 or humanoid.FloorMaterial == Enum.Material.Air then
         return
     end
 
@@ -2341,83 +2320,99 @@ local function TryJump()
         return
     end
 
-    local ballVelocity = Horizontal(ball.AssemblyLinearVelocity)
+    local rawBallVelocity = ball.AssemblyLinearVelocity
+    local ballVelocity = Horizontal(rawBallVelocity)
     local ballSpeed = ballVelocity.Magnitude
+    local ballRadius = math.max(ball.Size.X, ball.Size.Z) * 0.5
 
-    -- Reset the flight lock when the ball has travelled into a new
-    -- phase or its direction has materially changed.
-    if State.LastJumpBallPosition and State.LastJumpBallVelocity then
-        local travelled = Distance(ball.Position, State.LastJumpBallPosition)
-        local directionDot = 1
-
-        if ballSpeed > 1 and State.LastJumpBallVelocity.Magnitude > 1 then
-            directionDot = Unit(ballVelocity):Dot(Unit(State.LastJumpBallVelocity))
-        end
-
-        if travelled >= 4.5 or directionDot < 0.45 then
-            State.LastJumpBallPosition = nil
-            State.LastJumpBallVelocity = nil
-        else
-            State.JumpReason = "TRACKING SAME BALL FLIGHT"
-            return
-        end
-    end
-
-    local keeper = State.Role == "KEEPER"
-    local maxDistance = keeper
-        and CONFIG.KEEPER_JUMP_DISTANCE
-        or CONFIG.JUMP_HORIZONTAL_DISTANCE
+    -- The ball is considered aerial when its centre is clearly above
+    -- the player's contact height, or it is rising / falling quickly.
+    local currentHeight = ball.Position.Y - (root.Position.Y + ballRadius)
+    local airborneNow = currentHeight > 0.65
+        or math.abs(rawBallVelocity.Y) > 3.0
 
     local targetDirection = Vector3.zero
     if State.Target then
         targetDirection = Unit(Horizontal(State.Target - root.Position))
     end
 
-    -- Blend momentum with intended movement to estimate where the
-    -- character will actually be when the ball reaches the interception.
-    local currentVelocity = Horizontal(root.AssemblyLinearVelocity)
-    local estimatedPlayerVelocity = currentVelocity * 0.55
-        + targetDirection * math.min(CONFIG.WALK_SPEED, humanoid.WalkSpeed) * 0.45
+    local currentPlayerVelocity = Horizontal(root.AssemblyLinearVelocity)
+    local intendedSpeed = math.min(CONFIG.WALK_SPEED, math.max(0, humanoid.WalkSpeed))
+    local estimatedPlayerVelocity = currentPlayerVelocity * 0.62
+        + targetDirection * intendedSpeed * 0.38
 
-    local relativeVelocity = ballVelocity - estimatedPlayerVelocity
-    local currentSeparation = Horizontal(ball.Position - root.Position)
-    local closingOnPlayer = currentSeparation:Dot(relativeVelocity) < 1.5
+    -- Predict relative motion over the whole jump window. This tests
+    -- whether the ball will pass through our reachable aerial area,
+    -- including balls travelling across us from the side.
+    local maxDistance = State.Role == "KEEPER"
+        and CONFIG.KEEPER_JUMP_DISTANCE
+        or CONFIG.JUMP_HORIZONTAL_DISTANCE
 
-    local ballRadius = math.max(ball.Size.X, ball.Size.Z) * 0.5
-    local horizontalReach = math.clamp(
-        ballRadius + 2.35,
-        3.8,
-        maxDistance
-    )
-
+    local horizontalReach = math.clamp(ballRadius + 3.0, 4.4, maxDistance)
     local bestScore = math.huge
     local bestReason = nil
+    local bestTime = nil
+    local bestGap = math.huge
+    local bestHeight = nil
 
-    -- Look more than a second ahead so an aerial pass is recognised
-    -- while there is still time to jump into its path.
-    for t = 0.08, CONFIG.JUMP_LOOKAHEAD, CONFIG.JUMP_STEP do
+    for t = 0.04, CONFIG.JUMP_LOOKAHEAD, CONFIG.JUMP_STEP do
         local predictedBall = PredictBallAt(t)
-
         if predictedBall then
             local predictedPlayer = root.Position + estimatedPlayerVelocity * t
-            local horizontalDistance = Distance(predictedPlayer, predictedBall)
+            local horizontalGap = Distance(predictedPlayer, predictedBall)
             local relativeHeight = predictedBall.Y - root.Position.Y
 
+            -- Give the jump a practical vertical envelope. The lower
+            -- bound catches fast low headers; the upper bound avoids
+            -- jumping for balls that are far above a normal jump.
             local verticalWindow = relativeHeight >= CONFIG.JUMP_MIN_HEIGHT
                 and relativeHeight <= CONFIG.JUMP_MAX_HEIGHT
-            local horizontalWindow = horizontalDistance <= horizontalReach
+            local horizontalWindow = horizontalGap <= horizontalReach
 
-            if verticalWindow and horizontalWindow and closingOnPlayer then
-                local score = horizontalDistance * 1.35
-                    + math.abs(relativeHeight - 3.0) * 0.4
-                    + t * 1.15
+            if verticalWindow and horizontalWindow then
+                local relativeHorizontalVelocity = ballVelocity - estimatedPlayerVelocity
+                local currentOffset = Horizontal(ball.Position - root.Position)
+                local closingRate = currentOffset:Dot(relativeHorizontalVelocity)
+
+                -- No hard closing-rate rejection: a player can be moving
+                -- into a cross-field ball, or the ball can pass across the
+                -- player's path. The predicted meeting point is decisive.
+                local urgency = math.max(0, 1.5 - closingRate) * 0.08
+                local heightCost = math.abs(relativeHeight - 3.0) * 0.32
+                local score = horizontalGap * 1.15 + heightCost + t * 1.05 + urgency
 
                 if score < bestScore then
                     bestScore = score
+                    bestTime = t
+                    bestGap = horizontalGap
+                    bestHeight = relativeHeight
                     bestReason = State.Phase == "RECEIVING TEAM PASS"
                         and "AERIAL TEAM PASS"
-                        or (keeper and "KEEPER BALL INTERSECTION" or "BALL INTERSECTION")
+                        or (State.Role == "KEEPER"
+                            and "KEEPER AERIAL INTERCEPT"
+                            or "PREDICTED AERIAL INTERCEPT")
                 end
+            end
+        end
+    end
+
+    -- A currently airborne ball that is already close is urgent. This
+    -- catches the case where the old prediction window started too late
+    -- or the ball has just entered the player's jump radius.
+    if airborneNow and currentHeight <= CONFIG.JUMP_MAX_HEIGHT then
+        local currentGap = Distance(root.Position, ball.Position)
+        if currentGap <= horizontalReach + 0.8 then
+            local urgentScore = currentGap * 0.85
+                + math.abs(math.clamp(currentHeight, 1.5, 4.0) - 2.8) * 0.25
+
+            if urgentScore < bestScore then
+                bestScore = urgentScore
+                bestGap = currentGap
+                bestHeight = currentHeight
+                bestTime = 0
+                bestReason = State.Phase == "RECEIVING TEAM PASS"
+                    and "URGENT AERIAL PASS"
+                    or "URGENT AIRBORNE BALL"
             end
         end
     end
@@ -2428,8 +2423,10 @@ local function TryJump()
         State.LastJumpBallVelocity = ballVelocity
         State.JumpReason = bestReason
         humanoid.Jump = true
+    elseif airborneNow and ballSpeed > 2 then
+        State.JumpReason = "TRACKING AIRBORNE BALL"
     else
-        State.JumpReason = "NO PREDICTED AERIAL INTERSECTION"
+        State.JumpReason = "NO REACHABLE AERIAL INTERSECTION"
     end
 end
 
@@ -2922,7 +2919,7 @@ local function BuildGUI()
 
         BackgroundTransparency = 1,
 
-        Text = "CONNECTEYES / FOOTBALL V49",
+        Text = "CONNECTEYES / FOOTBALL V50",
         TextColor3 = Color3.fromRGB(245, 245, 245),
 
         TextSize = 10,
@@ -3387,7 +3384,7 @@ UpdateGoalMarkers()
 -- THINK LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV49Think =
+_G.ConnectEyesFootballV50Think =
     RunService.Heartbeat:Connect(function()
         if not State.Active then
             return
@@ -3409,7 +3406,7 @@ _G.ConnectEyesFootballV49Think =
 --==============================================================
 
 RunService:BindToRenderStep(
-    "ConnectEyesFootballV49Movement",
+    "ConnectEyesFootballV50Movement",
     Enum.RenderPriority.Input.Value + 1,
     function()
         if not State.Active then
@@ -3431,9 +3428,9 @@ RunService:BindToRenderStep(
 -- STATUS LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV49Status =
+_G.ConnectEyesFootballV50Status =
     RunService.Heartbeat:Connect(function()
         UpdateStatus()
     end)
 
-print("ConnectEyes Auto Football Player V49 loaded.")
+print("ConnectEyes Auto Football Player V50 loaded.")

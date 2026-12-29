@@ -1,8 +1,8 @@
 --==============================================================
--- CONNECTEYES AUTO FOOTBALL PLAYER V46
+-- CONNECTEYES AUTO FOOTBALL PLAYER V47
 -- COMPLETE LOCAL SCRIPT
 --
--- V46 IMPROVEMENTS:
+-- V47 IMPROVEMENTS:
 --   1. PREDICTS SHOTS ENTERING THE ACTUAL GOAL MOUTH.
 --   2. TRACKS ANGLED SHOTS FROM BOTH SIDES.
 --   3. GOALKEEPER MOVES ACROSS THE SHOT LANE.
@@ -35,7 +35,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 -- CLEANUP
 --==============================================================
 
-for version = 29, 46 do
+for version = 29, 47 do
     for _, suffix in ipairs({
         "Think",
         "Move",
@@ -83,10 +83,10 @@ end
 --==============================================================
 
 local CONFIG = {
-    VERSION = 46,
+    VERSION = 47,
 
-    GUI_NAME = "ConnectEyesFootballV46",
-    MARKER_NAME = "ConnectEyesFootballV46Markers",
+    GUI_NAME = "ConnectEyesFootballV47",
+    MARKER_NAME = "ConnectEyesFootballV47Markers",
 
     FIELD_NAME = "FootballField",
     PITCH_NAME = "Pitch",
@@ -102,13 +102,13 @@ local CONFIG = {
 
     WALK_SPEED = 23,
 
-    THINK_INTERVAL = 0.045,
+    THINK_INTERVAL = 0.025,
     PLAYER_SCAN_INTERVAL = 0.14,
     WALL_SCAN_INTERVAL = 0.45,
     GOAL_SCAN_INTERVAL = 1,
 
     -- Ball prediction
-    PREDICTION_STEP = 0.035,
+    PREDICTION_STEP = 0.025,
     PREDICTION_TIME = 2.2,
     ROLLING_DRAG = 0.985,
 
@@ -147,23 +147,24 @@ local CONFIG = {
     KEEPER_CLAIM_SPEED_FACTOR = 0.95,
 
     -- Goalkeeper shot prediction
-    KEEPER_PREDICTION_TIME = 2.2,
-    KEEPER_CROSSING_MARGIN = 0.22,
+    KEEPER_PREDICTION_TIME = 2.5,
+    KEEPER_CROSSING_MARGIN = 0.38,
 
-    KEEPER_SAVE_DEPTH = 2.5,
-    KEEPER_SAVE_REACH_MARGIN = 0.3,
+    KEEPER_SAVE_DEPTH = 3.0,
+    KEEPER_SAVE_REACH_MARGIN = 0.42,
+    KEEPER_REACH_MARGIN = 0.24,
 
     KEEPER_CLOSE_CHALLENGE_DISTANCE = 17,
     KEEPER_CLOSE_CHALLENGE_DEPTH = 36,
 
-    KEEPER_FACE_RESPONSIVENESS = 45,
+    KEEPER_FACE_RESPONSIVENESS = 65,
     KEEPER_FACE_MAX_TORQUE = 1000000,
 
     KEEPER_TRACK_DISTANCE = 65,
     KEEPER_RELEASE_DISTANCE = 76,
 
     -- Goal shooting
-    GOAL_CANDIDATES =  nine,
+    GOAL_CANDIDATES = 9,
     GOAL_MOUTH_HALF_WIDTH = 8.5,
 
     SHOT_LINE_HEIGHT = 1.4,
@@ -179,26 +180,20 @@ local CONFIG = {
 
     -- Jump
     JUMP_ENABLED = true,
-    JUMP_COOLDOWN = 0.25,
-    JUMP_LOOKAHEAD = 0.68,
-    JUMP_STEP = 0.04,
+    JUMP_COOLDOWN = 0.85,
+    JUMP_LOOKAHEAD = 0.52,
+    JUMP_STEP = 0.025,
 
-    JUMP_HORIZONTAL_DISTANCE = 5.8,
-    JUMP_MIN_HEIGHT = 0.8,
-    JUMP_MAX_HEIGHT = 8.5,
+    JUMP_HORIZONTAL_DISTANCE = 3.0,
+    JUMP_MIN_HEIGHT = 2.0,
+    JUMP_MAX_HEIGHT = 6.2,
 
-    KEEPER_JUMP_DISTANCE = 10,
+    KEEPER_JUMP_DISTANCE = 3.2,
 
     -- GUI
     GUI_WIDTH = 225,
     GUI_HEIGHT = 286,
 }
-
---==============================================================
--- FIX INTEGER CONFIGURATION
---==============================================================
-
-CONFIG.GOAL_CANDIDATES = 9
 
 --==============================================================
 -- STATE
@@ -262,8 +257,9 @@ local State = {
     LastWallScan = 0,
     LastGoalScan = 0,
     LastJump = 0,
+    LastJumpBallPosition = nil,
 
-    JumpReason = "NONE",
+    JumpReason = "WAITING FOR TRAJECTORY",
 
     FaceAttachment = nil,
     FaceAlign = nil,
@@ -1858,10 +1854,16 @@ local function GetKeeperSaveTarget(crossing, crossingTime)
     local currentDepth, currentLateral =
         GetKeeperCoordinates(root.Position)
 
+    local lateralStep = math.clamp(
+        9 + (CONFIG.KEEPER_PREDICTION_TIME - crossingTime) * 2.5,
+        9,
+        14
+    )
+
     local limitedLateral = math.clamp(
         targetLateral,
-        currentLateral - 7,
-        currentLateral + 7
+        currentLateral - lateralStep,
+        currentLateral + lateralStep
     )
 
     State.KeeperAction = "RUSHING ACROSS GOAL"
@@ -2175,79 +2177,105 @@ local function TryJump()
     local root = State.Root
     local ball = State.Ball
 
-    if not humanoid or not root or not ball then
+    if not humanoid or not root or not ball or not ball.Parent then
         return
     end
 
-    if humanoid.Health <= 0 then
+    if humanoid.Health <= 0
+        or humanoid.FloorMaterial == Enum.Material.Air
+    then
         return
     end
 
-    if os.clock() - State.LastJump < CONFIG.JUMP_COOLDOWN then
+    local now = os.clock()
+
+    if now - State.LastJump < CONFIG.JUMP_COOLDOWN then
         return
     end
 
-    if humanoid.FloorMaterial == Enum.Material.Air then
-        return
+    -- One jump per ball approach. Allow another only after the ball
+    -- has travelled far enough to represent a genuinely new phase.
+    if State.LastJumpBallPosition then
+        if Distance(ball.Position, State.LastJumpBallPosition) < 7 then
+            State.JumpReason = "SAME BALL PHASE"
+            return
+        end
+
+        State.LastJumpBallPosition = nil
     end
 
     local keeper = State.Role == "KEEPER"
-
     local maxDistance = keeper
         and CONFIG.KEEPER_JUMP_DISTANCE
         or CONFIG.JUMP_HORIZONTAL_DISTANCE
 
+    local targetDirection = Vector3.zero
+
+    if State.Target then
+        targetDirection = Unit(Horizontal(State.Target - root.Position))
+    end
+
+    local currentVelocity = Horizontal(root.AssemblyLinearVelocity)
+    local estimatedPlayerVelocity =
+        currentVelocity * 0.35
+        + targetDirection * CONFIG.WALK_SPEED * 0.65
+
+    local ballRadius = math.max(ball.Size.X, ball.Size.Z) * 0.5
+    local horizontalReach = math.clamp(
+        ballRadius + 1.35,
+        2.2,
+        maxDistance
+    )
+
     local bestScore = math.huge
-    local shouldJump = false
-    local reason = "NONE"
+    local bestReason = nil
 
-    for t = 0.04,
-        CONFIG.JUMP_LOOKAHEAD,
-        CONFIG.JUMP_STEP
-    do
-        local predicted = PredictBallAt(t)
+    -- Jump only when the sampled ball path enters a small 3D
+    -- interception window around the player's predicted position.
+    for t = 0.06, CONFIG.JUMP_LOOKAHEAD, CONFIG.JUMP_STEP do
+        local predictedBall = PredictBallAt(t)
 
-        if predicted then
+        if predictedBall then
+            local predictedPlayer = root.Position
+                + estimatedPlayerVelocity * t
+
             local horizontalDistance = Distance(
-                root.Position,
-                predicted
+                predictedPlayer,
+                predictedBall
             )
 
-            local relativeHeight =
-                predicted.Y - root.Position.Y
+            local relativeHeight = predictedBall.Y - root.Position.Y
 
-            local reachableDistance =
-                maxDistance + CONFIG.WALK_SPEED * t * 0.45
-
-            local heightValid =
+            local insideJumpHeight =
                 relativeHeight >= CONFIG.JUMP_MIN_HEIGHT
                 and relativeHeight <= CONFIG.JUMP_MAX_HEIGHT
 
-            if horizontalDistance <= reachableDistance
-                and heightValid
-            then
+            local insideHorizontalReach =
+                horizontalDistance <= horizontalReach
+
+            if insideJumpHeight and insideHorizontalReach then
                 local score =
-                    math.abs(relativeHeight - 3)
-                    + horizontalDistance * 0.24
-                    + t * 2
+                    horizontalDistance * 1.4
+                    + math.abs(relativeHeight - 3.4) * 0.55
+                    + t * 2.2
 
                 if score < bestScore then
                     bestScore = score
-                    shouldJump = true
-
-                    reason = keeper
-                        and "KEEPER INTERCEPT"
-                        or "PREDICTED INTERCEPT"
+                    bestReason = keeper
+                        and "KEEPER BALL INTERSECTION"
+                        or "BALL INTERSECTION"
                 end
             end
         end
     end
 
-    if shouldJump then
-        State.LastJump = os.clock()
-        State.JumpReason = reason
-
+    if bestReason then
+        State.LastJump = now
+        State.LastJumpBallPosition = ball.Position
+        State.JumpReason = bestReason
         humanoid.Jump = true
+    else
+        State.JumpReason = "NO INTERSECTION"
     end
 end
 
@@ -2734,7 +2762,7 @@ local function BuildGUI()
 
         BackgroundTransparency = 1,
 
-        Text = "CONNECTEYES / FOOTBALL V46",
+        Text = "CONNECTEYES / FOOTBALL V47",
         TextColor3 = Color3.fromRGB(245, 245, 245),
 
         TextSize = 10,
@@ -3199,7 +3227,7 @@ UpdateGoalMarkers()
 -- THINK LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV46Think =
+_G.ConnectEyesFootballV47Think =
     RunService.Heartbeat:Connect(function()
         if not State.Active then
             return
@@ -3221,7 +3249,7 @@ _G.ConnectEyesFootballV46Think =
 --==============================================================
 
 RunService:BindToRenderStep(
-    "ConnectEyesFootballV46Movement",
+    "ConnectEyesFootballV47Movement",
     Enum.RenderPriority.Input.Value + 1,
     function()
         if not State.Active then
@@ -3243,9 +3271,9 @@ RunService:BindToRenderStep(
 -- STATUS LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV46Status =
+_G.ConnectEyesFootballV47Status =
     RunService.Heartbeat:Connect(function()
         UpdateStatus()
     end)
 
-print("ConnectEyes Auto Football Player V46 loaded.")
+print("ConnectEyes Auto Football Player V47 loaded.")

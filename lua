@@ -1,14 +1,14 @@
 --==============================================================
--- CONNECTEYES AUTO FOOTBALL PLAYER V48
+-- CONNECTEYES AUTO FOOTBALL PLAYER V49
 -- COMPLETE LOCAL SCRIPT
 --
--- V48 IMPROVEMENTS:
---   1. KEEPER GUARDS OUTSIDE THE DETECTED FIELD-FACING GOAL EDGE.
---   2. SHOT CANDIDATES USE THE DETECTED GOAL WIDTH, NOT A FIXED WIDTH.
---   3. RESERVES BALL-TO-POST CLEARANCE WHEN SELECTING SHOT TARGETS.
---   4. KEEPER CROSSING / SAVE POSITIONS USE THE DETECTED GOAL FRONT.
---   5. MOVEMENT SLOWS FOR CONTROLLED FINAL APPROACHES AND KEEPER TRACKING.
---   6. RETAINS PREDICTIVE JUMPS, WALL ROUTING AND NATURAL BALL CONTACT.
+-- V49 IMPROVEMENTS:
+--   1. DETECTS LIKELY TEAMMATE PASSES AND RUNS TO THEIR PREDICTED MEETING POINT.
+--   2. DOES NOT REPLACE A CLOSE-RANGE PREDICTED INTERCEPT WITH THE BALL'S OLD POSITION.
+--   3. PREDICTS AERIAL BALL / PLAYER INTERSECTIONS OVER A LONGER WINDOW.
+--   4. JUMP CHECKS RUN CONTINUOUSLY WITH A SHORTER COOLDOWN AND FLIGHT-PHASE RESET.
+--   5. EXPANDS THE INTERCEPT HORIZON AND RETAINS DETECTED-WALL ROUTING.
+--   6. RETAINS V48 GOAL GEOMETRY, SHOT CLEARANCE AND KEEPER POSITIONING.
 --
 -- MOVEMENT:
 --   WalkSpeed 23.
@@ -32,7 +32,7 @@ local PlayerGui = Player:WaitForChild("PlayerGui")
 -- CLEANUP
 --==============================================================
 
-for version = 29, 48 do
+for version = 29, 49 do
     for _, suffix in ipairs({
         "Think",
         "Move",
@@ -80,10 +80,10 @@ end
 --==============================================================
 
 local CONFIG = {
-    VERSION = 48,
+    VERSION = 49,
 
-    GUI_NAME = "ConnectEyesFootballV48",
-    MARKER_NAME = "ConnectEyesFootballV48Markers",
+    GUI_NAME = "ConnectEyesFootballV49",
+    MARKER_NAME = "ConnectEyesFootballV49Markers",
 
     FIELD_NAME = "FootballField",
     PITCH_NAME = "Pitch",
@@ -117,8 +117,15 @@ local CONFIG = {
     REACH_START_DELAY = 0.07,
     REACH_ALLOWANCE = 0.16,
 
-    INTERCEPT_MAX_TIME = 0.95,
-    INTERCEPT_STEP = 0.04,
+    INTERCEPT_MAX_TIME = 1.35,
+    INTERCEPT_STEP = 0.03,
+
+    -- Teammate-pass reception
+    PASS_MIN_SPEED = 4,
+    PASS_MAX_TIME = 1.5,
+    PASS_STEP = 0.035,
+    PASS_TEAMMATE_RADIUS = 24,
+    PASS_INTERCEPT_RADIUS = 5.5,
 
     -- Field approach
     BEHIND_BALL_DISTANCE = 3.5,
@@ -183,15 +190,15 @@ local CONFIG = {
 
     -- Jump
     JUMP_ENABLED = true,
-    JUMP_COOLDOWN = 0.85,
-    JUMP_LOOKAHEAD = 0.52,
-    JUMP_STEP = 0.025,
+    JUMP_COOLDOWN = 0.52,
+    JUMP_LOOKAHEAD = 1.05,
+    JUMP_STEP = 0.03,
 
-    JUMP_HORIZONTAL_DISTANCE = 3.0,
-    JUMP_MIN_HEIGHT = 2.0,
-    JUMP_MAX_HEIGHT = 6.2,
+    JUMP_HORIZONTAL_DISTANCE = 5.2,
+    JUMP_MIN_HEIGHT = 1.65,
+    JUMP_MAX_HEIGHT = 7.8,
 
-    KEEPER_JUMP_DISTANCE = 3.2,
+    KEEPER_JUMP_DISTANCE = 5.2,
 
     -- GUI
     GUI_WIDTH = 225,
@@ -261,7 +268,11 @@ local State = {
     LastGoalScan = 0,
     LastJump = 0,
     LastJumpBallPosition = nil,
+    LastJumpBallVelocity = nil,
 
+    PassIntercept = nil,
+    PasserName = nil,
+    PassInterceptTime = nil,
     JumpReason = "WAITING FOR TRAJECTORY",
 
     FaceAttachment = nil,
@@ -1057,6 +1068,107 @@ local function GetBestIntercept()
 end
 
 --==============================================================
+-- TEAMMATE PASS RECEPTION
+--==============================================================
+
+local function GetPassReceptionTarget()
+    local root = State.Root
+    local ball = State.Ball
+
+    if not root or not ball then
+        return nil
+    end
+
+    local velocity = Horizontal(ball.AssemblyLinearVelocity)
+    local speed = velocity.Magnitude
+
+    if speed < CONFIG.PASS_MIN_SPEED then
+        return nil
+    end
+
+    local towardPlayer = Unit(Horizontal(root.Position - ball.Position))
+    local passDirection = Unit(velocity)
+
+    -- Only treat it as a likely teammate pass when a teammate is
+    -- near the ball and the ball is travelling generally towards us.
+    if passDirection:Dot(towardPlayer) < 0.20 then
+        return nil
+    end
+
+    local passer = nil
+    local passerDistance = math.huge
+
+    for _, teammate in ipairs(State.Teammates) do
+        if teammate.Root and teammate.Root.Parent then
+            local distance = Distance(teammate.Root.Position, ball.Position)
+            if distance < passerDistance then
+                passerDistance = distance
+                passer = teammate
+            end
+        end
+    end
+
+    if not passer or passerDistance > CONFIG.PASS_TEAMMATE_RADIUS then
+        return nil
+    end
+
+    local currentPlayerVelocity = Horizontal(root.AssemblyLinearVelocity)
+    local targetDirection = State.Target
+        and Unit(Horizontal(State.Target - root.Position))
+        or Vector3.zero
+
+    local bestPosition = nil
+    local bestScore = math.huge
+    local bestTime = nil
+
+    for t = 0.08, CONFIG.PASS_MAX_TIME, CONFIG.PASS_STEP do
+        local predictedBall = PredictBallAt(t)
+
+        if predictedBall then
+            local predictedPlayer = root.Position
+                + currentPlayerVelocity * (t * 0.45)
+                + targetDirection * math.min(14 * t, 7)
+
+            local horizontalGap = Distance(predictedPlayer, predictedBall)
+            local verticalGap = predictedBall.Y - root.Position.Y
+            local canReachInTime = GetEstimatedReachTime(
+                root,
+                predictedBall,
+                CONFIG.WALK_SPEED
+            ) <= t + 0.24
+
+            if horizontalGap <= CONFIG.PASS_INTERCEPT_RADIUS
+                and verticalGap >= -2.5
+                and verticalGap <= 7.5
+                and canReachInTime
+            then
+                local score = horizontalGap * 1.5
+                    + math.abs(verticalGap - 1.8) * 0.22
+                    + t * 0.65
+
+                if score < bestScore then
+                    bestScore = score
+                    bestPosition = predictedBall
+                    bestTime = t
+                end
+            end
+        end
+    end
+
+    if bestPosition then
+        State.PassIntercept = bestPosition
+        State.PasserName = passer.Player and passer.Player.Name or "TEAMMATE"
+        State.PassInterceptTime = bestTime
+        return ClampToPitch(bestPosition)
+    end
+
+    State.PassIntercept = nil
+    State.PasserName = nil
+    State.PassInterceptTime = nil
+    return nil
+end
+
+--==============================================================
 -- GOAL RELATIVE POSITION
 --==============================================================
 
@@ -1455,6 +1567,16 @@ local function GetFieldTarget()
         return nil
     end
 
+    -- Receiving a teammate's pass takes priority over shot setup.
+    -- Run to the predicted meeting point rather than getting behind it.
+    local passTarget = GetPassReceptionTarget()
+
+    if passTarget then
+        State.Phase = "RECEIVING TEAM PASS"
+        State.TargetReason = "INTERCEPTING PASS FROM " .. tostring(State.PasserName)
+        return passTarget
+    end
+
     local intercept = GetBestIntercept() or ball.Position
 
     local ourTime, teamTime, opponentTime =
@@ -1486,11 +1608,8 @@ local function GetFieldTarget()
         State.TargetReason = "SHOT SETUP"
     end
 
-    -- If the ball is already close, use its actual position
-    -- instead of chasing a stale predicted position.
-    if Distance(root.Position, ball.Position) <= 10 then
-        intercept = ball.Position
-    end
+    -- Keep the predicted intercept at close range too. Replacing it
+    -- with the ball's current position caused late reactions to fast passes.
 
     -- Recalculate the selected goal angle from the current ball.
     CalculateShot()
@@ -2218,20 +2337,30 @@ local function TryJump()
     end
 
     local now = os.clock()
-
     if now - State.LastJump < CONFIG.JUMP_COOLDOWN then
         return
     end
 
-    -- One jump per ball approach. Allow another only after the ball
-    -- has travelled far enough to represent a genuinely new phase.
-    if State.LastJumpBallPosition then
-        if Distance(ball.Position, State.LastJumpBallPosition) < 7 then
-            State.JumpReason = "SAME BALL PHASE"
-            return
+    local ballVelocity = Horizontal(ball.AssemblyLinearVelocity)
+    local ballSpeed = ballVelocity.Magnitude
+
+    -- Reset the flight lock when the ball has travelled into a new
+    -- phase or its direction has materially changed.
+    if State.LastJumpBallPosition and State.LastJumpBallVelocity then
+        local travelled = Distance(ball.Position, State.LastJumpBallPosition)
+        local directionDot = 1
+
+        if ballSpeed > 1 and State.LastJumpBallVelocity.Magnitude > 1 then
+            directionDot = Unit(ballVelocity):Dot(Unit(State.LastJumpBallVelocity))
         end
 
-        State.LastJumpBallPosition = nil
+        if travelled >= 4.5 or directionDot < 0.45 then
+            State.LastJumpBallPosition = nil
+            State.LastJumpBallVelocity = nil
+        else
+            State.JumpReason = "TRACKING SAME BALL FLIGHT"
+            return
+        end
     end
 
     local keeper = State.Role == "KEEPER"
@@ -2240,60 +2369,50 @@ local function TryJump()
         or CONFIG.JUMP_HORIZONTAL_DISTANCE
 
     local targetDirection = Vector3.zero
-
     if State.Target then
         targetDirection = Unit(Horizontal(State.Target - root.Position))
     end
 
+    -- Blend momentum with intended movement to estimate where the
+    -- character will actually be when the ball reaches the interception.
     local currentVelocity = Horizontal(root.AssemblyLinearVelocity)
-    local estimatedPlayerVelocity =
-        currentVelocity * 0.35
-        + targetDirection * CONFIG.WALK_SPEED * 0.65
+    local estimatedPlayerVelocity = currentVelocity * 0.55
+        + targetDirection * math.min(CONFIG.WALK_SPEED, humanoid.WalkSpeed) * 0.45
 
     local ballRadius = math.max(ball.Size.X, ball.Size.Z) * 0.5
     local horizontalReach = math.clamp(
-        ballRadius + 1.35,
-        2.2,
+        ballRadius + 2.35,
+        3.8,
         maxDistance
     )
 
     local bestScore = math.huge
     local bestReason = nil
 
-    -- Jump only when the sampled ball path enters a small 3D
-    -- interception window around the player's predicted position.
-    for t = 0.06, CONFIG.JUMP_LOOKAHEAD, CONFIG.JUMP_STEP do
+    -- Look more than a second ahead so an aerial pass is recognised
+    -- while there is still time to jump into its path.
+    for t = 0.08, CONFIG.JUMP_LOOKAHEAD, CONFIG.JUMP_STEP do
         local predictedBall = PredictBallAt(t)
 
         if predictedBall then
-            local predictedPlayer = root.Position
-                + estimatedPlayerVelocity * t
-
-            local horizontalDistance = Distance(
-                predictedPlayer,
-                predictedBall
-            )
-
+            local predictedPlayer = root.Position + estimatedPlayerVelocity * t
+            local horizontalDistance = Distance(predictedPlayer, predictedBall)
             local relativeHeight = predictedBall.Y - root.Position.Y
 
-            local insideJumpHeight =
-                relativeHeight >= CONFIG.JUMP_MIN_HEIGHT
+            local verticalWindow = relativeHeight >= CONFIG.JUMP_MIN_HEIGHT
                 and relativeHeight <= CONFIG.JUMP_MAX_HEIGHT
+            local horizontalWindow = horizontalDistance <= horizontalReach
 
-            local insideHorizontalReach =
-                horizontalDistance <= horizontalReach
-
-            if insideJumpHeight and insideHorizontalReach then
-                local score =
-                    horizontalDistance * 1.4
-                    + math.abs(relativeHeight - 3.4) * 0.55
-                    + t * 2.2
+            if verticalWindow and horizontalWindow then
+                local score = horizontalDistance * 1.35
+                    + math.abs(relativeHeight - 3.0) * 0.4
+                    + t * 1.15
 
                 if score < bestScore then
                     bestScore = score
-                    bestReason = keeper
-                        and "KEEPER BALL INTERSECTION"
-                        or "BALL INTERSECTION"
+                    bestReason = State.Phase == "RECEIVING TEAM PASS"
+                        and "AERIAL TEAM PASS"
+                        or (keeper and "KEEPER BALL INTERSECTION" or "BALL INTERSECTION")
                 end
             end
         end
@@ -2302,10 +2421,11 @@ local function TryJump()
     if bestReason then
         State.LastJump = now
         State.LastJumpBallPosition = ball.Position
+        State.LastJumpBallVelocity = ballVelocity
         State.JumpReason = bestReason
         humanoid.Jump = true
     else
-        State.JumpReason = "NO INTERSECTION"
+        State.JumpReason = "NO PREDICTED AERIAL INTERSECTION"
     end
 end
 
@@ -2798,7 +2918,7 @@ local function BuildGUI()
 
         BackgroundTransparency = 1,
 
-        Text = "CONNECTEYES / FOOTBALL V48",
+        Text = "CONNECTEYES / FOOTBALL V49",
         TextColor3 = Color3.fromRGB(245, 245, 245),
 
         TextSize = 10,
@@ -3263,7 +3383,7 @@ UpdateGoalMarkers()
 -- THINK LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV48Think =
+_G.ConnectEyesFootballV49Think =
     RunService.Heartbeat:Connect(function()
         if not State.Active then
             return
@@ -3285,7 +3405,7 @@ _G.ConnectEyesFootballV48Think =
 --==============================================================
 
 RunService:BindToRenderStep(
-    "ConnectEyesFootballV48Movement",
+    "ConnectEyesFootballV49Movement",
     Enum.RenderPriority.Input.Value + 1,
     function()
         if not State.Active then
@@ -3307,9 +3427,9 @@ RunService:BindToRenderStep(
 -- STATUS LOOP
 --==============================================================
 
-_G.ConnectEyesFootballV48Status =
+_G.ConnectEyesFootballV49Status =
     RunService.Heartbeat:Connect(function()
         UpdateStatus()
     end)
 
-print("ConnectEyes Auto Football Player V48 loaded.")
+print("ConnectEyes Auto Football Player V49 loaded.")

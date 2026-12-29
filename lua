@@ -124,7 +124,7 @@ local CONFIG = {
     PASS_MIN_SPEED = 4,
     PASS_MAX_TIME = 1.5,
     PASS_STEP = 0.035,
-    PASS_TEAMMATE_RADIUS = 24,
+    PASS_TEAMMATE_RADIUS = 38,
     PASS_INTERCEPT_RADIUS = 5.5,
 
     -- Field approach
@@ -2379,6 +2379,10 @@ local function TryJump()
     local estimatedPlayerVelocity = currentVelocity * 0.55
         + targetDirection * math.min(CONFIG.WALK_SPEED, humanoid.WalkSpeed) * 0.45
 
+    local relativeVelocity = ballVelocity - estimatedPlayerVelocity
+    local currentSeparation = Horizontal(ball.Position - root.Position)
+    local closingOnPlayer = currentSeparation:Dot(relativeVelocity) < 1.5
+
     local ballRadius = math.max(ball.Size.X, ball.Size.Z) * 0.5
     local horizontalReach = math.clamp(
         ballRadius + 2.35,
@@ -2403,7 +2407,7 @@ local function TryJump()
                 and relativeHeight <= CONFIG.JUMP_MAX_HEIGHT
             local horizontalWindow = horizontalDistance <= horizontalReach
 
-            if verticalWindow and horizontalWindow then
+            if verticalWindow and horizontalWindow and closingOnPlayer then
                 local score = horizontalDistance * 1.35
                     + math.abs(relativeHeight - 3.0) * 0.4
                     + t * 1.15
